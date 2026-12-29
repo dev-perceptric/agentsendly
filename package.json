@@ -29,7 +29,7 @@
     "react-dom": "^19.3.0",
     "server-only": "^0.0.1",
     "sharp": "0.35.5",
-    "simple-icons": "^15.22.0",
+    "simple-icons": "^16.41.0",
     "smtp-server": "^3.23.5",
     "stripe": "^23.1.0",
     "undici": "^8.14.1",
