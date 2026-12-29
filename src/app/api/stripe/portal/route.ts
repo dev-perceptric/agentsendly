@@ -12,7 +12,7 @@ export async function POST() {
   const ws = await getBilling(ctx.workspaceId);
   if (!ws.stripe_customer_id) return NextResponse.json({ error: "No billing account yet" }, { status: 400 });
   try {
-    const session = await s.billingPortal.sessions.create({ customer: ws.stripe_customer_id, return_url: `${appUrl()}/settings?tab=billing` });
+    const session = await s.billingPortal.sessions.create({ customer: ws.stripe_customer_id, return_url: `${appUrl()}/settings?tab=billing`, ...(process.env.STRIPE_PORTAL_CONFIG ? { configuration: process.env.STRIPE_PORTAL_CONFIG } : {}) });
     return NextResponse.json({ url: session.url });
   } catch (e) {
     console.error("stripe portal", e);

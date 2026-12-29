@@ -28,7 +28,7 @@ test("every event SES reports is one the app reads", () => {
 
 test("the worker's and the relay's imports are all in their image", () => {
   const docker = readFileSync(join(ROOT, "Dockerfile"), "utf8").split(" AS jobs")[1].split("\nFROM ")[0];
-  const copied = [...docker.matchAll(/^COPY (\S+\/) /gm)].map((m) => m[1]);
+  const copied = [...docker.matchAll(/^COPY (\S+(?:\/|\.ts)) /gm)].map((m) => m[1]);
   const packages = Object.keys((JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { dependencies: object }).dependencies);
   const seen = new Set<string>();
   const walk = (file: string) => {

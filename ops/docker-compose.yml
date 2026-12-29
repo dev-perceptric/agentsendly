@@ -174,7 +174,7 @@ services:
         NEXT_PUBLIC_SUPABASE_URL: https://${API_DOMAIN}
         NEXT_PUBLIC_SUPABASE_ANON_KEY: ${ANON_KEY}
     depends_on: [agentsendly-api]
-    # The keys you add by hand (AI, Stripe). Every name is in .env.example.
+    # The keys you add by hand (AI) and Stripe's (ops/stripe.sh). Every name is in .env.example.
     env_file: [app.env]
     environment:
       HOSTNAME: 0.0.0.0

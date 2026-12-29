@@ -16,6 +16,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && rm -rf /root/.npm
 COPY src/mail/lib/ ./src/mail/lib/
+COPY src/lib/plans.ts ./src/lib/plans.ts
 COPY worker/ ./worker/
 COPY relay/ ./relay/
 USER node

@@ -57,7 +57,8 @@ sudo bash agentsendly-setup.sh
 It makes every secret itself and starts the app, the worker, the relay and their database in `/docker/agentsendly`. Run it again any time to add what you skipped. Another domain: `sudo DOMAIN=example.com bash agentsendly-setup.sh`.
 
 - **Updates:** a push to `main` goes live by itself within about 10 minutes, once GitHub's checks pass. If the new version doesn't start, the one before comes back. New files in `supabase/migrations` run on their own. The log is `/docker/agentsendly/deploy.log`.
-- **Other keys** (AI, Stripe): add them to `/docker/agentsendly/app.env`, then run setup again.
+- **Payments:** `sudo bash /docker/agentsendly/src/ops/stripe.sh`. It asks for a Stripe secret key and makes the plans, webhook and billing page there. Use a test key first, then run it again with the live one. After changing a price in `src/lib/plans.ts`, run it with `update`: people who already pay keep their old price.
+- **Other keys** (AI): add them to `/docker/agentsendly/app.env`, then run setup again.
 - **Sign in with Google:** make an OAuth client (Web application) in Google Cloud with the redirect URI `https://db.<your domain>/auth/v1/callback`, then `sudo bash /docker/agentsendly/src/ops/google.sh`. It asks for the client ID and secret.
 - **Backups:** the database, every night and before each update, 7 days, in `/docker/agentsendly/backups`. They're on the same server and don't include uploaded files, so copy them elsewhere before launch. Keep a copy of `/docker/agentsendly/.env` in a password manager too: without its `TOKEN_KEY` and `SECRETS_KEY`, saved webhook secrets can't be read and old unsubscribe links stop working.
 
