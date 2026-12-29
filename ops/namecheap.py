@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Points a domain at the server, at Namecheap: A records for @, www, db and smtp.
+"""Points a domain at the server, at Namecheap: A records for @, www, db and smtp. Or adds the records you give it.
 
   python3 ops/namecheap.py agentsendly.com <Namecheap username> <server IP>
+  python3 ops/namecheap.py agentsendly.com <Namecheap username> "MX reply.agentsendly.com 10 mail.example.com" "TXT ..."
 
 Run it anywhere: Namecheap only answers computers whose IP you've allowed, and it says which one to allow. It asks for the
 API key without showing it and keeps it nowhere. Namecheap replaces all of a domain's records at once, so this reads
@@ -68,8 +69,31 @@ def key_of(h):
     return (h["Type"], h["Name"].lower(), h["Address"].rstrip("."))
 
 
+def parse(text, domain):
+    """A record as ops/emails.sh shows it: type, full name, value."""
+    m = re.fullmatch(r"(MX|TXT|CNAME) (\S+) (.+)", text.strip())
+    if not m or not m[2].lower().endswith("." + domain):
+        stop(f"can't read this record: {text}\nNothing was changed.")
+    h = {"Name": m[2].lower()[: -len(domain) - 1], "Type": m[1], "Address": m[3], "TTL": "300"}
+    if h["Type"] == "MX":
+        mx = re.fullmatch(r"(\d+) (\S+)", m[3])
+        if not mx:
+            stop(f"an MX record needs a number and a server: {text}\nNothing was changed.")
+        h["MXPref"], h["Address"] = mx[1], mx[2]
+    return h
+
+
+def replaces(new, old):
+    """A CNAME sits alone on its name; a name has one set of MX records and one SPF."""
+    if new["Name"] != old["Name"].lower():
+        return False
+    types = {new["Type"], old["Type"].upper()}
+    spf = all(h["Address"].lower().startswith("v=spf1") for h in (new, old))
+    return "CNAME" in types or types == {"MX"} or (types == {"TXT"} and spf)
+
+
 def main():
-    if len(sys.argv) != 4:
+    if len(sys.argv) < 4:
         sys.exit(__doc__)
     domain, user = sys.argv[1].lower(), sys.argv[2]
     if not re.fullmatch(r"[a-z0-9-]+\.[a-z]+", domain):
@@ -78,24 +102,36 @@ def main():
     name = {"SLD": sld, "TLD": tld}
     me = own_ip()
     print(f"In Namecheap: Profile, Tools, Namecheap API Access. Turn it on and allow this IP: {me}")
-    ip = sys.argv[3]
-    print(f"{domain} will point to: {ip}")
-    try:
-        if not ipaddress.IPv4Address(ip).is_global:
-            raise ValueError
-    except ValueError:
-        stop("that isn't a public IPv4 address. Nothing was changed.")
+    added = [parse(t, domain) for t in sys.argv[3:]] if " " in sys.argv[3] else None
+    if added is None:
+        ip = sys.argv[3]
+        print(f"{domain} will point to: {ip}")
+        try:
+            if len(sys.argv) != 4 or not ipaddress.IPv4Address(ip).is_global:
+                raise ValueError
+        except ValueError:
+            stop("that isn't a public IPv4 address. Nothing was changed.")
     key = getpass.getpass("Namecheap API key (nothing shows): ").strip()
     if not key:
         stop("no key. Nothing was changed.")
     auth = {"ApiUser": user, "ApiKey": key, "UserName": user, "ClientIp": me}
 
     email, now = read(auth, name)
-    gone = [h for h in now if h["Name"].lower() in HOSTS and h["Type"].upper() in CLASH]
+    if added is None:
+        new = [{"Name": n, "Type": "A", "Address": ip, "TTL": "300"} for n in HOSTS]
+        gone = [h for h in now if h["Name"].lower() in HOSTS and h["Type"].upper() in CLASH]
+    else:
+        there = set(map(key_of, now))
+        new = [h for h in added if key_of(h) not in there]
+        gone = [h for h in now if any(replaces(n, h) for n in new)]
+        if any(h["Type"] == "MX" for h in new) and email != "MX":
+            # Namecheap only keeps MX records in its "Custom MX" mode, and switching to it ends its own email forwarding.
+            if email not in ("", "NONE"):
+                stop(f"this domain's mail is set to {email} at Namecheap, and these records would turn that off. Nothing was changed.")
+            email = "MX"
     keep = [h for h in now if h not in gone]
-    new = [{"Name": n, "Type": "A", "Address": ip, "TTL": "300"} for n in HOSTS]
     if sorted(map(key_of, gone)) == sorted(map(key_of, new)):
-        print(f"\nNothing to do: {domain} already points to {ip}.")
+        print("\nNothing to do: the records are there already.")
         return
 
     print(f"\n{domain}")
@@ -130,7 +166,7 @@ def main():
     lost = [h for h in keep + new if key_of(h) not in have]
     if lost:
         stop("these records aren't there after the change:\n" + "\n".join("  " + show(h) for h in lost) + f"\nThe old ones are in {copy}")
-    print(f"\nDone. {', '.join(HOSTS)} point to {ip}. It can take up to half an hour to show everywhere.")
+    print(f"\nDone: {len(new)} records added. It can take up to half an hour to show everywhere.")
 
 
 if __name__ == "__main__":
