@@ -63,7 +63,7 @@ It makes every secret itself and starts the app, the worker, the relay and their
 
 ### Sending
 
-Amazon SES sends everything. Use an AWS account that does nothing else, so its reputation and limits are AgentSendly's alone.
+Amazon SES sends everything. Use an AWS region where nothing else sends, because domains, limits and Amazon's approval belong to a region: two products in one region would share a list of domains. An account that already has another product is fine. These steps use `us-east-1`.
 
 1. In IAM, make a user with no console access and this policy, then an access key for it.
 
@@ -71,8 +71,8 @@ Amazon SES sends everything. Use an AWS account that does nothing else, so its r
    {
      "Version": "2012-10-17",
      "Statement": [
-       { "Effect": "Allow", "Action": "ses:*", "Resource": "*" },
-       { "Effect": "Allow", "Action": ["sns:CreateTopic", "sns:SetTopicAttributes", "sns:Subscribe", "sns:ListSubscriptionsByTopic"], "Resource": "arn:aws:sns:*:*:agentsendly-*" }
+       { "Effect": "Allow", "Action": "ses:*", "Resource": "*", "Condition": { "StringEquals": { "aws:RequestedRegion": "us-east-1" } } },
+       { "Effect": "Allow", "Action": ["sns:CreateTopic", "sns:SetTopicAttributes", "sns:Subscribe", "sns:ListSubscriptionsByTopic"], "Resource": "arn:aws:sns:us-east-1:*:agentsendly-*" }
      ]
    }
    ```
@@ -83,7 +83,7 @@ Amazon SES sends everything. Use an AWS account that does nothing else, so its r
    sudo bash /docker/agentsendly/src/ops/emails.sh
    ```
 
-3. Ask Amazon for production access (Amazon SES, Account dashboard). Until they agree, SES only sends to addresses you've verified there.
+3. Ask Amazon for production access in that region (Amazon SES, Account dashboard), even if the account has it in another one. Until they agree, SES only sends to addresses you've verified there.
 
 ### SMTP
 

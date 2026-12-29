@@ -148,7 +148,8 @@ async function dmarcOf(domain: string, r: Resolver): Promise<{ ok: boolean; seen
 //   (bounce.<domain>). DMARC as above. SES's word wins for DKIM and MAIL FROM; DNS tells "waiting" from "wrong".
 
 /** What SES says about a domain identity (src/lib/email/ses.ts). */
-export type SesIdentity = { dkimStatus: string; dkimTokens: string[]; mailFrom: string | null; mailFromStatus: string | null; verified: boolean };
+/** foreign: another product on the same AWS account and region made it, so it's left alone. */
+export type SesIdentity = { dkimStatus: string; dkimTokens: string[]; mailFrom: string | null; mailFromStatus: string | null; verified: boolean; foreign?: boolean };
 
 /** The SES records to add, before any check. */
 export function sesRecords(domain: string, mailFrom: string, region: string, tokens: string[]): Omit<DnsRecord, "status">[] {

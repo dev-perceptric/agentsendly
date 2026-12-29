@@ -166,6 +166,20 @@ test("our own domains are refused, and an identity left by someone else is made 
   assert.ok(!calls.some((c) => c.startsWith("delete") || c.startsWith("create")));
 });
 
+test("a domain another product uses on the same AWS account is refused and left as it is", async () => {
+  const { ses, ids, calls } = fakeSes();
+  const d = `f${ws.slice(-6)}.acme.com`;
+  await ses.createIdentity(d);
+  ids.set(d, { ...ids.get(d)!, foreign: true });
+  calls.length = 0;
+  const id = await addDomain(d);
+  await domainCheck(rpc, null, dns(new Set()), { ses, sesNew: true, env })(job(id), new AbortController().signal);
+  assert.deepEqual(calls, [`get:${d}`]);
+  const r = await row(id);
+  assert.equal(r.ses_status, "failed");
+  assert.match(String(r.ses_error), /already in use/);
+});
+
 test("removing a domain deletes its SES identity, unless it was added again or it's our own", async () => {
   const { ses, calls } = fakeSes();
   const remove = domainRemove(pool, null, { ses, env });

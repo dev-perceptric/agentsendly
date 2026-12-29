@@ -94,6 +94,7 @@ async function connect(domain: string) {
   const client = sesClient({ region, creds, configSet: NAME });
   const mailFrom = `bounce.${domain}`;
   let id: SesIdentity | null = await client.getIdentity(domain);
+  if (id?.foreign) throw new Error(`Another product already uses ${domain} in ${region}. Pick a region where nothing else sends.`);
   id ??= await client.createIdentity(domain);
   if (id.mailFrom !== mailFrom) {
     await client.putMailFrom(domain, mailFrom);

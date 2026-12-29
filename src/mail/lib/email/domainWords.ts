@@ -91,7 +91,7 @@ export function removeLine(d: Pick<DomainView, "emails">): string {
  */
 export function domainNote(e: string | null | undefined): string {
   if (!e) return "";
-  if (/belongs to AgentSendly/i.test(e)) return e;
+  if (/belongs to AgentSendly|already in use/i.test(e)) return e;
   if (/couldn't find the (dkim )?records/i.test(e)) return "The records haven't been detected yet. DNS changes can take a few hours.";
   if (/couldn't reach your DNS/i.test(e)) return "Your DNS couldn't be reached. Verification will retry automatically.";
   return "This domain couldn't be verified. Verification will retry automatically.";

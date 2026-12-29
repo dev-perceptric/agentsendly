@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Connects Amazon SES, which sends every email. You need an AWS account used only for AgentSendly, and a key for it
+# Connects Amazon SES, which sends every email. You need an AWS region used only for AgentSendly, and a key for it
 # (README, Sending). It makes the rest there: the topic Amazon reports deliveries and bounces to, and the sending domain
 # for the app's own emails. It lists the DNS records to add, waits until they're found, restarts the app, has sign-in
 # send through it, and sends you one email. Safe to stop and run again: it goes on where it was.
@@ -19,13 +19,13 @@ main() {
 
   if [ -z "$(get AWS_SECRET_ACCESS_KEY)" ] || [ "${1:-}" = new-key ]; then
     id=$(ask "AWS access key ID"); secret=$(hidden "Its secret key (nothing shows)")
-    region=$(ask "AWS region [us-east-2]")
+    region=$(ask "AWS region [us-east-1]")
     [[ "$id" =~ ^[A-Z0-9]{16,128}$ ]] || stop "that isn't an access key ID. Nothing was changed."
     [[ "$secret" =~ ^[A-Za-z0-9/+=]{30,}$ ]] || stop "that isn't a secret key. Nothing was changed."
-    [[ "${region:-us-east-2}" =~ ^[a-z]{2}-[a-z]+-[0-9]$ ]] || stop "that isn't a region. Nothing was changed."
+    [[ "${region:-us-east-1}" =~ ^[a-z]{2}-[a-z]+-[0-9]$ ]] || stop "that isn't a region. Nothing was changed."
     lock
     old_id=$(get AWS_ACCESS_KEY_ID); old_secret=$(get AWS_SECRET_ACCESS_KEY); old_region=$(get SES_REGION)
-    put AWS_ACCESS_KEY_ID "$id"; put AWS_SECRET_ACCESS_KEY "$secret"; put SES_REGION "${region:-us-east-2}"
+    put AWS_ACCESS_KEY_ID "$id"; put AWS_SECRET_ACCESS_KEY "$secret"; put SES_REGION "${region:-us-east-1}"
     if ! told=$(amazon connect "$domain" 2>&1); then
       put AWS_ACCESS_KEY_ID "$old_id"; put AWS_SECRET_ACCESS_KEY "$old_secret"; put SES_REGION "$old_region"
       stop "$(tail -n 1 <<< "$told") The key wasn't saved."

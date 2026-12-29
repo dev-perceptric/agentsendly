@@ -72,6 +72,20 @@ test("SES answers: a throttle waits with no try used, anything unclear is never 
   assert.equal(await client(async () => answer(404, { __type: "NotFoundException" })).getIdentity("acme.com"), null);
 });
 
+test("a domain another product made on the same account is never deleted", async () => {
+  const calls: string[] = [];
+  const client = (configSet: string | null, theirs?: string) => sesClient({ region: "us-east-2", creds, configSet, startRate: 1000, fetchFn: (async (_: string, init: RequestInit) => (calls.push(init.method!), answer(200, { ConfigurationSetName: theirs }))) as typeof fetch });
+  for (const theirs of ["claritia", undefined]) {
+    assert.equal((await client("agentsendly", theirs).getIdentity("acme.com"))?.foreign, true);
+    calls.length = 0;
+    await client("agentsendly", theirs).deleteIdentity("acme.com");
+    assert.deepEqual(calls, ["GET"]);
+  }
+  calls.length = 0;
+  await client("agentsendly", "agentsendly").deleteIdentity("acme.com");
+  assert.deepEqual(calls, ["GET", "DELETE"]);
+});
+
 test("the bucket keeps sends under the account's rate, with no burst above one second's worth", async () => {
   let t = 0;
   const b = rateBucket({ rate: () => 2, now: () => t, sleep: async (ms) => void (t += ms) });

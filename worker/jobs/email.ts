@@ -133,6 +133,10 @@ async function sesCheck(rpc: Rpc, d: DomainRow, ses: SesDomains, resolver: Resol
   }
   try {
     let id = await ses.getIdentity(d.domain);
+    if (id?.foreign) {
+      await update({ status: "failed", error: "This domain is already in use with another service on our side. Write to support@agentsendly.com." });
+      return;
+    }
     // The first check for this workspace: an identity that already exists (left by a workspace that removed the
     // domain, or made outside the app) is made again, so its new DKIM records prove this workspace holds the DNS.
     if (id && !(d.ses_records ?? []).length) {

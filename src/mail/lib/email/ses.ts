@@ -153,7 +153,7 @@ export function sesClient(o: { region: string; creds: Creds; configSet?: string 
   }
 
   const ident = (domain: string) => `/v2/email/identities/${encodeURIComponent(domain)}`;
-  type Raw = { DkimAttributes?: { Status?: string; Tokens?: string[] }; MailFromAttributes?: { MailFromDomain?: string; MailFromDomainStatus?: string }; VerifiedForSendingStatus?: boolean };
+  type Raw = { DkimAttributes?: { Status?: string; Tokens?: string[] }; MailFromAttributes?: { MailFromDomain?: string; MailFromDomainStatus?: string }; VerifiedForSendingStatus?: boolean; ConfigurationSetName?: string };
   const shape = (r: Raw): Identity => ({
     dkimStatus: r.DkimAttributes?.Status ?? "NOT_STARTED",
     dkimTokens: r.DkimAttributes?.Tokens ?? [],
@@ -162,6 +162,17 @@ export function sesClient(o: { region: string; creds: Creds; configSet?: string 
     verified: !!r.VerifiedForSendingStatus,
   });
   const missing = (e: unknown) => e instanceof SendError && (e.status === 404 || e.code === "NotFoundException");
+
+  /** The domain's identity, or null when SES doesn't have it. Ours are all made with our configuration set. */
+  async function getIdentity(domain: string): Promise<Identity | null> {
+    try {
+      const r = await call<Raw>("GET", ident(domain), undefined, true);
+      return { ...shape(r), foreign: !!o.configSet && r.ConfigurationSetName !== o.configSet };
+    } catch (e) {
+      if (missing(e)) return null;
+      throw e;
+    }
+  }
 
   return {
     region: o.region,
@@ -184,15 +195,7 @@ export function sesClient(o: { region: string; creds: Creds; configSet?: string 
     async sendRaw(m: { from: string; to: string; raw: string; tags?: Record<string, string> }): Promise<string> {
       return sendBody({ FromEmailAddress: m.from, Destination: { ToAddresses: [m.to] }, Content: { Raw: { Data: Buffer.from(m.raw, "utf8").toString("base64") } }, EmailTags: tags(m.tags ?? {}) });
     },
-    /** The domain's identity, or null when SES doesn't have it. */
-    async getIdentity(domain: string): Promise<Identity | null> {
-      try {
-        return shape(await call<Raw>("GET", ident(domain), undefined, true));
-      } catch (e) {
-        if (missing(e)) return null;
-        throw e;
-      }
-    },
+    getIdentity,
     /** Add the domain with Easy DKIM (three CNAMEs). */
     async createIdentity(domain: string): Promise<Identity> {
       return shape(await call<Raw>("POST", "/v2/email/identities", { EmailIdentity: domain, ...(o.configSet ? { ConfigurationSetName: o.configSet } : {}) }, true));
@@ -200,7 +203,9 @@ export function sesClient(o: { region: string; creds: Creds; configSet?: string 
     async putMailFrom(domain: string, mailFrom: string): Promise<void> {
       await call("PUT", `${ident(domain)}/mail-from`, { MailFromDomain: mailFrom, BehaviorOnMxFailure: "USE_DEFAULT_VALUE" }, true);
     },
+    /** Deletes the domain, unless another product on this AWS account made it: that would stop its email. */
     async deleteIdentity(domain: string): Promise<void> {
+      if ((await getIdentity(domain))?.foreign) return;
       try {
         await call("DELETE", ident(domain), undefined, true);
       } catch (e) {
