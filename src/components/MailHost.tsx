@@ -7,6 +7,7 @@ import { BrandLookProvider } from "@/mail/components/app/BrandLook";
 import { DialogHost } from "@/mail/components/app/Dialogs";
 import { ToastHost } from "@/mail/components/app/Toaster";
 import { NAVIGATE_EVENT } from "@/mail/components/app/wizardStack";
+import { setCollabUrl } from "@/mail/lib/collab/client";
 import { mayLeave, type ViewProps } from "@/mail/components/app/ui";
 import { mailHref } from "@/lib/mailRoutes";
 import { browserClient } from "@/lib/supabase/browser";
@@ -18,7 +19,9 @@ import { ErrorNote, Loading } from "./ui";
 type Who = { ws: ViewProps["ws"]; role: ViewProps["role"] };
 const Ctx = createContext<(Who & { session: Session | null; failed: boolean }) | null>(null);
 
-export function MailHost({ ws, role, children }: Who & { children: React.ReactNode }) {
+export function MailHost({ ws, role, collab, children }: Who & { collab: string | null; children: React.ReactNode }) {
+  // The relay for live editing, before any screen under this one opens.
+  useState(() => setCollabUrl(collab));
   const [session, setSession] = useState<Session | null>(null);
   const [failed, setFailed] = useState(false);
   const path = usePathname();

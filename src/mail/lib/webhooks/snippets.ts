@@ -1,4 +1,4 @@
-// How a receiver checks a webhook's AgentSendly-Signature (T4): the short examples Settings › Webhooks and /docs/api show.
+// How a receiver checks a webhook's AgentSendly-Signature: the short examples Webhooks and /docs show.
 // tests/webhookSignature.test.ts runs the Node one against a real signed send, so the shown code always works.
 // Runs anywhere.
 

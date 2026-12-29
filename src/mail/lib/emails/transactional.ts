@@ -175,10 +175,13 @@ async function readEmail(db: SupabaseClient, ws: string, ref: string) {
   if (error) throw new TxError("The email couldn't be loaded. Try again.", SERVER);
   const row = found as Row | null;
   if (!row) throw new TxError(`Email ${ref} not found.`, NOT_FOUND, undefined, { code: "email_not_found" });
+  // An ID made by a send with its own html, or a design with nothing in it: sent as it is, someone would get a blank email.
+  const doc = readEmailDoc(row.doc ?? {}, { allowHtml: true });
+  if (!doc.sections.some((s) => s.columns.some((c) => c.blocks.length))) throw new TxError("This email is empty. Design it first, or send your own html.", CONFLICT, undefined, { code: "email_empty" });
   let built = { html: row.html, text: row.text, links: row.links, preheader: row.preheader ?? "" };
   let build: object | null = null;
   if (row.built_rev !== row.draft_rev || !row.html) {
-    const made = await buildForSend(db, ws, readEmailDoc(row.doc ?? {}, { allowHtml: true }), { subject: row.subject });
+    const made = await buildForSend(db, ws, doc, { subject: row.subject });
     if ("error" in made) throw new TxError(made.error);
     built = made;
     build = { rev: row.draft_rev, ...made };

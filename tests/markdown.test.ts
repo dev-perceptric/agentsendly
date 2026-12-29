@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { blocks, inline } from "../src/lib/markdown";
 
 test("bold, italic, code and links become parts, never raw marks", () => {
-  assert.deepEqual(inline("Saved **five drafts** for *Monday*, see `queue` at https://xcalibruh.com."), [
+  assert.deepEqual(inline("Saved **five drafts** for *Monday*, see `queue` at https://agentsendly.com."), [
     { kind: "text", text: "Saved " },
     { kind: "bold", text: "five drafts" },
     { kind: "text", text: " for " },
@@ -11,10 +11,10 @@ test("bold, italic, code and links become parts, never raw marks", () => {
     { kind: "text", text: ", see " },
     { kind: "code", text: "queue" },
     { kind: "text", text: " at " },
-    { kind: "link", text: "https://xcalibruh.com", href: "https://xcalibruh.com" },
+    { kind: "link", text: "https://agentsendly.com", href: "https://agentsendly.com" },
     { kind: "text", text: "." },
   ]);
-  assert.deepEqual(inline("[docs](https://xcalibruh.com/api)"), [{ kind: "link", text: "docs", href: "https://xcalibruh.com/api" }]);
+  assert.deepEqual(inline("[docs](https://agentsendly.com/api)"), [{ kind: "link", text: "docs", href: "https://agentsendly.com/api" }]);
 });
 
 test("only http and https links are links", () => {

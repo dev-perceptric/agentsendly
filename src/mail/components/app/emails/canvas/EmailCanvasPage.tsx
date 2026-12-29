@@ -158,7 +158,7 @@ export function EmailCanvasPage({ sb, session, ws, role, navigate, groupId, pick
   const rows = useQuery(`email_canvas:${groupId}`, async () => (await savesDone(), withRevs(sb, ws.id, await loadRows())), { staleMs: 0 });
   const kits = useQuery(`email_canvas_kits:${ws.id}`, async () =>
     ((must(await kitsBrandFirst(sb, ws.id, "id, name, tokens, logo_url, design, design_live, design_rev")) ?? []) as Omit<Kit, "notes" | "source_url" | "scan_status" | "scan_error" | "scanned_at">[]).map(
-      (k): Kit & { design: unknown } => ({ notes: [], source_url: null, scan_status: null, scan_error: null, scanned_at: null, ...k, tokens: k.tokens ?? {}, design: k.design ?? null }),
+      (k): Kit & { design: unknown; brand_name: string } => ({ notes: [], source_url: null, scan_status: null, scan_error: null, scanned_at: null, brand_name: ws.name, ...k, tokens: k.tokens ?? {}, design: k.design ?? null }),
     ),
   );
 

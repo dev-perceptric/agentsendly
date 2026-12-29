@@ -1,11 +1,11 @@
-// The browser's side of live editing on the email canvas (docs/optimize-plan.md O4, relay/collab.mjs): one socket to
+// The browser's side of live editing on the email canvas (relay/collab.mjs): one socket to
 // the relay's /collab path for a canvas group. It signs in with the person's access token, comes back on its own after
 // a drop (sooner at first, then every 30 seconds at most, with a fresh token), and stops for good when the relay says
 // the person isn't a member. With no relay address (COLLAB_URL on the web app, read at run time) the canvas works
 // alone, as before.
 
 let collabUrl: string | null = null;
-/** The relay's address, from the server's config (ClientApp). */
+/** The relay's address, from the server's config (MailHost). */
 export const setCollabUrl = (u: string | null) =>
   void (collabUrl = u && /^wss?:\/\//.test(u) ? u : null);
 export const getCollabUrl = () => collabUrl;

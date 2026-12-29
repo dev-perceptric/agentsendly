@@ -21,6 +21,7 @@ import {
   WORKSPACE_TABLES,
   fileOf,
   inScope,
+  isSecret,
   keysNeeded,
   linkExpiry,
   mayDownload,
@@ -49,31 +50,34 @@ const YOU = "22222222-0000-4000-8000-000000000002";
 
 // ---- the migrations, read as text: table -> columns
 
+/** Tables by name; those of the mail schema start with "mail.". */
 function schema(): Map<string, Set<string>> {
   const dir = join(import.meta.dirname, "../supabase/migrations");
   const out = new Map<string, Set<string>>();
   const SKIP = /^(primary|unique|check|foreign|constraint|exclude)\b/i;
+  const key = (sch: string, t: string) => (sch.toLowerCase() === "mail" ? `mail.${t}` : t);
   for (const f of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) {
     const sql = readFileSync(join(dir, f), "utf8").replace(/--[^\n]*/g, "");
-    for (const m of sql.matchAll(/create table (?:if not exists )?public\.(\w+) \(([\s\S]*?)\n\);/g)) {
-      const cols = out.get(m[1]) ?? new Set<string>();
-      for (const line of m[2].split("\n")) {
+    for (const m of sql.matchAll(/create table (?:if not exists )?(public|mail)\.(\w+) \(([\s\S]*?)\n\);/gi)) {
+      const cols = out.get(key(m[1], m[2])) ?? new Set<string>();
+      for (const line of m[3].split("\n")) {
         const t = line.trim();
         const w = /^(\w+)\s/.exec(t)?.[1];
         if (w && !SKIP.test(t)) cols.add(w);
       }
-      out.set(m[1], cols);
+      out.set(key(m[1], m[2]), cols);
     }
-    for (const m of sql.matchAll(/alter table (?:if exists )?public\.(\w+)([\s\S]*?);/g))
-      for (const c of m[2].matchAll(/add column (?:if not exists )?(\w+)/g)) out.get(m[1])?.add(c[1]);
+    for (const m of sql.matchAll(/alter table (?:if exists )?(?:only )?(public|mail)\.(\w+)([\s\S]*?);/gi))
+      for (const c of m[3].matchAll(/add column (?:if not exists )?(\w+)/gi)) out.get(key(m[1], m[2]))?.add(c[1]);
   }
   return out;
 }
+const inDb = (s: TableSpec) => (s.schema ? `${s.schema}.${s.table}` : s.table);
 
 test("no export ever lists a token, secret or hash column, or a credential table", () => {
   for (const s of [...WORKSPACE_TABLES, ...ACCOUNT_TABLES]) {
-    for (const c of s.columns) assert.doesNotMatch(c, SECRET_COLUMN, `${s.table}.${c}`);
-    assert.ok(!["channel_secrets", "oauth_tokens", "oauth_codes", "oauth_states"].includes(s.table), s.table);
+    for (const c of s.columns) assert.ok(!isSecret(c, s), `${s.table}.${c}`);
+    assert.ok(!["oauth_tokens", "oauth_codes"].includes(s.table), s.table);
   }
   for (const c of ["access_token", "refresh_token", "token", "token_hash", "secret", "hash", "verifier", "api_key", "client_secret", "password"]) assert.match(c, SECRET_COLUMN);
   // Columns people need stay: a credit entry's idempotency key and an API key's name are not credentials.
@@ -82,24 +86,18 @@ test("no export ever lists a token, secret or hash column, or a credential table
 });
 
 test("rows are cut to their columns, and credentials are dropped at any depth", () => {
-  const channels = WORKSPACE_TABLES.find((s) => s.table === "channels")!;
-  const row = { id: "c1", workspace_id: A, name: "Acme", network: "x", access_token: "tok", refresh_token: "ref", extra: { a: 1 } };
-  assert.deepEqual(Object.keys(pickColumns(channels, row)).sort(), ["id", "name", "network", "workspace_id"]);
-  const hooks = WORKSPACE_TABLES.find((s) => s.table === "webhooks")!;
-  assert.equal("secret" in pickColumns(hooks, { id: "w", workspace_id: A, url: "https://x.test", secret: "whsec_1" }), false);
-  const targets = WORKSPACE_TABLES.find((s) => s.table === "post_targets")!;
-  const t = pickColumns(targets, { id: "t", workspace_id: A, settings: { title: "Hi", access_token: "x", nested: [{ client_secret: "y", keep: 1 }] } });
-  assert.deepEqual(t.settings, { title: "Hi", nested: [{ keep: 1 }] });
+  const hooks = WORKSPACE_TABLES.find((s) => s.table === "webhook_endpoints")!;
+  assert.deepEqual(Object.keys(pickColumns(hooks, { id: "w", workspace_id: A, host: "x.test", sealed: "s", secret_hint: "abc" })).sort(), ["host", "id", "workspace_id"]);
+  const events = WORKSPACE_TABLES.find((s) => s.table === "email_events")!;
+  const t = pickColumns(events, { id: "t", workspace_id: A, data: { title: "Hi", access_token: "x", nested: [{ client_secret: "y", keep: 1 }] } });
+  assert.deepEqual(t.data, { title: "Hi", nested: [{ keep: 1 }] });
   assert.deepEqual(scrubValue({ Authorization: "Bearer x", ok: true }), { ok: true });
-  // Nothing in a whole export's output looks like a credential.
-  const out = JSON.stringify(pickColumns(targets, { id: "t", workspace_id: A, settings: { refreshToken: "r" } }));
-  assert.doesNotMatch(out, /refreshToken/);
 });
 
 test("every exported column exists in the migrations", () => {
   const db = schema();
   for (const s of [...WORKSPACE_TABLES, ...ACCOUNT_TABLES]) {
-    const cols = db.get(s.table);
+    const cols = db.get(inDb(s));
     assert.ok(cols, `table ${s.table} is in no migration`);
     for (const c of [...s.columns, s.scope.col, ...s.order]) assert.ok(cols.has(c), `${s.table}.${c} is in no migration`);
     if ("parent" in s.scope) {
@@ -111,12 +109,12 @@ test("every exported column exists in the migrations", () => {
 
 test("every table with a workspace_id is exported or left out with a reason", () => {
   const db = schema();
-  const inExport = new Set(WORKSPACE_TABLES.map((s) => s.table));
+  const inExport = new Set(WORKSPACE_TABLES.map(inDb));
   for (const [table, cols] of db) {
     if (!cols.has("workspace_id")) continue;
     assert.ok(inExport.has(table) || LEFT_OUT[table], `${table} has a workspace_id: add it to WORKSPACE_TABLES or LEFT_OUT`);
   }
-  for (const t of ["channel_secrets", "inbox_state", "oauth_tokens"]) assert.ok(LEFT_OUT[t], t);
+  for (const t of ["oauth_codes", "mail.jobs"]) assert.ok(LEFT_OUT[t], t);
   // Parents come before the tables scoped by them.
   for (const list of [WORKSPACE_TABLES, ACCOUNT_TABLES])
     list.forEach((s, i) => {
@@ -128,16 +126,16 @@ test("every table with a workspace_id is exported or left out with a reason", ()
 
 const DB: Record<string, Row[]> = {
   workspaces: [{ id: A, name: "Mine" }, { id: B, name: "Theirs" }],
-  brands: [{ id: "b1", workspace_id: A, name: "One" }, { id: "b2", workspace_id: B, name: "Two" }],
-  posts: [
-    { id: "p1", workspace_id: A, created_by: ME, text: "mine" },
-    { id: "p2", workspace_id: B, created_by: YOU, text: "theirs" },
-    { id: "p3", workspace_id: B, created_by: ME, text: "mine elsewhere" },
+  emails: [{ id: "e1", workspace_id: A, name: "One" }, { id: "e2", workspace_id: B, name: "Two" }],
+  email_comments: [
+    { id: "p1", workspace_id: A, author: ME, body: "mine" },
+    { id: "p2", workspace_id: B, author: YOU, body: "theirs" },
+    { id: "p3", workspace_id: B, author: ME, body: "mine elsewhere" },
   ],
-  agent_chats: [{ id: "c1", workspace_id: A, user_id: ME, title: "mine" }, { id: "c2", workspace_id: A, user_id: YOU, title: "theirs" }],
-  agent_messages: [{ id: 1, chat_id: "c1", role: "user", content: { text: "hi" } }, { id: 2, chat_id: "c2", role: "user", content: { text: "private" } }],
-  webhooks: [{ id: "w1", workspace_id: A, url: "https://a.test", events: ["post.published"], secret: "whsec_a" }, { id: "w2", workspace_id: B, url: "https://b.test", events: ["post.failed"], secret: "whsec_b" }],
-  media: [{ id: "m1", workspace_id: A, path: `${A}/m1.png`, name: "pic.png", size: 4 }, { id: "m2", workspace_id: B, path: `${B}/m2.png`, name: "theirs.png", size: 4 }],
+  oauth_grants: [{ id: "g1", client_id: "c1", workspace_id: A, user_id: ME }, { id: "g2", client_id: "c2", workspace_id: A, user_id: YOU }],
+  oauth_clients: [{ id: "c1", name: "Claude" }, { id: "c2", name: "private" }],
+  webhook_endpoints: [{ id: "w1", workspace_id: A, host: "a.test", sealed: "whsec_a" }, { id: "w2", workspace_id: B, host: "b.test", sealed: "whsec_b" }],
+  design_assets: [{ id: "m1", workspace_id: A, path: `${A}/m1.png`, name: "pic.png", bytes: 4 }, { id: "m2", workspace_id: B, path: `${B}/m2.png`, name: "theirs.png", bytes: 4 }],
 };
 
 /** Applies the query like PostgREST would. */
@@ -162,42 +160,42 @@ async function collect(specs: TableSpec[], read: Reader, who: Who) {
 const only = (names: string[], list: TableSpec[]) => list.filter((s) => names.includes(s.table));
 
 test("a workspace export never holds another workspace's rows, even when a query comes back wrong", async () => {
-  const specs = only(["workspaces", "brands", "posts", "webhooks", "media"], WORKSPACE_TABLES);
+  const specs = only(["workspaces", "emails", "webhook_endpoints", "design_assets"], WORKSPACE_TABLES);
   for (const read of [honest, wrong]) {
     const out = await collect(specs, read, { workspaceId: A, userId: ME });
     assert.deepEqual(out.workspace.map((r) => r.id), [A]);
-    assert.deepEqual(out.brands.map((r) => r.id), ["b1"]);
-    assert.deepEqual(out.posts.map((r) => r.id), ["p1"]);
-    assert.deepEqual(out.webhooks.map((r) => r.url), ["https://a.test"]);
+    assert.deepEqual(out.emails.map((r) => r.id), ["e1"]);
+    assert.deepEqual(out.webhooks.map((r) => r.host), ["a.test"]);
+    assert.deepEqual(out.pictures.map((r) => r.id), ["m1"]);
     assert.doesNotMatch(JSON.stringify(out), /whsec_|Theirs|theirs/);
   }
 });
 
 test("Download my data holds only the person's own rows, across workspaces", async () => {
-  const specs = only(["posts", "agent_chats", "agent_messages"], ACCOUNT_TABLES);
+  const specs = only(["email_comments", "oauth_grants", "oauth_clients"], ACCOUNT_TABLES);
   for (const read of [honest, wrong]) {
     const out = await collect(specs, read, { workspaceId: null, userId: ME });
-    assert.deepEqual(out.posts.map((r) => r.id), ["p1", "p3"]);
-    assert.deepEqual(out.agent_chats.map((r) => r.id), ["c1"]);
-    assert.deepEqual(out.agent_messages.map((r) => r.id), [1]);
+    assert.deepEqual(out.email_comments.map((r) => r.id), ["p1", "p3"]);
+    assert.deepEqual(out.connected_apps.map((r) => r.id), ["g1"]);
+    assert.deepEqual(out.connected_app_names.map((r) => r.id), ["c1"]);
     assert.doesNotMatch(JSON.stringify(out), /private/);
   }
   // A row without its scope column, or a workspace scope without a workspace, never passes.
-  const posts = WORKSPACE_TABLES.find((s) => s.table === "posts")!;
-  assert.equal(inScope(posts, { id: "x" }, { workspaceId: A, userId: ME }, new Map()), false);
-  assert.equal(inScope(posts, { id: "x", workspace_id: A }, { workspaceId: null, userId: ME }, new Map()), false);
+  const emails = WORKSPACE_TABLES.find((s) => s.table === "emails")!;
+  assert.equal(inScope(emails, { id: "x" }, { workspaceId: A, userId: ME }, new Map()), false);
+  assert.equal(inScope(emails, { id: "x", workspace_id: A }, { workspaceId: null, userId: ME }, new Map()), false);
 });
 
 test("children of a table with no rows read nothing; long id lists are read in chunks", async () => {
-  const messages = ACCOUNT_TABLES.find((s) => s.table === "agent_messages")!;
+  const names = ACCOUNT_TABLES.find((s) => s.table === "oauth_clients")!;
   const asked: Query[] = [];
   const spy: Reader = async (q) => (asked.push(q), []);
   const none: Row[] = [];
-  for await (const r of readTable(messages, spy, { workspaceId: A, userId: ME }, new Map(), new Map())) none.push(r);
+  for await (const r of readTable(names, spy, { workspaceId: A, userId: ME }, new Map(), new Map())) none.push(r);
   assert.equal(asked.length, 0);
   const ids = Array.from({ length: EXPORT_RULES.chunk * 2 + 1 }, (_, i) => `p${i}`);
-  const seen: Seen = new Map([["agent_chats", new Map([["id", new Set(ids)]])]]);
-  for await (const r of readTable(messages, spy, { workspaceId: A, userId: ME }, seen, new Map())) none.push(r);
+  const seen: Seen = new Map([["connected_apps", new Map([["client_id", new Set(ids)]])]]);
+  for await (const r of readTable(names, spy, { workspaceId: A, userId: ME }, seen, new Map())) none.push(r);
   assert.equal(asked.length, 3);
   assert.ok(asked.every((q) => "in" in q.filter && q.filter.in.length <= EXPORT_RULES.chunk));
 });
@@ -275,7 +273,7 @@ async function tempBase() {
 
 test("a workspace export: one JSON file per table, the media files and a README, uploaded whole", async () => {
   const tmp = await tempBase();
-  const specs = only(["workspaces", "posts", "webhooks", "media"], WORKSPACE_TABLES);
+  const specs = only(["workspaces", "emails", "design_assets", "webhook_endpoints"], WORKSPACE_TABLES);
   const seen: Seen = new Map();
   const needed = keysNeeded(specs);
   const who = { workspaceId: A, userId: ME };
@@ -284,12 +282,12 @@ test("a workspace export: one JSON file per table, the media files and a README,
   assert.equal(f.row.status, "ready");
   assert.equal(f.row.expires_at, new Date(NOW.getTime() + 24 * HOUR).toISOString());
   const zip = unzip(f.stored!);
-  assert.deepEqual([...zip.keys()], ["workspace.json", "posts.json", "media.json", "webhooks.json", "files/m1-pic.png", "README.txt"]);
-  const media = JSON.parse(zip.get("media.json")!.toString());
-  assert.deepEqual(media, [{ id: "m1", workspace_id: A, path: `${A}/m1.png`, name: "pic.png", size: 4, file: "files/m1-pic.png" }]);
+  assert.deepEqual([...zip.keys()], ["workspace.json", "emails.json", "pictures.json", "webhooks.json", "files/m1-pic.png", "README.txt"]);
+  const media = JSON.parse(zip.get("pictures.json")!.toString());
+  assert.deepEqual(media, [{ id: "m1", workspace_id: A, path: `${A}/m1.png`, name: "pic.png", bytes: 4, file: "files/m1-pic.png" }]);
   assert.equal(zip.get("files/m1-pic.png")!.toString(), `bytes of ${A}/m1.png`);
   assert.doesNotMatch([...zip.values()].map((b) => b.toString()).join("\n"), /whsec_|theirs/);
-  assert.match(zip.get("README.txt")!.toString(), /posts\.json: 1/);
+  assert.match(zip.get("README.txt")!.toString(), /emails\.json: 1/);
   assert.equal(f.done, 1);
   assert.deepEqual(await readdir(tmp), []);
   await rm(tmp, { recursive: true });
@@ -352,7 +350,7 @@ test("the upload failing part way removes the half file, marks it failed, and a 
 
 test("a media file failing mid-stream fails the export; one no longer stored is listed instead", async () => {
   const tmp = await tempBase();
-  const media: Part = { name: "media", rows: async function* () { yield { id: "m1", path: "ws/m1.mp4", name: "clip.mp4" }; yield { id: "m2", path: "ws/m2.png", name: "gone.png" }; } };
+  const media: Part = { name: "pictures", rows: async function* () { yield { id: "m1", path: "ws/m1.mp4", name: "clip.mp4" }; yield { id: "m2", path: "ws/m2.png", name: "gone.png" }; } };
   const cut = fake({
     parts: [media],
     open: async () =>

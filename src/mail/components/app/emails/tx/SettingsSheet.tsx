@@ -147,8 +147,8 @@ export function SettingsSheet({ sb, ws, role, navigate, email, usage, domains, r
               <Toggle on={flags.hide} onChange={(on) => void flip("hide", on)} label="Hide data in Logs" />
             </div>
             <div className="flex items-center justify-between gap-3">
-              <span>Apply marketing preferences</span>
-              <Toggle on={flags.marketing} onChange={(on) => void flip("marketing", on)} label="Apply marketing preferences" />
+              <span>Add an unsubscribe link</span>
+              <Toggle on={flags.marketing} onChange={(on) => void flip("marketing", on)} label="Add an unsubscribe link" />
             </div>
           </div>
         </Group>

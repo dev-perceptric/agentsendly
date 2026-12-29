@@ -24,17 +24,14 @@ const nextConfig: NextConfig = {
   // A self-contained server for the Docker image.
   output: "standalone",
   poweredByHeader: false,
-  // React Compiler memoizes components and values on its own, so a keystroke in the composer, chat or inbox search
+  // React Compiler memoizes components and values on its own, so a keystroke in the editor or a search
   // re-renders only what changed instead of the whole screen.
   reactCompiler: true,
   // A native module: loaded by Node as it is, not bundled.
   serverExternalPackages: ["sharp"],
-  // The Claude plugin's skills are served at
-  // /.well-known/agent-skills (src/lib/agentSkills.ts reads them from disk).
-  outputFileTracingIncludes: { "/**": ["./claude-plugin/skills/**/*"] },
-  // Which build this is. Open tabs compare it with /api/version and reload after an update.
   // Tabs you just visited open from the browser's cache; saving anything refreshes them.
   experimental: { staleTimes: { dynamic: 30, static: 300 } },
+  // Which build this is. Open tabs compare it with /api/version and reload after an update.
   env: { NEXT_PUBLIC_BUILD: String(Date.now()) },
   async headers() {
     return [

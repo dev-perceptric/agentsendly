@@ -128,10 +128,13 @@ export function scrubValue(v: unknown, depth = 0): unknown {
   return out;
 }
 
+/** Whether a table's column holds a credential. A brand kit's "tokens" are its colors and fonts. */
+export const isSecret = (col: string, spec: TableSpec) => SECRET_COLUMN.test(col) && !(spec.table === "brand_kits" && col === "tokens");
+
 /** Only the spec's columns, and none that look like a credential (also inside JSON columns). */
 export function pickColumns(spec: TableSpec, row: Row): Row {
   const out: Row = {};
-  for (const c of spec.columns) if (!SECRET_COLUMN.test(c) && c in row) out[c] = scrubValue(row[c]);
+  for (const c of spec.columns) if (!isSecret(c, spec) && c in row) out[c] = scrubValue(row[c]);
   return out;
 }
 

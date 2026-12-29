@@ -22,11 +22,9 @@ test("every email has what Supabase Auth fills in, and nothing left over", () =>
   }
 });
 
-test("the app's emails come from a real address, never from SMTP_USER=resend", () => {
-  assert.equal(mailFrom({ SMTP_USER: "resend" }), DEFAULT_FROM);
+test("the app's emails come from a real address", () => {
   assert.equal(mailFrom({}), DEFAULT_FROM);
-  assert.equal(mailFrom({ ALERT_FROM: "Xcalibruh <hello@xcalibruh.com>", SMTP_USER: "resend" }), "Xcalibruh <hello@xcalibruh.com>");
-  assert.equal(mailFrom({ SMTP_ADMIN_EMAIL: "hello@xcalibruh.com", SMTP_SENDER_NAME: "Xcalibruh" }), "Xcalibruh <hello@xcalibruh.com>");
-  assert.equal(mailFrom({ SMTP_ADMIN_EMAIL: "hello@xcalibruh.com" }), "Xcalibruh <hello@xcalibruh.com>");
-  assert.equal(mailFrom({ ALERT_FROM: "not an address", SMTP_USER: "ops@xcalibruh.com" }), "ops@xcalibruh.com");
+  assert.equal(mailFrom({ SYSTEM_FROM: "resend" }), DEFAULT_FROM);
+  assert.equal(mailFrom({ SYSTEM_FROM: "ops@example.com" }), "AgentSendly <ops@example.com>");
+  assert.equal(mailFrom({ SYSTEM_FROM: "Acme <ops@example.com>" }), "Acme <ops@example.com>");
 });

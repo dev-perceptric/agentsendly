@@ -6,6 +6,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { industryLabel } from "@/mail/lib/design/email/gallery/filter";
 import { templateDoc } from "@/mail/lib/design/email/gallery/kit";
+import { withoutFooter } from "@/mail/lib/emails/withoutFooter";
 import type { EmailTemplate } from "@/mail/lib/design/email/gallery/types";
 import { TemplateTile } from "../../templates/Tile";
 import { brandHtml, type TemplateBrand } from "./brand";
@@ -32,7 +33,7 @@ const EmailThumb = memo(function EmailThumb({ t, brand }: { t: EmailTemplate; br
       seen.disconnect();
     };
   }, []);
-  const html = useMemo(() => (near && brand ? brandHtml(templateDoc(t), brand, false, t.data) : ""), [near, brand, t]);
+  const html = useMemo(() => (near && brand ? brandHtml(withoutFooter(templateDoc(t)), brand, false, t.data) : ""), [near, brand, t]);
   const scale = width / EMAIL_WIDTH;
   return (
     <span ref={box} aria-hidden="true" className="keep-light relative block w-full overflow-hidden border-b border-line bg-white" style={{ aspectRatio: `1 / ${SHAPE}` }}>

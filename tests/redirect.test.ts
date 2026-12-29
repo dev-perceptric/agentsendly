@@ -1,17 +1,17 @@
 // Where people go after signing in, and whose IP the sign-in limits count. They prove: `next` only ever leads to a path
-// on this site (tabs, backslashes, protocol-relative and full addresses, encoded slashes all fall back to /calendar),
+// on this site (tabs, backslashes, protocol-relative and full addresses, encoded slashes all fall back to /emails),
 // ordinary paths keep their query, and the client IP comes only from a header our own proxy sets.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { safeNext } from "../src/proxy";
 import { trustedIp } from "../src/lib/clientIp";
 
-process.env.APP_URL = "https://app.xcalibruh.com";
+process.env.APP_URL = "https://agentsendly.com";
 
 test("safeNext refuses anything that could leave the site", () => {
   const bad = [
     "//x",
-    "//evil.com/calendar",
+    "//evil.com/emails",
     "/\\x",
     "/\\/evil.com",
     "\\\\evil.com",
@@ -24,7 +24,7 @@ test("safeNext refuses anything that could leave the site", () => {
     "/%2F/evil.com",
     "/%5c/evil.com",
     "https://x",
-    "https://app.xcalibruh.com.evil.com/",
+    "https://agentsendly.com.evil.com/",
     "http:evil.com",
     "javascript:alert(1)",
     "x",
@@ -33,17 +33,17 @@ test("safeNext refuses anything that could leave the site", () => {
     undefined,
     "/" + "a".repeat(3000),
   ];
-  for (const v of bad) assert.equal(safeNext(v), "/calendar", JSON.stringify(v));
+  for (const v of bad) assert.equal(safeNext(v), "/emails", JSON.stringify(v));
 });
 
 test("safeNext keeps paths on this site, with their query", () => {
-  assert.equal(safeNext("/calendar?a=b"), "/calendar?a=b");
+  assert.equal(safeNext("/emails?a=b"), "/emails?a=b");
   assert.equal(safeNext("/invite/abc"), "/invite/abc");
   assert.equal(safeNext("/oauth/authorize?client_id=xcc_1&redirect_uri=https%3A%2F%2Fclaude.ai%2Fcb&state=s"), "/oauth/authorize?client_id=xcc_1&redirect_uri=https%3A%2F%2Fclaude.ai%2Fcb&state=s");
   // Encoded characters stay encoded: the browser doesn't turn them into a new address.
   assert.equal(safeNext("/%09/x"), "/%09/x");
   assert.equal(safeNext("/a/../settings"), "/settings");
-  for (const v of ["/%09/x", "/calendar?a=b", "/a/../settings"]) assert.equal(new URL(safeNext(v), process.env.APP_URL).origin, "https://app.xcalibruh.com");
+  for (const v of ["/%09/x", "/emails?a=b", "/a/../settings"]) assert.equal(new URL(safeNext(v), process.env.APP_URL).origin, "https://agentsendly.com");
 });
 
 const h = (o: Record<string, string>) => ({ get: (n: string) => o[n.toLowerCase()] ?? null });
@@ -66,14 +66,14 @@ import { publicOrigin, publicUrl } from "../src/lib/publicUrl";
 
 test("redirects use APP_URL, then the proxy's Host, never the container's bind address", () => {
   const h = (m: Record<string, string>) => ({ get: (n: string) => m[n.toLowerCase()] ?? null });
-  assert.equal(publicOrigin(h({ host: "[::]:3000" }), { APP_URL: "https://app.xcalibruh.com/" }), "https://app.xcalibruh.com");
-  assert.equal(publicOrigin(h({ host: "app.xcalibruh.com", "x-forwarded-proto": "https" }), {}), "https://app.xcalibruh.com");
-  assert.equal(publicOrigin(h({ "x-forwarded-host": "app.xcalibruh.com", host: "[::]:3000" }), {}), "https://app.xcalibruh.com");
+  assert.equal(publicOrigin(h({ host: "[::]:3000" }), { APP_URL: "https://agentsendly.com/" }), "https://agentsendly.com");
+  assert.equal(publicOrigin(h({ host: "agentsendly.com", "x-forwarded-proto": "https" }), {}), "https://agentsendly.com");
+  assert.equal(publicOrigin(h({ "x-forwarded-host": "agentsendly.com", host: "[::]:3000" }), {}), "https://agentsendly.com");
   assert.equal(publicOrigin(h({ host: "localhost:3000", "x-forwarded-proto": "http" }), {}), "http://localhost:3000");
   // Bind-all and junk hosts fall back instead of being echoed into a Location header.
   assert.equal(publicOrigin(h({ host: "[::]:3000" }), {}), "http://localhost:3000");
   assert.equal(publicOrigin(h({ host: "0.0.0.0:3000" }), {}), "http://localhost:3000");
   assert.equal(publicOrigin(h({ host: "evil.com/x?y" }), {}), "http://localhost:3000");
-  assert.equal(publicOrigin(h({ host: "app.xcalibruh.com" }), { APP_URL: "not a url" }), "https://app.xcalibruh.com");
-  assert.equal(publicUrl("/calendar?x=1", h({ host: "[::]:3000" }), { APP_URL: "https://app.xcalibruh.com" }).href, "https://app.xcalibruh.com/calendar?x=1");
+  assert.equal(publicOrigin(h({ host: "agentsendly.com" }), { APP_URL: "not a url" }), "https://agentsendly.com");
+  assert.equal(publicUrl("/emails?x=1", h({ host: "[::]:3000" }), { APP_URL: "https://agentsendly.com" }).href, "https://agentsendly.com/emails?x=1");
 });

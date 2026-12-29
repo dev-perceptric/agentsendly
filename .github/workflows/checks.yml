@@ -18,6 +18,14 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # For the database tests. Nothing outside this run can reach it.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -30,6 +38,9 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run test:db
+        env:
+          DATABASE_URL: postgres://postgres@localhost:5432/postgres
 
   build:
     runs-on: ubuntu-latest

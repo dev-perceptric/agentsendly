@@ -36,12 +36,15 @@ migrate() {
 
 # Builds the code in $SRC and starts it. If the new version isn't healthy in 3 minutes, the one before comes back.
 release() {
-  local commit id state older
+  local commit id state older i
   commit=$(git -C "$SRC" rev-parse HEAD)
-  older=$(docker image inspect -f '{{.Id}}' agentsendly-web:previous 2>/dev/null || true)
-  docker image inspect agentsendly-web:latest >/dev/null 2>&1 && docker tag agentsendly-web:latest agentsendly-web:previous
+  older=$(docker image inspect -f '{{.Id}}' agentsendly-web:previous agentsendly-jobs:previous 2>/dev/null || true)
+  for i in web jobs; do
+    docker image inspect agentsendly-$i:latest >/dev/null 2>&1 && docker tag agentsendly-$i:latest agentsendly-$i:previous
+  done
   say "building ${commit:0:7} (a few minutes)"
-  dc build -q agentsendly-web || return 1
+  # The app, and the worker with the relay (one image).
+  dc build -q agentsendly-web worker || return 1
   migrate || return 1
   dc up -d --remove-orphans || return 1
   for _ in $(seq 1 36); do
@@ -49,8 +52,9 @@ release() {
     state=$(docker inspect -f '{{.State.Health.Status}}' "$id" 2>/dev/null || true)
     if [ "$state" = healthy ]; then
       echo "$commit" > "$DIR/live"
-      # Only our own image from two versions ago. Docker refuses if it's still used.
-      [ -z "$older" ] || docker rmi "$older" >/dev/null 2>&1 || true
+      # Only our own images from two versions ago. Docker refuses if it's still used.
+      # shellcheck disable=SC2086
+      [ -z "$older" ] || docker rmi $older >/dev/null 2>&1 || true
       say "running: ${commit:0:7}"; return 0
     fi
     # Crashing over and over: no use waiting.
@@ -59,8 +63,8 @@ release() {
   done
   dc logs --tail 30 agentsendly-web >&2
   if docker image inspect agentsendly-web:previous >/dev/null 2>&1; then
-    docker tag agentsendly-web:previous agentsendly-web:latest
-    dc up -d agentsendly-web
+    for i in web jobs; do docker image inspect agentsendly-$i:previous >/dev/null 2>&1 && docker tag agentsendly-$i:previous agentsendly-$i:latest; done
+    dc up -d
     say "the new version didn't start, so the one before is back" >&2
   fi
   return 1

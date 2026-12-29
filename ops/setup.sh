@@ -30,8 +30,8 @@ import json, re, shlex, sys
 all_ = json.load(sys.stdin); traefik = next(c for c in all_ if c["Id"].startswith(sys.argv[1]))
 args = " ".join((traefik["Args"] or []) + (traefik["Config"]["Env"] or []))
 entry = resolver = http = net = ""
-# An app that already has a certificate shows which names to use; the one named "capybaroar" first.
-for c in sorted(all_, key=lambda c: "capybaroar" not in c["Name"]):
+# An app that already has a certificate shows which names to use.
+for c in all_:
     labels = {k.lower(): v for k, v in (c["Config"]["Labels"] or {}).items()}
     for k, v in labels.items():
         m = re.fullmatch(r"traefik\.http\.routers\.([^.]+)\.tls\.certresolver", k)
@@ -59,13 +59,13 @@ IP4=$(curl -4fsS -m 10 https://api.ipify.org || true)
 [ -n "$IP4" ] || die "couldn't find this server's address"
 if [ -z "${SKIP_DNS:-}" ]; then
   missing=""
-  for h in "$DOMAIN" "www.$DOMAIN" "db.$DOMAIN"; do
+  for h in "$DOMAIN" "www.$DOMAIN" "db.$DOMAIN" "smtp.$DOMAIN"; do
     # Asked at a public resolver, so an old answer kept on this server doesn't matter.
     curl -fsS -m 10 "https://dns.google/resolve?name=$h&type=A" | grep -qF "\"$IP4\"" || missing="$missing $h"
   done
   [ -z "$missing" ] || die "these don't point here yet:$missing
-  At your domain company, remove the parking records and add three A records, each with the value $IP4:
-      @     www     db
+  At your domain company, remove the parking records and add four A records, each with the value $IP4:
+      @     www     db     smtp
   It can take a few minutes. Then run this again. Nothing was changed"
 fi
 
@@ -92,35 +92,26 @@ keep JWT_SECRET "$(openssl rand -hex 32)"
 keep ANON_KEY "$(jwt anon)"
 keep SERVICE_ROLE_KEY "$(jwt service_role)"
 keep TOKEN_KEY "$(openssl rand -base64 32)"
+keep SECRETS_KEY "$(openssl rand -hex 32)"
 put REPO "$REPO"; put DOMAIN "$DOMAIN"; put API_DOMAIN "db.$DOMAIN"
 put TRAEFIK_ENTRY "$T_ENTRY"; put TRAEFIK_RESOLVER "$T_RESOLVER"; put TRAEFIK_HTTP "$T_HTTP"; put TRAEFIK_NETWORK "$T_NET"
 put SELF_IPS "$(printf '%s\n' "$IP4" $(ip -6 -o addr show scope global 2>/dev/null | awk '{sub(/\/.*/,"",$4); print $4}') | paste -sd,)"
 
-# ─── the two things only you have ───
-if ! grep -q '^POSTFORME_API_KEY=.' "$DIR/app.env"; then
-  say "Post for Me: the key of the project made for AgentSendly. Its redirect URL must be https://$DOMAIN/integrations/social/x"
-  k=$(hidden "  Key (nothing shows while you paste; Enter to skip)")
-  if [ -n "$k" ]; then
-    [[ "$k" =~ ^[A-Za-z0-9._-]{16,}$ ]] || die "that doesn't look like a key. Run this again"
-    code=$(printf 'header = "Authorization: Bearer %s"\n' "$k" | curl -s -o /dev/null -m 20 -w '%{http_code}' -K - "https://api.postforme.dev/v1/social-accounts?limit=1" || true)
-    [ "$code" = 200 ] || die "Post for Me answered $code to that key. Run this again"
-    { grep -v '^POSTFORME_API_KEY=' "$DIR/app.env" || true; echo "POSTFORME_API_KEY=$k"; } > "$DIR/app.env.new"; chmod 600 "$DIR/app.env.new"; mv "$DIR/app.env.new" "$DIR/app.env"
-    say "the key works"
-  fi
-fi
-# Emails through Claritia (ops/emails.sh) need no mailbox here.
-if [ -z "$(get SMTP_PASS)$(get CLARITIA_API_KEY)" ]; then
+# ─── email ───
+# ops/emails.sh connects Amazon SES afterwards. Until then a mailbox can carry the sign-up emails.
+ready() { [ -n "$(get SMTP_PASS)$(get SES_SNS_TOPIC_ARN)" ]; }
+if ! ready; then
   say "Email, for sign-up and password emails. Skip it for now and sign-ups stay closed, except the account you make below"
   u=$(ask "  Mailbox, like hello@$DOMAIN (Enter to skip)")
   if [ -n "$u" ]; then
-    h=$(ask "  Its SMTP server (Enter for smtp.purelymail.com)")
+    h=$(ask "  Its SMTP server, like smtp.example.com")
     p=$(hidden "  Its password (nothing shows)")
     case "$u$h$p" in *[\'\"\$\\\ ]*) die "a quote, space, \$ or backslash in the password doesn't work here. Pick another password" ;; esac
-    [ -n "$p" ] || die "no password was entered"
-    put SMTP_HOST "${h:-smtp.purelymail.com}"; put SMTP_PORT 465; put SMTP_USER "$u"; put SMTP_PASS "$p"
+    [ -n "$h" ] && [ -n "$p" ] || die "the server or the password is missing"
+    put SMTP_HOST "$h"; put SMTP_PORT 465; put SMTP_USER "$u"; put SMTP_PASS "$p"
   fi
 fi
-if [ -n "$(get SMTP_PASS)$(get CLARITIA_API_KEY)" ]; then put SIGNUPS_CLOSED false; else
+if ready; then put SIGNUPS_CLOSED false; else
   put SIGNUPS_CLOSED true; put SMTP_HOST ""; put SMTP_PORT 465; put SMTP_USER "hello@$DOMAIN"; put SMTP_PASS ""
 fi
 
@@ -165,7 +156,7 @@ chmod 644 /etc/cron.d/agentsendly
 
 for _ in $(seq 1 24); do
   code=$(curl -s -o /dev/null -m 10 -w '%{http_code}' ${CURL_TEST:-} "https://$DOMAIN/api/health" || true)
-  [ "$code" = 200 ] && { say "done: https://$DOMAIN is live"; exit 0; }
+  [ "$code" = 200 ] && { say "done: https://$DOMAIN is live"; [ -n "$(get SES_SNS_TOPIC_ARN)" ] || say "next, connect Amazon SES so it can send: sudo bash $DIR/src/ops/emails.sh"; exit 0; }
   sleep 5
 done
 die "the app runs, but https://$DOMAIN answers '$code' from here. The certificate can take a minute: try it in your browser"

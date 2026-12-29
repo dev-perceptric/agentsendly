@@ -141,8 +141,8 @@ export function ApiSheet({ session, ws, role, email, sample, onClose }: Pick<Vie
         ) : null}
         <CodeBox code={code} tall bar={<Segmented<SnippetLang> size="sm" label="Language" value={lang} onChange={setLang} options={SNIPPET_LANGS.map((l) => ({ value: l.id, label: l.label }))} />} />
         <div>
-          <Button size="sm" variant="ghost" onClick={() => window.open("/docs/api#sending", "_blank", "noopener")}>
-            Open API docs
+          <Button size="sm" variant="ghost" onClick={() => window.open("/docs#send", "_blank", "noopener")}>
+            Open the API guide
           </Button>
         </div>
       </div>

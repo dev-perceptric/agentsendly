@@ -1,5 +1,5 @@
-// The send call in curl, Node, Python and PHP (T11): the transactional email's API panel and /docs/api, filled with
-// the email's ID and its sample event. Runs anywhere.
+// The send call in curl, Node, Python and PHP for the email's API panel and /docs, filled with
+// the email's ID and its sample data. Runs anywhere.
 
 export type SnippetLang = "curl" | "node" | "python" | "php";
 export const SNIPPET_LANGS: { id: SnippetLang; label: string }[] = [
@@ -87,19 +87,16 @@ export function sendBody(o: SnippetInput): Record<string, unknown> {
 /** The call to send this email, in one language: to one address, or to a list with `batch`. */
 export const sendSnippet = (lang: SnippetLang, o: SnippetInput): string => callSnippet(lang, `${o.base.replace(/\/$/, "")}/api/v1/emails/${o.batch ? "send-batch" : "send"}`, sendBody(o));
 
-/** The call that starts a workflow with an event from the app (docs/transactional-workflows.md). */
-export const eventSnippet = (lang: SnippetLang, base: string, event: object): string => callSnippet(lang, `${base.replace(/\/$/, "")}/api/v1/events`, event);
-
 /** A POST to the API in one language. */
 function callSnippet(lang: SnippetLang, url: string, body: object): string {
   switch (lang) {
     case "curl":
-      return `curl ${url} \\\n  -H "Authorization: Bearer $CLARITIA_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '${json(body, 2).replace(/'/g, "'\\''")}'`;
+      return `curl ${url} \\\n  -H "Authorization: Bearer $AGENTSENDLY_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '${json(body, 2).replace(/'/g, "'\\''")}'`;
     case "node":
-      return `const res = await fetch("${url}", {\n  method: "POST",\n  headers: {\n    Authorization: \`Bearer \${process.env.CLARITIA_KEY}\`,\n    "Content-Type": "application/json",\n  },\n  body: JSON.stringify(${json(body, 2)}),\n});\nconst send = await res.json();`;
+      return `const res = await fetch("${url}", {\n  method: "POST",\n  headers: {\n    Authorization: \`Bearer \${process.env.AGENTSENDLY_KEY}\`,\n    "Content-Type": "application/json",\n  },\n  body: JSON.stringify(${json(body, 2)}),\n});\nconst send = await res.json();`;
     case "python":
-      return `import os, requests\n\nres = requests.post(\n    "${url}",\n    headers={"Authorization": f"Bearer {os.environ['CLARITIA_KEY']}"},\n    json=${py(body, 4)},\n)\nsend = res.json()`;
+      return `import os, requests\n\nres = requests.post(\n    "${url}",\n    headers={"Authorization": f"Bearer {os.environ['AGENTSENDLY_KEY']}"},\n    json=${py(body, 4)},\n)\nsend = res.json()`;
     case "php":
-      return `<?php\n$ch = curl_init('${url}');\ncurl_setopt_array($ch, [\n    CURLOPT_POST => true,\n    CURLOPT_RETURNTRANSFER => true,\n    CURLOPT_HTTPHEADER => [\n        'Authorization: Bearer ' . getenv('CLARITIA_KEY'),\n        'Content-Type: application/json',\n    ],\n    CURLOPT_POSTFIELDS => json_encode(${php(body, 4)}),\n]);\n$send = json_decode(curl_exec($ch), true);`;
+      return `<?php\n$ch = curl_init('${url}');\ncurl_setopt_array($ch, [\n    CURLOPT_POST => true,\n    CURLOPT_RETURNTRANSFER => true,\n    CURLOPT_HTTPHEADER => [\n        'Authorization: Bearer ' . getenv('AGENTSENDLY_KEY'),\n        'Content-Type: application/json',\n    ],\n    CURLOPT_POSTFIELDS => json_encode(${php(body, 4)}),\n]);\n$send = json_decode(curl_exec($ch), true);`;
   }
 }

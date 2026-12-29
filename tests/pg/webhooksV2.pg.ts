@@ -1,0 +1,134 @@
+// Webhooks on a real database, with the worker's own code: an endpoint that fails 3 times then answers is sent once in
+// the end; 20 failures in a row or a 410 turn an endpoint off and email its owner; and the request log is each
+// workspace's own.
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { after, test } from "node:test";
+import pg from "pg";
+import { sealEndpoint } from "../../src/mail/lib/webhooks/endpoints.ts";
+import { webhookOnce } from "../../worker/jobs/webhooks.ts";
+import { pgRpc } from "../../worker/rpc.ts";
+
+const url = process.env.PG_URL;
+if (!url) throw new Error("PG_URL is not set");
+const pool = new pg.Pool({ connectionString: url, max: 6 });
+const rpc = pgRpc(pool);
+const q = async (sql: string, p: unknown[] = []) => (await pool.query(sql, p)).rows;
+after(() => pool.end());
+
+const KEY = "k".repeat(40);
+const PUBLIC = async () => [{ address: "93.184.216.34", family: 4 }];
+const FAILS_TO_OFF = 20;
+const hex = (n: number) => randomUUID().replace(/-/g, "").repeat(2).slice(0, n);
+
+/** A fetcher that answers each call with the next status, then 200. */
+const net = (...codes: number[]) => {
+  const calls: { body: string; headers: Record<string, string> }[] = [];
+  const fetcher = (async (_url: string, init: RequestInit) => {
+    calls.push({ body: init.body as string, headers: init.headers as Record<string, string> });
+    return new Response("ok", { status: codes.shift() ?? 200 });
+  }) as unknown as typeof fetch;
+  return { calls, fetcher };
+};
+const deps = (fetcher: typeof fetch) => ({ fetcher, resolve: PUBLIC as never, base: "https://app.test", secret: KEY, rand: () => 0.5, sleep: async () => {} });
+
+async function setup() {
+  const ws = randomUUID();
+  const user = randomUUID();
+  const dom = `w${ws.slice(0, 8)}.acme.com`;
+  await q(`insert into workspaces (id, name, plan) values ($1, 'Juniper', 'pro')`, [ws]);
+  await q(`insert into sending_domains (workspace_id, domain, mail_from, tracking_host, status) values ($1, $2, $3, $4, 'verified')`, [ws, dom, `bounce.${dom}`, `t.${dom}`]);
+  await q(`update send_settings set from_name = 'Juniper', from_email = $2 where workspace_id = $1`, [ws, `hi@${dom}`]);
+  await q(`insert into auth.users (id, email) values ($1, $2)`, [user, `${user.slice(0, 8)}@t.io`]);
+  await q(`insert into members (workspace_id, user_id, role) values ($1, $2, 'owner')`, [ws, user]);
+  return { ws, user };
+}
+type S = Awaited<ReturnType<typeof setup>>;
+
+async function endpoint(s: S, events: string[]) {
+  const e = sealEndpoint("https://hooks.example.com/in", "whsec_test", KEY);
+  const id = (await q(`select webhook_save($1, null, $2, $3, $4, $5, '', true, $6) id`, [s.ws, e.host, e.sealed, e.hint, events, s.user]))[0].id as string;
+  return id;
+}
+/** Sends to blocked addresses: each one is told to the webhooks at once, with no mail service needed. */
+async function blocked(s: S, ...to: string[]) {
+  const email = (await q(`select transactional_own($1, 'receipt') id`, [s.ws]))[0].id as string;
+  for (const a of to) {
+    await q(`insert into suppressions (workspace_id, email_clean, reason, source) values ($1, $2, 'bounced', 'ses')`, [s.ws, a]);
+    await q(`select transactional_send_v2($1, $2, $3, '{}', $4, null, $5, null)`, [s.ws, email, a, randomUUID(), { subject: "Hi", body: { html: "<p>Hi</p>", text: "Hi" } }]);
+  }
+}
+const sends = (ep: string) => q(`select id, event, status, attempts, code, body, answer_head from webhook_deliveries where endpoint_id = $1 order by created_at`, [ep]);
+
+test("flaky: an endpoint that fails 3 times then answers gets the send once, with the same bytes each try", async () => {
+  const s = await setup();
+  const ep = await endpoint(s, ["email.suppressed"]);
+  await blocked(s, "ana@example.com");
+  const [d] = await sends(ep);
+  assert.equal(d.event, "email.suppressed");
+  const jobs = await q(`select payload from jobs where workspace_id = $1 and kind = 'webhook_deliver'`, [s.ws]);
+  assert.deepEqual(jobs.map((j) => j.payload.delivery_id), [d.id]);
+  const n = net(500, 503, 502);
+  const tries = [];
+  for (let i = 0; i < 4; i++) tries.push(await webhookOnce(rpc, deps(n.fetcher), d.id, false));
+  assert.deepEqual(tries.map((t) => t.retry?.retryAfterS ?? null), [30, 60, 120, null]);
+  const [done] = await sends(ep);
+  assert.equal(done.status, "done");
+  assert.equal(done.attempts, 4);
+  assert.equal(done.answer_head, "ok");
+  assert.equal(new Set(n.calls.map((c) => c.body)).size, 1, "every try sends the same bytes");
+  assert.match(n.calls[0]!.headers["agentsendly-signature"] ?? "", /^t=\d+,v1=[0-9a-f]{64}$/);
+  const [row] = await q(`select active, failures_in_row from webhook_endpoints where id = $1`, [ep]);
+  assert.deepEqual(row, { active: true, failures_in_row: 0 });
+  assert.equal((await webhookOnce(rpc, deps(net().fetcher), d.id, false)).retry, undefined, "a late duplicate sends nothing");
+});
+
+test("20 failed sends in a row turn the endpoint off and email the owner; turning it on starts over", async () => {
+  const s = await setup();
+  const ep = await endpoint(s, ["email.suppressed"]);
+  await blocked(s, ...Array.from({ length: FAILS_TO_OFF }, (_, i) => `p${i}@example.com`));
+  const list = await sends(ep);
+  assert.equal(list.length, FAILS_TO_OFF);
+  for (const d of list.slice(0, -1)) await webhookOnce(rpc, deps(net(500).fetcher), d.id, true);
+  assert.equal((await q(`select active from webhook_endpoints where id = $1`, [ep]))[0].active, true, "19 is not enough");
+  await webhookOnce(rpc, deps(net(500).fetcher), list.at(-1)!.id, true);
+  const [off] = await q(`select active, off_reason, failures_in_row from webhook_endpoints where id = $1`, [ep]);
+  assert.deepEqual(off, { active: false, off_reason: "failing", failures_in_row: FAILS_TO_OFF });
+  const mail = await q(`select payload from jobs where workspace_id = $1 and kind = 'webhook_off_email'`, [s.ws]);
+  assert.equal(mail.length, 1);
+  const info = (await q(`select webhook_off_info($1) x`, [ep]))[0].x;
+  assert.equal(info.off_reason, "failing");
+  assert.equal(info.to.length, 1);
+  await q(`update webhook_endpoints set active = true where id = $1`, [ep]);
+  assert.deepEqual((await q(`select off_reason, failures_in_row from webhook_endpoints where id = $1`, [ep]))[0], { off_reason: null, failures_in_row: 0 });
+});
+
+test("a 410 turns an endpoint off at once and later sends are not tried", async () => {
+  const s = await setup();
+  const ep = await endpoint(s, ["email.suppressed"]);
+  await blocked(s, "a@example.com", "b@example.com");
+  const [a, b] = await sends(ep);
+  await webhookOnce(rpc, deps(net(410).fetcher), a.id, false);
+  assert.deepEqual((await q(`select active, off_reason from webhook_endpoints where id = $1`, [ep]))[0], { active: false, off_reason: "gone" });
+  const n = net();
+  await webhookOnce(rpc, deps(n.fetcher), b.id, false);
+  assert.equal(n.calls.length, 0);
+  assert.equal((await sends(ep))[1].status, "failed");
+});
+
+test("the request log: a call by key hash is kept and read a page at a time; other workspaces see nothing", async () => {
+  const s = await setup();
+  const other = await setup();
+  const hash = hex(64);
+  const key = (await q(`insert into api_keys (workspace_id, name, prefix, key_hash) values ($1, 'App', 'clr_abcd', $2) returning id`, [s.ws, hash]))[0].id as string;
+  assert.equal((await q(`select api_request_log($1, 'POST', '/api/v1/emails/send', 400, 12, 'req_1', 'missing_data', 'Missing data: order.') ok`, [hash]))[0].ok, true);
+  await q(`select api_request_log($1, 'GET', '/api/v1/me', 200, 3, 'req_2', null, null)`, [hash]);
+  assert.equal((await q(`select api_request_log($1, 'GET', '/api/v1/me', 200, 3, 'req_3', null, null) ok`, [hex(64)]))[0].ok, false, "an unknown key writes nothing");
+  const page = (await q(`select api_requests_page($1, '4xx', null, null, 10) p`, [s.ws]))[0].p;
+  assert.equal(page.length, 1);
+  assert.equal(page[0].error_code, "missing_data");
+  assert.equal(page[0].key_id, key);
+  assert.equal((await q(`select api_requests_page($1, null, null, null, 10) p`, [s.ws]))[0].p.length, 2);
+  assert.equal((await q(`select api_requests_page($1, null, null, null, 10) p`, [other.ws]))[0].p.length, 0);
+  assert.ok((await q(`select last_used_at from api_keys where id = $1`, [key]))[0].last_used_at);
+});

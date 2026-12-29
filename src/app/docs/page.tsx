@@ -1,0 +1,263 @@
+import type { Metadata } from "next";
+import { CodeBlock } from "@/components/CodeBlock";
+import { Out, Rows, SectionsPage, type LegalSection } from "@/components/LegalPage";
+import { appUrl } from "@/lib/appUrl";
+import { API_ROUTES, SHARED_ERRORS, type ApiGroup, type ApiRoute } from "@/mail/lib/api/spec";
+import { sendSnippet, SNIPPET_LANGS } from "@/mail/lib/api/snippets";
+import { WEBHOOK_EVENTS, type WebhookEvent } from "@/mail/lib/webhooks/events";
+import { SIGNATURE_NODE, SIGNATURE_PYTHON } from "@/mail/lib/webhooks/snippets";
+import { TOOLS } from "@/lib/api/mcpTools";
+
+// The API guide. The routes, fields and codes come from src/mail/lib/api/spec.ts, the same list as openapi.json and the
+// MCP tools, so they can't say something the API doesn't do.
+
+export const metadata: Metadata = { title: "API guide · AgentSendly", description: "Send email from your code, over SMTP or from your AI, and hear what happened to each one.", alternates: { canonical: "/docs" } };
+
+// The addresses shown are this server's own.
+export const dynamic = "force-dynamic";
+
+const GROUPS: ApiGroup[] = ["Emails", "Blocked", "Webhooks", "Logs", "Account"];
+const STATUSES: [string, string][] = [
+  ["queued", "Accepted and waiting to go, or scheduled."],
+  ["sending", "On its way to the mail service."],
+  ["sent", "The mail service has it."],
+  ["delivered", "The recipient’s mail server took it."],
+  ["opened", "Opened at least once."],
+  ["clicked", "A link in it was clicked."],
+  ["bounced", "The recipient’s mail server refused it. The address is blocked."],
+  ["complained", "Marked as spam. The address is blocked."],
+  ["suppressed", "Not sent: the address is blocked."],
+  ["canceled", "Canceled before it went."],
+  ["failed", "Couldn’t be sent."],
+];
+const EVENTS: Record<WebhookEvent, string> = {
+  "email.sent": "The mail service has it.",
+  "email.delivered": "The recipient’s mail server took it.",
+  "email.opened": "Opened for the first time.",
+  "email.clicked": "A link in it was clicked for the first time.",
+  "email.bounced": "The recipient’s mail server refused it.",
+  "email.complained": "The recipient marked it as spam.",
+  "email.suppressed": "Not sent, because the address is blocked.",
+  "email.failed": "It couldn’t be sent.",
+  "email.replied": "The recipient answered. The reply is in data.",
+};
+const REFUSALS: [string, string][] = [
+  ["missing_data · 400", "The email uses a value that isn’t in data."],
+  ["email_not_found · 404", "No email has this ID."],
+  ["email_empty · 409", "The email has nothing in it. Design it, or send your own html."],
+  ["domain_not_verified · 403", "The From domain isn’t ready. Check its DNS records in Domains."],
+  ["key_domain · 403", "The key can only send from another domain."],
+  ["test_domain_only · 403", "The test sender reaches only people in your workspace. Add your own domain to email anyone."],
+  ["no_sender · 403", "The email has no From address."],
+  ["sending_paused · 403", "Too many emails bounced or were marked as spam. An owner can start sending again in Logs."],
+  ["daily_limit_exceeded · 429", "A new workspace sends 1,000 a day. The limit doubles each week and ends after six weeks."],
+  ["monthly_limit_exceeded · 429", "The plan’s emails for this month are used up."],
+  ["idempotency_in_progress · 409", "The first request with this key is still running. Try again in a second."],
+];
+
+const C = ({ children }: { children: React.ReactNode }) => <code className="rounded-sm bg-chip px-1 py-0.5 font-mono text-[13px] text-ink wrap-anywhere">{children}</code>;
+const json = (v: unknown) => JSON.stringify(v, null, 2);
+/** Names in code with what they mean. */
+const Names = ({ rows }: { rows: [string, React.ReactNode][] }) => <Rows rows={rows.map(([k, v]) => [k, v])} />;
+
+function Route({ r }: { r: ApiRoute }) {
+  const fields: [string, React.ReactNode][] = [...(r.params ?? []).map((p) => ({ ...p, at: p.in })), ...(r.body ?? []).map((f) => ({ ...f, at: "body" }))].map((f) => [
+    f.name,
+    <>
+      <span className="font-mono text-[12px] text-ink">
+        {f.type}
+        {f.at === "body" ? "" : `, ${f.at}`}
+        {f.required ? ", required" : ""}
+      </span>
+      <span className="block">{f.description}</span>
+    </>,
+  ]);
+  return (
+    <details className="group border-b border-line">
+      <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3 gap-y-1 py-3 hover:text-ink [&::-webkit-details-marker]:hidden">
+        <span className="w-14 shrink-0 font-mono text-[12.5px] text-ink">{r.method}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-mono text-[13px] text-ink wrap-anywhere">{r.path}</span>
+          <span>{r.summary}</span>
+        </span>
+        <span aria-hidden className="font-mono text-[16px] text-ink transition-transform group-open:rotate-45">
+          +
+        </span>
+      </summary>
+      <div className="space-y-4 pb-6 sm:pl-[68px]">
+        {r.scope ? (
+          <p>
+            Needs a key with <C>{r.scope}</C>.
+          </p>
+        ) : null}
+        {fields.length ? <Names rows={fields} /> : null}
+        {r.example ? <CodeBlock name="Body" code={json(r.example)} /> : null}
+        <CodeBlock name={`Answers ${r.answer.status}`} code={json(r.answer.example)} />
+      </div>
+    </details>
+  );
+}
+
+function sections(app: string): LegalSection[] {
+  const send = SNIPPET_LANGS.map((l) => ({ id: l.id, label: l.label, code: sendSnippet(l.id, { base: app, email: "order-receipt", data: { order: "1042", total: "$18" }, options: ["once"] }) }));
+  return [
+    {
+      id: "keys",
+      title: "Your key",
+      body: (
+        <>
+          <p>
+            Make a key in <Out href="/keys">API keys</Out> and send it with every request. A key can be limited to some actions, to one sending domain, or to an end date.
+          </p>
+          <CodeBlock name="Header" code="Authorization: Bearer as_…" />
+          <p>
+            A key that starts with <C>as_test_</C> checks everything and answers like the real one, but emails nobody outside your workspace.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "send",
+      title: "Send an email",
+      body: (
+        <>
+          <p>
+            Design an email, then send it by its ID. <C>data</C> fills its <C>{"{{fields}}"}</C>. A field can have a fallback: <C>{'{{first_name | "there"}}'}</C>. A field with no value and no fallback stops the send, so nobody gets “Hi ,”.
+          </p>
+          <CodeBlock name="Language" code={send} />
+          <p>
+            To send your own finished HTML, pass <C>html</C> and a <C>subject</C>. It goes out exactly as given. An ID you don’t have yet is made for you.
+          </p>
+          <p>
+            Schedule up to 7 days ahead with <C>scheduled_at</C>, attach up to 5 files, or send 100 at once to <C>/api/v1/emails/send-batch</C>.
+          </p>
+          <h3 className="text-[15px] font-medium text-ink">When a send is refused</h3>
+          <Names rows={REFUSALS} />
+        </>
+      ),
+    },
+    {
+      id: "idempotency",
+      title: "Never send twice",
+      body: (
+        <>
+          <p>
+            Give each send its own <C>idempotency_key</C>, like the order number, and use the same one when you retry. For 24 hours, a repeat gets the first answer back with <C>{'"repeat": true'}</C> and sends nothing.
+          </p>
+          <p>
+            If the first request is still running, the repeat gets a 409 with <C>idempotency_in_progress</C>. Wait a second and ask again.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "smtp",
+      title: "SMTP",
+      body: (
+        <>
+          <p>For tools that only speak SMTP, like WordPress or a sign-in service. The From address must be on one of your domains.</p>
+          <Rows
+            rows={[
+              ["Host", <C key="h">{`smtp.${new URL(app).hostname}`}</C>],
+              ["Port", "465, with TLS from the start"],
+              ["Username", "An ID for these emails, like sign-in. It’s made on the first send."],
+              ["Password", "An API key that can send"],
+            ]}
+          />
+          <p>Each recipient gets their own copy, up to 50 a message. Link to pictures instead of placing them inside the message.</p>
+        </>
+      ),
+    },
+    {
+      id: "mcp",
+      title: "From your AI",
+      body: (
+        <>
+          <p>Add this link to Claude, ChatGPT, Cursor or any app that takes an MCP server. It asks you to sign in. Apps that take a key instead can use one from API keys.</p>
+          <CodeBlock name="MCP server" code={`${app}/api/mcp`} />
+          <Names rows={TOOLS.map((t) => [t.name, t.description])} />
+        </>
+      ),
+    },
+    {
+      id: "statuses",
+      title: "Statuses",
+      body: (
+        <>
+          <Names rows={STATUSES} />
+          <p>
+            Opens are counted only in emails designed here, because finding out takes a hidden picture, and we don’t change your own HTML. Mail apps that load pictures by themselves are left out. Clicks are counted on links that are the same for everyone. A link you pass in <C>data</C>, like a password reset, goes out untouched.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "webhooks",
+      title: "Webhooks",
+      body: (
+        <>
+          <p>
+            Add an https address in <Out href="/webhooks">Webhooks</Out> and we’ll tell it what happens. A failed delivery is tried 8 more times over about two hours. An address that answers 410, or fails 20 times in a row, is turned off and the owners get an email.
+          </p>
+          <Names rows={WEBHOOK_EVENTS.map((e) => [e, EVENTS[e]])} />
+          <p>
+            Check the <C>AgentSendly-Signature</C> header before you trust a request. Use <C>AgentSendly-Delivery-Id</C> to skip one you already have.
+          </p>
+          <CodeBlock
+            name="Check the signature"
+            code={[
+              { id: "node", label: "Node", code: SIGNATURE_NODE },
+              { id: "python", label: "Python", code: SIGNATURE_PYTHON },
+            ]}
+          />
+        </>
+      ),
+    },
+    {
+      id: "replies",
+      title: "Replies",
+      body: (
+        <p>
+          Send with <C>replies: true</C> and listen for <C>email.replied</C>. It has the send, its tags and the reply: who it’s from, the subject, the text and the HTML. <C>verified</C> is true when the sender’s address checked out, and <C>auto</C> marks out-of-office answers. Attachments are listed by name only.
+        </p>
+      ),
+    },
+    {
+      id: "errors",
+      title: "Errors and limits",
+      body: (
+        <>
+          <CodeBlock name="An error" code={json({ error: { type: "invalid_request_error", code: "invalid_fields", message: "Check the addresses.", errors: [{ field: "to", message: "Check this address." }] } })} />
+          <Names rows={SHARED_ERRORS.map((e) => [`${e.code} · ${e.status}`, e.when])} />
+          <p>
+            Every answer has <C>RateLimit-Remaining</C> and an <C>X-Request-Id</C>. Past the limit you get a 429 with <C>Retry-After</C>. Your last 30 days of requests are in <Out href="/logs">Logs</Out>.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "routes",
+      title: "Every route",
+      body: (
+        <>
+          <p>
+            The same list for machines: <Out href="/api/v1/openapi.json">openapi.json</Out>.
+          </p>
+          {GROUPS.map((g) => (
+            <div key={g}>
+              <h3 className="border-b border-line pb-2 text-[15px] font-medium text-ink">{g}</h3>
+              {API_ROUTES.filter((r) => r.group === g).map((r) => (
+                <Route key={`${r.method} ${r.path}`} r={r} />
+              ))}
+            </div>
+          ))}
+        </>
+      ),
+    },
+  ];
+}
+
+export default function Docs() {
+  const app = appUrl();
+  return <SectionsPage title="API guide" line="Send email from your code, over SMTP or from your AI, and hear what happened to each one." note={`${app}/api/v1`} sections={sections(app)} />;
+}

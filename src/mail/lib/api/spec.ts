@@ -1,6 +1,6 @@
-// The /api/v1 routes in one description . It builds
-// GET /api/v1/openapi.json the guide at /docs and the MCP tools (src/lib/api/mcpTools.ts), and tests/apiSpec.test.ts fails when a route under
-// src/app/api/v1 has no entry here. Runs anywhere.
+// The /api/v1 routes in one description. It builds GET /api/v1/openapi.json, the guide at /docs and the MCP tools
+// (src/lib/api/mcpTools.ts), and tests/apiV4.test.ts fails when a route under src/app/api/v1 has no entry here. Runs
+// anywhere.
 
 export type ApiType = "string" | "integer" | "boolean" | "object" | "array";
 export type ApiParam = { name: string; in: "query" | "path" | "header"; type: ApiType; required?: boolean; description: string };
@@ -78,7 +78,7 @@ export const API_ROUTES: ApiRoute[] = [
     ],
     example: { email: "order-receipt", to: "ana@example.com", data: { order: "1042", total: "$18" }, idempotency_key: "order-1042" },
     answer: { status: HTTP.accepted, example: SEND_ANSWER },
-    errors: ["missing_data", "email_not_found", "invalid_fields", "domain_not_verified", "key_domain", "test_domain_only", "no_sender", "sending_paused", "daily_limit_exceeded", "monthly_limit_exceeded", "idempotency_in_progress"],
+    errors: ["missing_data", "email_not_found", "email_empty", "invalid_fields", "domain_not_verified", "key_domain", "test_domain_only", "no_sender", "sending_paused", "daily_limit_exceeded", "monthly_limit_exceeded", "idempotency_in_progress"],
   },
   {
     method: "POST", path: "/api/v1/emails/send-batch", group: "Emails", scope: "emails:send", summary: "Send up to 100 emails in one request",

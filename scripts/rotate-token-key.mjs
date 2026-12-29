@@ -9,24 +9,16 @@
 // them: TOKEN_KEYS with the old and the new key, TOKEN_KEY_CURRENT naming the new one, and TOKEN_KEY while v1 values
 // exist. Steps: add the new key to TOKEN_KEYS everywhere and deploy (still sealing with the old one), set
 // TOKEN_KEY_CURRENT to it and deploy, run this with --apply, run it again (it should find nothing to do), then
-// remove the old key. Each row is written only if its value hasn't changed since it was read, so a token refreshed
-// by the publisher mid-run is never overwritten; the next run picks it up.
+// remove the old key. Each row is written only if its value hasn't changed since it was read, so a change
+// made mid-run is never overwritten; the next run picks it up.
 import { createClient } from "@supabase/supabase-js";
 import { envKeyring, resealWith, sealedKid } from "../src/lib/sealing.ts";
 
 // Every sealed column. `aad` must match what the app passes to seal()/open() for that column, and `extra` names any
 // other columns it needs. tests/rotate.test.ts checks this list against every seal() call in src/lib, so a new sealed
-// column can't be missed. Not here on purpose: oauth_states.input (sealed with "oauth:<state>"), which is deleted
-// within an hour; keep the old key for at least an hour after switching TOKEN_KEY_CURRENT.
+// column can't be missed. The mail schema's webhook addresses are sealed with SECRETS_KEY, which doesn't rotate.
 const COLUMNS = [
-  { table: "channel_secrets", id: "channel_id", cols: ["access_token", "refresh_token"] },
-  { table: "webhooks", id: "id", cols: ["secret"] },
   { table: "invites", id: "id", cols: ["token"] },
-  { table: "review_links", id: "brand_id", cols: ["token"] },
-  { table: "reports", id: "id", cols: ["token"] },
-  { table: "subprocessor_subscribers", id: "id", cols: ["unsub_sealed"], extra: ["email"], aad: (row) => `unsub:${row.email}` },
-  // White-label sign-ins (051): what the exchange needs and the accounts waiting for a pick, gone within a day.
-  { table: "partner_connects", id: "id", cols: ["kept", "pick_accounts"], aad: (row) => `partner_connect:${row.id}` },
 ];
 const PAGE = 500;
 

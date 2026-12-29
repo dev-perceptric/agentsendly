@@ -10,6 +10,24 @@ x-common: &common
     driver: json-file
     options: { max-size: 10m, max-file: "3" }
 
+# Sending: Amazon SES (ops/emails.sh fills it in). SMTP carries the app's own emails when there's no Amazon key.
+x-mail: &mail
+  SECRETS_KEY: ${SECRETS_KEY}
+  SYSTEM_FROM: ${SYSTEM_FROM:-hello@${DOMAIN}}
+  OWN_DOMAINS: ${DOMAIN}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+  SES_REGION: ${SES_REGION:-us-east-2}
+  SES_CONFIGURATION_SET: ${SES_CONFIGURATION_SET:-}
+  SES_SNS_TOPIC_ARN: ${SES_SNS_TOPIC_ARN:-}
+  EMAIL_SES_DOMAINS: all
+  SES_REPLY_TOPIC_ARN: ${SES_REPLY_TOPIC_ARN:-}
+  REPLY_DOMAIN: ${REPLY_DOMAIN:-}
+  SMTP_HOST: ${SMTP_HOST}
+  SMTP_PORT: ${SMTP_PORT}
+  SMTP_USER: ${SMTP_USER}
+  SMTP_PASS: ${SMTP_PASS}
+
 services:
   db:
     <<: *common
@@ -63,7 +81,7 @@ services:
       GOTRUE_HOOK_PASSWORD_VERIFICATION_ATTEMPT_URI: pg-functions://postgres/public/hook_password_verification_attempt
       GOTRUE_HOOK_MFA_VERIFICATION_ATTEMPT_ENABLED: "true"
       GOTRUE_HOOK_MFA_VERIFICATION_ATTEMPT_URI: pg-functions://postgres/public/hook_mfa_verification_attempt
-      # On once ops/emails.sh ran: the app sends these emails through Claritia, and the SMTP settings below aren't used.
+      # On once ops/emails.sh ran: the app sends these emails through Amazon SES, and the SMTP settings below aren't used.
       GOTRUE_HOOK_SEND_EMAIL_ENABLED: ${SIGNIN_HOOK_ON:-false}
       GOTRUE_HOOK_SEND_EMAIL_URI: https://${DOMAIN}/api/email/signin
       GOTRUE_HOOK_SEND_EMAIL_SECRETS: ${SEND_EMAIL_HOOK_SECRET:-}
@@ -94,7 +112,7 @@ services:
     depends_on: { db: { condition: service_healthy } }
     environment:
       PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
-      PGRST_DB_SCHEMAS: public,storage
+      PGRST_DB_SCHEMAS: public,storage,mail
       PGRST_DB_ANON_ROLE: anon
       PGRST_JWT_SECRET: ${JWT_SECRET}
       PGRST_DB_USE_LEGACY_GUCS: "false"
@@ -150,12 +168,13 @@ services:
     mem_limit: 2g
     build:
       context: ./src
+      target: web
       args:
         GIT_COMMIT: ${GIT_COMMIT:-}
         NEXT_PUBLIC_SUPABASE_URL: https://${API_DOMAIN}
         NEXT_PUBLIC_SUPABASE_ANON_KEY: ${ANON_KEY}
     depends_on: [agentsendly-api]
-    # The keys you add by hand (Post for Me, AI, Stripe). Every name is in .env.example.
+    # The keys you add by hand (AI, Stripe). Every name is in .env.example.
     env_file: [app.env]
     environment:
       HOSTNAME: 0.0.0.0
@@ -167,15 +186,9 @@ services:
       SUPABASE_JWT_SECRET: ${JWT_SECRET}
       TOKEN_KEY: ${TOKEN_KEY}
       SELF_IPS: ${SELF_IPS}
-      CLARITIA_API_KEY: ${CLARITIA_API_KEY:-}
-      CLARITIA_WEBHOOK_SECRET: ${CLARITIA_WEBHOOK_SECRET:-}
       SEND_EMAIL_HOOK_SECRET: ${SEND_EMAIL_HOOK_SECRET:-}
-      # Used only without a Claritia key.
-      SMTP_HOST: ${SMTP_HOST}
-      SMTP_PORT: ${SMTP_PORT}
-      SMTP_USER: ${SMTP_USER}
-      SMTP_PASS: ${SMTP_PASS}
-      ALERT_FROM: AgentSendly <${SMTP_USER}>
+      COLLAB_URL: wss://${DOMAIN}/collab
+      <<: *mail
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
       interval: 15s
@@ -202,6 +215,62 @@ services:
       traefik.http.middlewares.agentsendly-www.redirectregex.replacement: https://$${1}
       traefik.http.middlewares.agentsendly-www.redirectregex.permanent: "true"
       traefik.http.services.agentsendly.loadbalancer.server.port: "3000"
+
+  # Sends the emails, checks the domains and delivers the webhooks. Stopping lets the ones on their way finish.
+  worker:
+    <<: *common
+    image: agentsendly-jobs:latest
+    mem_limit: 1g
+    stop_grace_period: 40s
+    build:
+      context: ./src
+      target: jobs
+    depends_on: { db: { condition: service_healthy } }
+    command: ["node", "worker/index.ts"]
+    env_file: [app.env]
+    environment:
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
+      APP_URL: https://${DOMAIN}
+      SELF_IPS: ${SELF_IPS}
+      <<: *mail
+    healthcheck: &jobs-health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 20s
+
+  # Emails over SMTP (port 465, TLS ends at Traefik) and live editing in the email editor. Sending goes to the app's API.
+  agentsendly-relay:
+    <<: *common
+    image: agentsendly-jobs:latest
+    mem_limit: 512m
+    depends_on: [agentsendly-api]
+    command: ["node", "relay/server.mjs"]
+    environment:
+      SUPABASE_URL: http://agentsendly-api
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      API_URL: http://agentsendly-web:3000
+      SMTP_NAME: smtp.${DOMAIN}
+    healthcheck: *jobs-health
+    networks: [default, edge]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${TRAEFIK_NETWORK}
+      traefik.http.routers.agentsendly-collab.rule: Host(`${DOMAIN}`) && Path(`/collab`)
+      traefik.http.routers.agentsendly-collab.entrypoints: ${TRAEFIK_ENTRY}
+      traefik.http.routers.agentsendly-collab.tls: "true"
+      traefik.http.routers.agentsendly-collab.tls.certresolver: ${TRAEFIK_RESOLVER}
+      traefik.http.routers.agentsendly-collab.service: agentsendly-collab
+      traefik.http.services.agentsendly-collab.loadbalancer.server.port: "8080"
+      # Only on once Traefik has an entry on port 465 (README, SMTP).
+      traefik.tcp.routers.agentsendly-smtp.rule: HostSNI(`smtp.${DOMAIN}`)
+      traefik.tcp.routers.agentsendly-smtp.entrypoints: ${TRAEFIK_SMTP:-smtps}
+      traefik.tcp.routers.agentsendly-smtp.tls: "true"
+      traefik.tcp.routers.agentsendly-smtp.tls.certresolver: ${TRAEFIK_RESOLVER}
+      traefik.tcp.routers.agentsendly-smtp.service: agentsendly-smtp
+      traefik.tcp.services.agentsendly-smtp.loadbalancer.server.port: "2525"
 
 volumes:
   db-data:

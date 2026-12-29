@@ -1,12 +1,14 @@
-// The webhook events, with their labels. Runs anywhere; the sender is in endpoints.ts (server only). Opens and clicks
-// aren't sent: apps block and fake them, so they'd be noise.
+// The webhook events, with their labels. Runs anywhere; the sender is in endpoints.ts (server only). An open
+// made by a mail scanner or a privacy proxy isn't sent, and a click counts only on a link that's the same for everyone.
 
-export const WEBHOOK_EVENTS = ["email.sent", "email.delivered", "email.bounced", "email.complained", "email.suppressed", "email.failed", "email.replied"] as const;
+export const WEBHOOK_EVENTS = ["email.sent", "email.delivered", "email.opened", "email.clicked", "email.bounced", "email.complained", "email.suppressed", "email.failed", "email.replied"] as const;
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
 
 export const EVENT_LABEL: Record<WebhookEvent, string> = {
   "email.sent": "Sent",
   "email.delivered": "Delivered",
+  "email.opened": "Opened",
+  "email.clicked": "Clicked",
   "email.bounced": "Bounced",
   "email.complained": "Marked as spam",
   "email.suppressed": "Blocked address",

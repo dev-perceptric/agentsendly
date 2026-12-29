@@ -11,8 +11,8 @@ export const EMAIL_LOOK: Partial<Tokens> = {
   background: "#ffffff",
   inputBg: "#fafafa",
   border: "#ebebeb",
-  // AgentSendly green, the strong one: the lighter #0c8c5e falls just short of 4.5:1 for small words on white.
-  accent: "#0a7a52",
+  // AgentSendly blue, a little darker than the app's: small words on white need 4.5:1.
+  accent: "#1a5fe0",
   buttonBg: "#171717",
   buttonText: "#ffffff",
   buttonRadius: 60,

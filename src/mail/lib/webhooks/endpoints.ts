@@ -145,7 +145,6 @@ export async function sendWebhook(o: { url: string; secret: string; delivery: st
       headers: {
         "content-type": "application/json",
         "user-agent": "AgentSendly-Webhooks/1",
-        // The names of T4, and the x- names older receivers read. The same values.
         "agentsendly-event": o.body.type ?? o.body.event,
         "agentsendly-delivery-id": o.delivery,
         "agentsendly-signature": sig,
@@ -171,11 +170,12 @@ const SAMPLE_REPLY = { from: "ada@example.com", from_name: "Ada", subject: "Re: 
 /** An email as webhook_message_data (244) sends it. */
 const sampleEmail = (event: string, iso: string) => {
   const replied = event === "email.replied";
-  const status = replied ? "delivered" : event.slice("email.".length);
+  const opened = event === "email.opened" || event === "email.clicked";
+  const status = replied || opened ? "delivered" : event.slice("email.".length);
   return {
     id: ZERO, email: "order-receipt", email_id: ZERO, email_name: "Order receipt", transactional: true, to: "ada@example.com",
     status: status === "suppressed" ? "skipped" : status, skip_reason: status === "suppressed" ? "suppressed" : null, error: null, provider_message_id: null,
-    bounce: status === "bounced" ? "hard" : null, created_at: iso, sent_at: iso, delivered_at: status === "delivered" ? iso : null, opened_at: null, clicked_at: null,
+    bounce: status === "bounced" ? "hard" : null, created_at: iso, sent_at: iso, delivered_at: status === "delivered" ? iso : null, opened_at: opened ? iso : null, clicked_at: event === "email.clicked" ? iso : null,
     complained_at: status === "complained" ? iso : null, tags: [{ name: "order", value: "1042" }],
     ...(replied ? { reply: SAMPLE_REPLY } : {}),
   };

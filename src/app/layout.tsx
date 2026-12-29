@@ -8,7 +8,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "AgentSendly",
-  description: "Write, schedule and measure posts on X, by hand or with your AI agent.",
+  description: "Transactional email you design on a canvas and send with one API call.",
   applicationName: "AgentSendly",
 };
 

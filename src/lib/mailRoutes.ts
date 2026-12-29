@@ -10,7 +10,7 @@ export function mailHref(route: string, id = "", query = ""): string {
   const rest = id.replace(/^\/+|\/+$/g, "");
   const [first, ...more] = rest.split("/");
   if (first === "domains" || first === "logs") return `/${rest}${q}`;
-  // Claritia's older names for the same places.
+  // The email screens' own name for the list and the logs.
   if (first === "transactional") return more[0] === "logs" ? `/${more.join("/")}${q}` : more[0] ? `/emails/${more.join("/")}${q}` : `/emails${q}`;
   return rest ? `/emails/${rest}${q}` : `/emails${q}`;
 }

@@ -91,7 +91,7 @@ export function picture(photo: Pic, shape: PhotoShape, width: number, s: Decls =
   return b;
 }
 export function button(label: string, o: { band?: boolean; align?: Align; url?: string } = {}): Block {
-  const b: Block = { id: id(), type: "button", label, url: TODO_URL, align: o.align ?? "left" };
+  const b: Block = { id: id(), type: "button", label, url: o.url ?? TODO_URL, align: o.align ?? "left" };
   put(b.id, "button", {
     base: { ...pad(15, 28), "font-weight": "600", ...(o.band ? { "background-color": "$button-text", color: "$button-bg" } : {}) },
     ...(o.band ? {} : { "base:dark": { "background-color": "$button-bg-dark", color: "$button-text-dark" } }),

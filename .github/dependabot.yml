@@ -2,7 +2,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directories: ["/", "/packages/sdk", "/packages/cli", "/packages/mcp"]
+    directory: "/"
     schedule: { interval: weekly, day: monday }
     open-pull-requests-limit: 5
     groups:

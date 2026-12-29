@@ -20,7 +20,7 @@ export function Editor(props: ViewProps & { open: string }) {
   const emails = useTxEmails(sb, ws.id);
   const usage = useTxUsage(sb, ws.id);
   const domains = useSendingDomains(sb, ws.id);
-  const kits = useKits(sb, ws.id);
+  const kits = useKits(sb, ws);
   const row = useTxRow(sb, ws.id, open);
   const [sheet, setSheet] = useState<"settings" | "api" | "test" | null>(null);
   const e = emails.data?.find((x) => x.id === open) ?? null;

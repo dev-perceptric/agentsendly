@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "tsx --conditions=react-server --test tests/*.test.ts",
+    "test:db": "bash scripts/test-db.sh",
     "email-templates": "node scripts/email-templates.mjs"
   },
   "engines": {

@@ -1,15 +1,14 @@
-# Xcalibruh
+# AgentSendly
 
-Write, schedule and measure posts on X from one calendar.
+Transactional email. Design it on a canvas, send it with one API call, see what happened to it.
 
-- **Post:** single posts, threads, polls, quotes, pictures and video. Schedule them, queue them, upload them in bulk, fill them from an RSS feed or repeat the best ones.
-- **Work together:** brands, team roles, client approvals and reports.
-- **Get help:** an AI writer and an agent that plans and schedules, once you add an Anthropic key.
-- **Build on it:** a REST API, webhooks and an MCP server.
+- **Design:** an email editor with blocks, brand kits, templates, versions, comments and live editing.
+- **Send:** a REST API, SMTP and an MCP server for AI agents, with scheduling, attachments and idempotency keys.
+- **Know:** deliveries, opens, clicks, bounces and spam reports, on screen and as signed webhooks.
 
 ## Run it on your computer
 
-You need Node 22 and a [self-hosted Supabase](https://supabase.com/docs/guides/self-hosting/docker) (or a Supabase project).
+You need Node 22 and a [self-hosted Supabase](https://supabase.com/docs/guides/self-hosting/docker) (or a Supabase project). Add `mail` to the schemas its API serves (`PGRST_DB_SCHEMAS: public,storage,mail`).
 
 1. Install the packages.
 
@@ -26,7 +25,7 @@ You need Node 22 and a [self-hosted Supabase](https://supabase.com/docs/guides/s
 3. Set up the database. Use your database's address.
 
    ```bash
-   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction -f supabase/migrations/001_init.sql
+   for f in supabase/migrations/*.sql; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction -f "$f" || break; done
    ```
 
 4. Start the app and open http://localhost:3000.
@@ -35,65 +34,96 @@ You need Node 22 and a [self-hosted Supabase](https://supabase.com/docs/guides/s
    npm run dev
    ```
 
-To connect an X account, use one of these:
+5. Start the worker, which sends the emails and webhooks, in another terminal.
 
-- **Post for Me** (no X app needed): make a project at postforme.dev only for Xcalibruh, set its redirect URL to `APP_URL/integrations/social/x`, and put its key in `POSTFORME_API_KEY`.
-- **Your own X app**: make one at developer.x.com with OAuth 2.0 on, set its callback to `APP_URL/integrations/social/x`, and add its two keys.
+   ```bash
+   node --env-file=.env.local worker/index.ts
+   ```
 
-The app also runs the posting jobs. Set `RUN_JOBS=0` on a copy that should only serve pages.
+SMTP and live editing are a third program, `relay/server.mjs`. The rest works without it.
 
 ## Hosting
 
-One server with Docker and a Traefik that already gives other apps their HTTPS. Point `@`, `www` and `db` of the domain at it (A records), then, on the server:
+One server with Docker and a Traefik that already gives other apps their HTTPS. Point `@`, `www`, `db` and `smtp` of the domain at it (A records), then, on the server:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/dev-perceptric/xcalibruh/main/ops/setup.sh -o xcalibruh-setup.sh
+curl -fsSL https://raw.githubusercontent.com/dev-perceptric/agentsendly/main/ops/setup.sh -o agentsendly-setup.sh
 ```
 
 ```bash
-sudo bash xcalibruh-setup.sh
+sudo bash agentsendly-setup.sh
 ```
 
-It asks for the Post for Me key and a mailbox (both can wait), makes every other secret itself, and starts the app with its own database in `/docker/xcalibruh`. Run it again any time to add what you skipped. Another domain: `sudo DOMAIN=example.com bash xcalibruh-setup.sh`.
+It makes every secret itself and starts the app, the worker, the relay and their database in `/docker/agentsendly`. Run it again any time to add what you skipped. Another domain: `sudo DOMAIN=example.com bash agentsendly-setup.sh`.
 
-- **Updates:** a push to `main` goes live by itself within about 10 minutes, once GitHub's checks pass. If the new version doesn't start, the one before comes back. New files in `supabase/migrations` run on their own. The log is `/docker/xcalibruh/deploy.log`.
-- **Other keys** (AI, Stripe): add them to `/docker/xcalibruh/app.env`, then run setup again.
-- **Sign in with Google:** make an OAuth client (Web application) in Google Cloud with the redirect URI `https://db.<your domain>/auth/v1/callback`, then `sudo bash /docker/xcalibruh/src/ops/google.sh`. It asks for the client ID and secret.
-- **Without a mailbox** sign-ups are closed, except the one account setup makes for you.
-- **Backups:** the database, every night and before each update, 7 days, in `/docker/xcalibruh/backups`. They're on the same server and don't include uploaded files, so copy them elsewhere before launch. Keep a copy of `/docker/xcalibruh/.env` in a password manager too: without its `TOKEN_KEY` the saved X sign-ins can't be read.
+- **Updates:** a push to `main` goes live by itself within about 10 minutes, once GitHub's checks pass. If the new version doesn't start, the one before comes back. New files in `supabase/migrations` run on their own. The log is `/docker/agentsendly/deploy.log`.
+- **Other keys** (AI, Stripe): add them to `/docker/agentsendly/app.env`, then run setup again.
+- **Sign in with Google:** make an OAuth client (Web application) in Google Cloud with the redirect URI `https://db.<your domain>/auth/v1/callback`, then `sudo bash /docker/agentsendly/src/ops/google.sh`. It asks for the client ID and secret.
+- **Backups:** the database, every night and before each update, 7 days, in `/docker/agentsendly/backups`. They're on the same server and don't include uploaded files, so copy them elsewhere before launch. Keep a copy of `/docker/agentsendly/.env` in a password manager too: without its `TOKEN_KEY` and `SECRETS_KEY`, saved webhook secrets can't be read and old unsubscribe links stop working.
 
-`ops/docker-compose.yml` already has the settings in the next section.
+### Sending
+
+Amazon SES sends everything. Use an AWS account that does nothing else, so its reputation and limits are AgentSendly's alone.
+
+1. In IAM, make a user with no console access and this policy, then an access key for it.
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       { "Effect": "Allow", "Action": "ses:*", "Resource": "*" },
+       { "Effect": "Allow", "Action": ["sns:CreateTopic", "sns:SetTopicAttributes", "sns:Subscribe", "sns:ListSubscriptionsByTopic"], "Resource": "arn:aws:sns:*:*:agentsendly-*" }
+     ]
+   }
+   ```
+
+2. On the server, run this. It asks for the key, sets up SES, lists the DNS records to add, waits for them and turns emails on.
+
+   ```bash
+   sudo bash /docker/agentsendly/src/ops/emails.sh
+   ```
+
+3. Ask Amazon for production access (Amazon SES, Account dashboard). Until they agree, SES only sends to addresses you've verified there.
+
+### SMTP
+
+Traefik takes port 465 and ends its TLS there, so it needs an entry point for it. Add this to Traefik's command and publish the port, then restart Traefik:
+
+```yaml
+command:
+  - --entrypoints.smtps.address=:465
+ports:
+  - "465:465"
+```
+
+Another name than `smtps`: set `TRAEFIK_SMTP` in `/docker/agentsendly/.env` and run setup again. Without the entry point everything but SMTP works.
 
 ## Supabase Auth settings
 
-- **Email through Claritia**, our own email service: once the app is live, `sudo bash /docker/xcalibruh/src/ops/emails.sh`. It makes the key, lists the DNS records and switches the app and sign-in over. `off` at the end goes back to the mailbox. About $0.10 per 1,000 emails (check).
-- **Sign-in emails** without it: point the mail templates at `APP_URL/email-templates/<name>.html` (`confirmation`, `magic-link`, `recovery`, `invite`, `email-change`, `reauthentication`).
-- **Limits on guessing:** turn on the password hook `pg-functions://postgres/public/hook_password_verification_attempt` and the two-factor hook `pg-functions://postgres/public/hook_mfa_verification_attempt`.
+`ops/docker-compose.yml` already has these.
+
+- **Sign-in emails:** the send email hook at `APP_URL/api/email/signin`, with its secret in `SEND_EMAIL_HOOK_SECRET`. Without SES, point the mail templates at `APP_URL/email-templates/<name>.html` (`confirmation`, `magic-link`, `recovery`, `invite`, `email-change`, `reauthentication`) and use a mailbox.
+- **Limits on guessing:** the password hook `pg-functions://postgres/public/hook_password_verification_attempt` and the two-factor hook `pg-functions://postgres/public/hook_mfa_verification_attempt`.
 - **Redirects:** allow `APP_URL/**`.
 
 ## Checks
 
 ```bash
-npm run lint && npm run typecheck && npm test && npm run build
+npm run lint && npm run typecheck && npm test && npm run test:db && npm run build
 ```
 
-GitHub runs these on every push to `main`. The database tests start their own Postgres and are skipped where there is none.
+GitHub runs these on every pull request and every push to `main`. The database tests need a Postgres you can reach as its superuser: `DATABASE_URL=postgres://postgres@localhost/postgres`.
 
 ## Where things are
 
 | Folder | What's in it |
 |---|---|
 | `src/app` | Pages, API routes |
-| `src/components` | The interface. `home` is the homepage |
-| `src/vendor/hairline` | Our copy of the line figures |
-| `src/lib` | The rules: posting, billing, teams, AI |
-| `src/lib/providers` | Everything that talks to X: `x.ts` directly, `postforme.ts` through Post for Me |
+| `src/components` | The shell, sign-in, settings, billing. `home` is the homepage |
+| `src/lib` | Accounts, teams, billing, the MCP server |
+| `src/mail` | Email: the editor, the API's rules, sending |
+| `worker` | Sends emails, checks domains, delivers webhooks |
+| `relay` | SMTP and live editing |
 | `supabase/migrations` | The database |
-| `ops` | Hosting: setup, updates, backups |
-| `packages` | The JavaScript client, the command line tool and the MCP connector |
+| `ops` | Hosting: setup, updates, backups, Amazon SES |
 | `claude-plugin` | The plugin for Claude |
-
-## What's next
-
-1. Hosting, the domain and live keys.
-2. Terms and privacy pages. Sign-up links to them.

@@ -1,23 +1,34 @@
-// The plans. They prove: $29, $49 and $99 come with 3, 5 and 30 X accounts and no monthly credits, there is no free
-// plan, and a bigger plan never has less than a smaller one.
+// The plans. They prove: a bigger plan never has less than a smaller one, a year costs less than twelve months, and the
+// database refuses at the same numbers the pricing page shows.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PLANS, type PlanId } from "../src/lib/plans";
+import { readFileSync } from "node:fs";
+import { PAID, PLANS, planById, type PlanId } from "../src/lib/plans";
 
 const IDS = Object.keys(PLANS) as PlanId[];
+const sql = readFileSync(new URL("../supabase/migrations/002_mail.sql", import.meta.url), "utf8");
+/** A plan function's `when 'x' then 1` lines, and its `else`. */
+function inDb(fn: string): Record<string, number> {
+  const body = new RegExp(`function mail\\.${fn}\\([\\s\\S]*?\\$[a-z_]*\\$([\\s\\S]*?)\\$[a-z_]*\\$`, "i").exec(sql)?.[1]?.split(/\bend\b/)[0] ?? "";
+  const out: Record<string, number> = Object.fromEntries([...body.matchAll(/when '(\w+)' then (\d+)/g)].map((m) => [m[1], Number(m[2])]));
+  const rest = /else (\d+)/.exec(body)?.[1];
+  if (rest) out.free ??= Number(rest);
+  return out;
+}
 
-test("three plans are sold, and there is no free one", () => {
-  assert.deepEqual(IDS.filter((id) => PLANS[id].sold).map((id) => [id, PLANS[id].price, PLANS[id].channels, PLANS[id].aiCredits]), [["creator", 29, 3, 0], ["pro", 49, 5, 0], ["agency", 99, 30, 0]]);
-  assert.equal(PLANS.free.channels, 0);
-  assert.equal(PLANS.free.postsPerMonth, 0);
+test("the plans for sale go up in price and never give less", () => {
+  assert.deepEqual(IDS.filter((id) => PLANS[id].sold), [...PAID]);
+  for (let i = 1; i < PAID.length; i++) for (const k of ["price", "yearly", "emails", "perSecond"] as const) assert.ok(PLANS[PAID[i]!][k] > PLANS[PAID[i - 1]!][k], `${PAID[i]} ${k}`);
+  for (const id of PAID) assert.ok(PLANS[id].yearly < PLANS[id].price * 12, id);
+  assert.equal(PLANS.free.price, 0);
+  assert.equal(planById("made-up"), PLANS.free);
 });
 
-test("a bigger plan never has less than a smaller one", () => {
-  const sold = IDS.filter((id) => PLANS[id].sold).map((id) => PLANS[id]);
-  const size = (v: number | null) => v ?? Infinity;
-  for (let i = 1; i < sold.length; i++) {
-    const [small, big] = [sold[i - 1], sold[i]];
-    for (const k of ["channels", "members", "brands", "postsPerMonth"] as const) assert.ok(size(big[k]) >= size(small[k]), `${big.name} ${k}`);
-    for (const k of ["ai", "approvals", "brandLimits", "reports", "whiteLabel"] as const) assert.ok(big[k] || !small[k], `${big.name} ${k}`);
+test("the database has the same limits", () => {
+  const cap = inDb("tx_month_cap");
+  const rate = inDb("api_rate_plan");
+  for (const id of IDS) {
+    assert.equal(cap[id], PLANS[id].emails, `${id} emails a month`);
+    assert.equal(rate[id], PLANS[id].perSecond, `${id} a second`);
   }
 });

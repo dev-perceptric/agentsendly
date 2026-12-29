@@ -29,8 +29,8 @@ test("code errors read as one plain line", () => {
 });
 
 test("the link comes back to the callback, with next only when it isn't home", () => {
-  assert.equal(linkReturn("https://app.xcalibruh.com", "/calendar"), "https://app.xcalibruh.com/auth/callback");
-  assert.equal(linkReturn("https://app.xcalibruh.com", "/invite/abc?x=1"), "https://app.xcalibruh.com/auth/callback?next=%2Finvite%2Fabc%3Fx%3D1");
+  assert.equal(linkReturn("https://agentsendly.com", "/emails"), "https://agentsendly.com/auth/callback");
+  assert.equal(linkReturn("https://agentsendly.com", "/invite/abc?x=1"), "https://agentsendly.com/auth/callback?next=%2Finvite%2Fabc%3Fx%3D1");
 });
 
 // A link that comes back to /auth/callback and can't sign in (linkTrouble, troubleUrl, linkNotice). It proves: a
@@ -38,8 +38,8 @@ test("the link comes back to the callback, with next only when it isn't home", (
 // the address read as one plain line, a cancelled Google window says nothing, and people land on /login (or /reset)
 // with `next` kept.
 test("the confirm email comes back to the callback marked as a sign-up", () => {
-  assert.equal(signupReturn("https://app.xcalibruh.com", "/calendar"), "https://app.xcalibruh.com/auth/callback?from=signup");
-  assert.equal(signupReturn("https://app.xcalibruh.com", "/invite/abc"), "https://app.xcalibruh.com/auth/callback?from=signup&next=%2Finvite%2Fabc");
+  assert.equal(signupReturn("https://agentsendly.com", "/emails"), "https://agentsendly.com/auth/callback?from=signup");
+  assert.equal(signupReturn("https://agentsendly.com", "/invite/abc"), "https://agentsendly.com/auth/callback?from=signup&next=%2Finvite%2Fabc");
 });
 
 test("a link opened in another browser: the confirm email says the email is confirmed, others say where to sign in", () => {
@@ -58,7 +58,7 @@ test("an error on the address reads as one line; a cancelled Google window says 
 });
 
 test("people land on /login with the line and next, or on /reset for a reset link", () => {
-  assert.equal(troubleUrl("other", "/calendar"), "/login?link=other");
+  assert.equal(troubleUrl("other", "/emails"), "/login?link=other");
   assert.equal(troubleUrl("confirmed", "/invite/abc"), "/login?link=confirmed&next=%2Finvite%2Fabc");
   assert.equal(troubleUrl("other", "/reset"), "/reset?link=other");
   assert.equal(linkNotice("confirmed"), "Your email is confirmed. Sign in to continue.");

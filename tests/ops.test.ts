@@ -6,17 +6,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { HeldJobs, MAX_HOLD_MS, appError, fingerprint, healthOf, keepHeld, onePerPeriod, reportError, scrub, type AppError, type OpsStore } from "../src/lib/ops";
-import { runDue, setSaveRetryMs, type Job, type Store, type TargetCtx } from "../src/lib/publisher";
-import type { Provider } from "../src/lib/providers/types";
 
-setSaveRetryMs(0);
 const yieldNow = () => new Promise<void>((r) => setImmediate(r));
 
 class Db implements OpsStore {
   now = 0;
   turns = new Map<string, { ranAt: number; ranBy: string; busyUntil: number | null }>();
   errors = new Map<string, AppError & { count: number; emailedAt: number | null }>();
-  jobs: (Job & { runAfter: number; lockedAt: number | null; lockedBy: string | null; done: boolean })[] = [];
+  jobs: ({ id: number } & { runAfter: number; lockedAt: number | null; lockedBy: string | null; done: boolean })[] = [];
 
   async takeTurn(name: string, everyS: number, leaseS: number, worker: string) {
     await yieldNow(); // the request on its way
@@ -150,124 +147,6 @@ test("a run that throws still ends its turn, and the error reaches the caller", 
   const db = new Db();
   await assert.rejects(onePerPeriod(db, "upkeep", 3300, 7200, "a:1", async () => Promise.reject(new Error("boom"))), /boom/);
   assert.equal(db.turns.get("upkeep")!.busyUntil, null);
-});
-
-// Publishing on two servers: the jobs table and one slow network.
-class Jobs extends Db implements Store {
-  targets = new Map<string, TargetCtx>();
-  add(n: number) {
-    for (let i = 0; i < n; i++) {
-      this.targets.set(`t${i}`, { id: `t${i}`, status: "pending", remoteId: null, postId: `p${i}`, postStatus: "scheduled", workspaceId: "w", channelId: "c1", channelName: "Fake", channelStatus: "active", network: "fake", accountId: "a", text: `post ${i}`, settings: {}, mediaIds: [] });
-      this.jobs.push({ id: i + 1, kind: "publish", payload: { targetId: `t${i}` }, attempts: 0, max_attempts: 6, runAfter: 0, lockedAt: null, lockedBy: null, done: false });
-    }
-  }
-  held = new Map<string, HeldJobs>();
-  async claim(worker: string, n: number) {
-    await yieldNow();
-    const due = this.jobs.filter((j) => !j.done && j.runAfter <= this.now && j.attempts < j.max_attempts && (j.lockedAt === null || j.lockedAt < this.now - 600000)).slice(0, n);
-    for (const j of due) Object.assign(j, { lockedAt: this.now, lockedBy: worker, attempts: j.attempts + 1 });
-    this.held.get(worker)?.hold(due.map((j) => j.id), this.now);
-    return due.map((j) => ({ ...j }));
-  }
-  async claimInbox() {
-    return [];
-  }
-  async jobDone(id: number) {
-    for (const h of this.held.values()) h.release(id);
-    Object.assign(this.jobs.find((j) => j.id === id)!, { done: true, lockedAt: null });
-  }
-  async jobRetry(id: number, runAfter: Date) {
-    for (const h of this.held.values()) h.release(id);
-    Object.assign(this.jobs.find((j) => j.id === id)!, { runAfter: runAfter.getTime(), lockedAt: null });
-  }
-  async target(id: string) {
-    await yieldNow();
-    const t = this.targets.get(id);
-    return t ? { ...t } : null;
-  }
-  async publishing(t: TargetCtx) {
-    this.targets.get(t.id)!.status = "publishing";
-  }
-  async published(t: TargetCtx, out: { id: string }) {
-    Object.assign(this.targets.get(t.id)!, { status: "published", remoteId: out.id });
-  }
-  async retrying() {}
-  async failed() {
-    return null;
-  }
-  async reconnect() {}
-  async settle() {}
-  async secret() {
-    return { accessToken: "x", refreshToken: null, expiresAt: null, extra: {} };
-  }
-  async media() {
-    return [];
-  }
-  async alert() {}
-  async statsLater() {}
-  async saveStats() {}
-  async inboxChannel() {
-    return null;
-  }
-  async threadsOf() {
-    return new Map<string, string>();
-  }
-  async saveInbox() {}
-  async closeThread() {}
-  async inboxError() {}
-}
-
-/** Server a claims two posts. The first is a 25-minute video upload; while it runs, server b looks for due jobs every
- * minute. b's uploads are slow too, so whatever b takes over is still going when a gets to it. */
-async function slowUploadOnTwoServers(keep: boolean) {
-  const db = new Jobs();
-  db.add(2);
-  const heldA = new HeldJobs();
-  const heldB = new HeldJobs();
-  db.held.set("a", heldA).set("b", heldB);
-  const live: string[] = [];
-  const bRuns: Promise<number>[] = [];
-  let open!: () => void;
-  const gate = new Promise<void>((r) => (open = r));
-  const b: Provider = {
-    network: "fake" as never,
-    publish: async (_s, _a, p) => {
-      await gate;
-      live.push(p.text);
-      return { id: `remote-${live.length}` };
-    },
-  };
-  const a: Provider = {
-    network: "fake" as never,
-    publish: async (_s, _a, p) => {
-      if (p.text === "post 0")
-        for (let m = 0; m < 25; m++) {
-          db.now += 60000;
-          if (keep) {
-            await keepHeld(db, heldA, "a", db.now);
-            await keepHeld(db, heldB, "b", db.now);
-          }
-          bRuns.push(runDue(db, () => b, "b", 5));
-          for (let i = 0; i < 5; i++) await yieldNow();
-        }
-      live.push(p.text);
-      return { id: `remote-${live.length}` };
-    },
-  };
-  await runDue(db, () => a, "a", 5);
-  open();
-  await Promise.all(bRuns);
-  return live;
-}
-
-test("control: without kept locks, a slow upload lets the second server post the same thing twice", async () => {
-  const live = await slowUploadOnTwoServers(false);
-  assert.ok(live.length > 2, `posted ${live.join(", ")}`);
-});
-
-test("kept locks: a 25-minute upload on one server, the other polling every minute, every post goes out once", async () => {
-  const live = await slowUploadOnTwoServers(true);
-  assert.deepEqual(live.sort(), ["post 0", "post 1"]);
 });
 
 test("a held job stops being kept after an hour, so a hung server can't hold a post forever", () => {

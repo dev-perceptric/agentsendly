@@ -37,7 +37,9 @@ export const ROW_COLS = "id, name, subject, preheader, status, doc, html, update
 export const useTxEmails = (sb: SupabaseClient, ws: string) => useQuery(`tx_emails:${ws}`, async () => (must(await sb.rpc("transactional_overview", { p_ws: ws })) ?? []) as TxEmail[]);
 export const useTxUsage = (sb: SupabaseClient, ws: string) => useQuery(`tx_usage:${ws}`, async () => must(await sb.rpc("transactional_usage", { p_ws: ws })) as TxUsage);
 export const useSendingDomains = (sb: SupabaseClient, ws: string) => useQuery(`sending_domains:${ws}`, async () => must(await sb.rpc("sending_domains_overview", { p_ws: ws })) as DomainsView);
-export const useKits = (sb: SupabaseClient, ws: string) => useQuery(`tx_kits:${ws}`, async () => (must(await kitsBrandFirst(sb, ws, "id, name, tokens, logo_url, design, design_live, design_rev")) ?? []) as CanvasKit[]);
+/** The workspace's styles. `name` stands in for a logo it doesn't have, as it does in a send. */
+export const useKits = (sb: SupabaseClient, ws: { id: string; name: string }) =>
+  useQuery(`tx_kits:${ws.id}`, async () => ((must(await kitsBrandFirst(sb, ws.id, "id, name, tokens, logo_url, design, design_live, design_rev")) ?? []) as CanvasKit[]).map((k) => ({ ...k, brand_name: k.brand_name ?? ws.name })));
 /** One email with its blocks and sample data. */
 export const useTxRow = (sb: SupabaseClient, ws: string, id: string | null) =>
   useQuery(id ? `tx_row:${ws}:${id}` : null, async () => must(await sb.from("emails").select(ROW_COLS).eq("workspace_id", ws).eq("id", id!).maybeSingle()) as unknown as TxRow | null);

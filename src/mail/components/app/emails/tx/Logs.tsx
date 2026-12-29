@@ -196,7 +196,7 @@ const MOVING = new Set(["queued", "sending", "sent"]);
 /** One send, opened from Logs. */
 function SendSheet({ sb, session, ws, id, onClose, onSent }: Pick<ViewProps, "sb" | "session" | "ws"> & { id: string; onClose: () => void; onSent: (id: string) => void }) {
   const now = useNow();
-  const kits = useKits(sb, ws.id);
+  const kits = useKits(sb, ws);
   const send = useQuery(`tx_send:${ws.id}:${id}`, async () => {
     const m = must(await sb.from("email_messages").select("id, to_email, status, skip_reason, error, created_at, send_after, sent_at, delivered_at, first_open_at, first_click_at, bot_open, complained_at, bounced, test, email_id, vars, tx_extra").eq("workspace_id", ws.id).eq("id", id).eq("tx", true).maybeSingle()) as unknown as TxSend | null;
     if (!m) return null;

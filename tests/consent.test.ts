@@ -10,29 +10,29 @@ test("nothing is read until a choice is saved", () => {
 });
 
 test("a yes and a no are read", () => {
-  assert.deepEqual(readConsent("xcal_ws=abc; xcal_consent=1.a"), { analytics: true });
-  assert.deepEqual(readConsent("xcal_consent=1.n; xcal_ws=abc"), { analytics: false });
+  assert.deepEqual(readConsent("xcal_ws=abc; agentsendly_consent=1.a"), { analytics: true });
+  assert.deepEqual(readConsent("agentsendly_consent=1.n; xcal_ws=abc"), { analytics: false });
 });
 
 test("an old version or a broken value asks again", () => {
-  assert.equal(readConsent("xcal_consent=0.a"), null);
-  assert.equal(readConsent("xcal_consent=1.x"), null);
-  assert.equal(readConsent("xcal_consent=%E0%A4%A"), null);
+  assert.equal(readConsent("agentsendly_consent=0.a"), null);
+  assert.equal(readConsent("agentsendly_consent=1.x"), null);
+  assert.equal(readConsent("agentsendly_consent=%E0%A4%A"), null);
   assert.equal(readConsent("xcb_consent=1.a"), null);
 });
 
-test("the cookie is shared on xcalibruh.com and reads back", () => {
-  const c = consentCookie({ analytics: false }, "app.xcalibruh.com", true);
-  assert.equal(c, "xcal_consent=1.n; Max-Age=15552000; Path=/; SameSite=Lax; Domain=.xcalibruh.com; Secure");
+test("the cookie is shared on agentsendly.com and reads back", () => {
+  const c = consentCookie({ analytics: false }, "agentsendly.com", true);
+  assert.equal(c, "agentsendly_consent=1.n; Max-Age=15552000; Path=/; SameSite=Lax; Domain=.agentsendly.com; Secure");
   assert.deepEqual(readConsent(c.split(";")[0]), { analytics: false });
 });
 
 test("no domain locally or on look-alike hosts", () => {
-  assert.equal(consentCookie({ analytics: true }, "localhost", false), "xcal_consent=1.a; Max-Age=15552000; Path=/; SameSite=Lax");
-  assert.ok(!consentCookie({ analytics: true }, "evilxcalibruh.com", true).includes("Domain"));
+  assert.equal(consentCookie({ analytics: true }, "localhost", false), "agentsendly_consent=1.a; Max-Age=15552000; Path=/; SameSite=Lax");
+  assert.ok(!consentCookie({ analytics: true }, "evilagentsendly.com", true).includes("Domain"));
 });
 
 test("public pages don't show the banner", () => {
   for (const p of ["/l/abc", "/r/x", "/review/tok", "/api/v1/posts", "/oauth/authorize"]) assert.equal(consentHidden(p), true, p);
-  for (const p of ["/login", "/signup", "/calendar", "/reports", "/"]) assert.equal(consentHidden(p), false, p);
+  for (const p of ["/login", "/signup", "/emails", "/reports", "/"]) assert.equal(consentHidden(p), false, p);
 });

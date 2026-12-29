@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { BACKUP_COUNT, codeKind, hashBackup, mfaGate, mfaNext, newBackupCodes, normalizeBackup, redeemBackup, retry, transient, verifiedTotp, verifyTotp, type BackupStore, type TotpApi } from "../src/lib/mfaRules";
 import { config, safeNext } from "../src/proxy";
 
-process.env.APP_URL = "https://app.xcalibruh.com";
+process.env.APP_URL = "https://agentsendly.com";
 const now = async () => {};
 
 // ---------- backup codes ----------
@@ -237,7 +237,7 @@ test("locked out by the hook (043): the wait is shown, and Supabase isn't asked 
 
 // ---------- where people go ----------
 
-const gate = (aal: string | null | undefined, verified: boolean, required: boolean, next = "/calendar") => mfaGate({ aal, verified, required, next });
+const gate = (aal: string | null | undefined, verified: boolean, required: boolean, next = "/emails") => mfaGate({ aal, verified, required, next });
 
 test("an app on file and only a password (aal1): enter a code first, then back to where they were going", () => {
   assert.equal(gate("aal1", true, false), "/mfa");
@@ -277,8 +277,8 @@ test("odd case: an app set up but never confirmed (unverified) doesn't count", (
 
 test("odd case: switching to a workspace that requires 2FA", () => {
   // The same person: fine in the workspace without the rule, sent to set up in the one with it.
-  assert.equal(gate("aal1", false, false, "/calendar"), null);
-  assert.equal(gate("aal1", false, true, "/calendar"), "/mfa/setup");
+  assert.equal(gate("aal1", false, false, "/emails"), null);
+  assert.equal(gate("aal1", false, true, "/emails"), "/mfa/setup");
   // With an app and a code already given, the switch changes nothing.
   assert.equal(gate("aal2", true, true), null);
   // With an app but only a password, the code comes first, whatever the workspace.
@@ -287,12 +287,12 @@ test("odd case: switching to a workspace that requires 2FA", () => {
 
 test("next stays on this site and never loops back to /mfa", () => {
   assert.equal(mfaNext("/settings", safeNext), "/settings");
-  assert.equal(mfaNext("//evil.com", safeNext), "/calendar");
-  assert.equal(mfaNext("https://evil.com", safeNext), "/calendar");
-  assert.equal(mfaNext(null, safeNext), "/calendar");
-  assert.equal(mfaNext("/mfa", safeNext), "/calendar");
-  assert.equal(mfaNext("/mfa?next=/x", safeNext), "/calendar");
-  assert.equal(mfaNext("/mfa/setup", safeNext), "/calendar");
+  assert.equal(mfaNext("//evil.com", safeNext), "/emails");
+  assert.equal(mfaNext("https://evil.com", safeNext), "/emails");
+  assert.equal(mfaNext(null, safeNext), "/emails");
+  assert.equal(mfaNext("/mfa", safeNext), "/emails");
+  assert.equal(mfaNext("/mfa?next=/x", safeNext), "/emails");
+  assert.equal(mfaNext("/mfa/setup", safeNext), "/emails");
   assert.equal(mfaNext("/oauth/authorize?client_id=a&state=b", safeNext), "/oauth/authorize?client_id=a&state=b");
 });
 
@@ -318,7 +318,7 @@ test("the API, MCP and OAuth token routes never use the cookie session's gate", 
   // And the proxy (which sets the path for /mfa's "next") skips /api/ entirely.
   const matcher = new RegExp(`^${config.matcher[0]}$`);
   for (const p of ["/api/v1/posts", "/api/mcp", "/api/mcp/abc", "/api/oauth/token"]) assert.ok(!matcher.test(p), p);
-  for (const p of ["/calendar", "/mfa", "/mfa/setup", "/oauth/authorize"]) assert.ok(matcher.test(p), p);
+  for (const p of ["/emails", "/mfa", "/mfa/setup", "/oauth/authorize"]) assert.ok(matcher.test(p), p);
 });
 
 test("/mfa, /mfa/setup, their actions, sign-out and the auth callback work at aal1 (no getCtx, so no loop)", () => {

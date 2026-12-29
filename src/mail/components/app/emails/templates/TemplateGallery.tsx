@@ -11,6 +11,7 @@ import { EMAIL_TEMPLATES, emailTemplateBySlug } from "@/mail/lib/design/email/ga
 import { browse, industryLabel, menuChoices, NO_PICKS, caseLabel, type EmailPicks } from "@/mail/lib/design/email/gallery/filter";
 import { templateDoc } from "@/mail/lib/design/email/gallery/kit";
 import type { EmailTemplate, UseCaseId } from "@/mail/lib/design/email/gallery/types";
+import { withoutFooter } from "@/mail/lib/emails/withoutFooter";
 import { fillData } from "@/mail/lib/emails/merge";
 import { sampleDoc } from "@/mail/lib/design/email/gallery/words";
 import type { Industry } from "@/mail/lib/design/email/gallery/industries";
@@ -117,7 +118,7 @@ function EmailPicture({ t, brand }: { t: EmailTemplate; brand: TemplateBrand | n
     fit.observe(el);
     return () => fit.disconnect();
   }, []);
-  const html = useMemo(() => (brand && room ? brandHtml(templateDoc(t), brand, mode === "dark", t.data) : ""), [t, brand, mode, room]);
+  const html = useMemo(() => (brand && room ? brandHtml(withoutFooter(templateDoc(t)), brand, mode === "dark", t.data) : ""), [t, brand, mode, room]);
   const scale = Math.min(1, room / WIDTH[device]);
   return (
     <div className="flex h-full min-w-0 flex-1 flex-col gap-3 p-4">

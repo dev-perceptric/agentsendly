@@ -8,7 +8,7 @@ import { suggestEmail } from "../src/lib/emailTypos.ts";
 import { isDisposable } from "../src/lib/disposable.ts";
 
 test("strength goes by length; only short, well-known or one-character passwords are too weak", () => {
-  for (const p of ["password1", "xcalibruh123", "12345678", "aaaaaaaa", "short"]) assert.equal(strength(p).score, 1, p);
+  for (const p of ["password1", "agentsendly123", "12345678", "aaaaaaaa", "short"]) assert.equal(strength(p).score, 1, p);
   assert.equal(strength("").score, 0);
   assert.deepEqual(strength("tulip-moon"), { score: 2, label: "Okay" });
   assert.deepEqual(strength("abcd1234efgh"), { score: 3, label: "Good" });
@@ -51,8 +51,8 @@ test("device ids and labels are read safely", () => {
 });
 
 test("the new-device email links to Sign out everywhere and says where", () => {
-  const m = newDeviceMail({ device: "Chrome on Mac", ip: "9.9.9.9", when: new Date("2026-11-17T15:00:00Z"), appUrl: "https://app.xcalibruh.com/", token: "abc.def" });
-  assert.equal(m.href, "https://app.xcalibruh.com/secure/abc.def");
+  const m = newDeviceMail({ device: "Chrome on Mac", ip: "9.9.9.9", when: new Date("2026-11-17T15:00:00Z"), appUrl: "https://agentsendly.com/", token: "abc.def" });
+  assert.equal(m.href, "https://agentsendly.com/secure/abc.def");
   assert.match(m.body, /Chrome on Mac from 9\.9\.9\.9 at Tue, 17 Nov 2026 15:00:00 UTC/);
 });
 

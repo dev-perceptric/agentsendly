@@ -32,7 +32,7 @@ test("only the current versions can be recorded as accepted", () => {
 test("the shipped policies file has every document with a version and a link", () => {
   for (const p of currentPolicies()) {
     assert.match(p.version, /^\d{4}-\d{2}-\d{2}$/);
-    assert.match(p.url, /^https:\/\/xcalibruh\.com\//);
+    assert.match(p.url, /^https:\/\/agentsendly\.com\//);
     assert.ok(p.title);
   }
 });

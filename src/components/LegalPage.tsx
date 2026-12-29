@@ -2,8 +2,8 @@ import Link from "next/link";
 import { PublicFrame } from "./PublicCard";
 import POLICIES from "../../compliance/policies.json";
 
-// The frame of the privacy policy and the terms: a title with the date from compliance/policies.json, a list of the
-// sections on a wide screen, and the sections.
+// The frame of the privacy policy, the terms and the API guide: a title, a list of the sections on a wide screen, and
+// the sections.
 
 export type LegalSection = { id: string; title: string; body: React.ReactNode };
 
@@ -33,15 +33,20 @@ export function Rows({ rows }: { rows: [string, React.ReactNode][] }) {
   );
 }
 
+/** The privacy policy or the terms, with the date from compliance/policies.json. */
 export function LegalPage({ doc, title, line, sections }: { doc: "terms" | "privacy"; title: string; line: string; sections: LegalSection[] }) {
   const updated = new Date(`${POLICIES[doc].version}T00:00:00Z`).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
+  return <SectionsPage title={title} line={line} note={`Updated ${updated}`} sections={sections} />;
+}
+
+export function SectionsPage({ title, line, note, sections }: { title: string; line: string; note: React.ReactNode; sections: LegalSection[] }) {
   return (
     <PublicFrame>
       <main className="mx-auto w-[calc(100%-32px)] max-w-[1168px] flex-1 border-x border-line px-5 pt-14 pb-[calc(80px+var(--consent-space,0px))] sm:px-8 sm:pt-20">
         <header className="max-w-[720px]">
           <h1 className="font-serif text-[40px] leading-[1.08] font-light text-ink sm:text-[56px]">{title}</h1>
           <p className="mt-5 text-[17px] leading-relaxed text-muted">{line}</p>
-          <p className="mt-4 font-mono text-[13px] text-muted">Updated {updated}</p>
+          <p className="mt-4 font-mono text-[13px] text-muted">{note}</p>
         </header>
         <div className="mt-14 grid gap-12 lg:grid-cols-[220px_minmax(0,720px)]">
           <nav aria-label="On this page" className="hidden lg:block">
@@ -55,7 +60,7 @@ export function LegalPage({ doc, title, line, sections }: { doc: "terms" | "priv
               ))}
             </ol>
           </nav>
-          <div className="space-y-12 text-[15px] leading-relaxed text-muted">
+          <div className="min-w-0 space-y-12 text-[15px] leading-relaxed text-muted">
             {sections.map((s) => (
               <section key={s.id} id={s.id} className="scroll-mt-8 space-y-4">
                 <h2 className="font-serif text-[26px] leading-tight font-light text-ink">{s.title}</h2>

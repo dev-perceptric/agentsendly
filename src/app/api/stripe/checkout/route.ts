@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { canManage, getCtx } from "@/lib/session";
+import { bodyOf } from "@/mail/lib/body";
 import { appUrl } from "@/lib/appUrl";
 import { PLANS, getBilling, isPlan, priceFor, stripe, stripeCustomer, type Interval } from "@/lib/billing";
 
@@ -9,7 +10,7 @@ export async function POST(request: NextRequest) {
   if (!s) return NextResponse.json({ error: "Billing isn't set up" }, { status: 503 });
   const ctx = await getCtx();
   if (!canManage(ctx.role)) return NextResponse.json({ error: "Only owners and admins can change the plan" }, { status: 403 });
-  const body = (await request.json().catch(() => ({}))) as { plan?: string; interval?: string };
+  const body = await bodyOf(request);
   const plan = isPlan(body.plan) && PLANS[body.plan].sold ? body.plan : null;
   const interval: Interval = body.interval === "year" ? "year" : "month";
   const price = plan ? priceFor(plan, interval) : null;

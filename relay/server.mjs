@@ -76,6 +76,7 @@ function start() {
   const api = (env("API_URL") || env("APP_URL") || "https://agentsendly.com").replace(/\/+$/, "");
   const smtp = createSmtp({
     log,
+    name: env("SMTP_NAME") || undefined,
     checkKey: async (k) => {
       if (!isKey(k)) return "no";
       const row = (await rest("rpc/api_key_check", { method: "POST", body: JSON.stringify({ p_hash: hashOf(k) }), signal: AbortSignal.timeout(8000) }))?.[0];

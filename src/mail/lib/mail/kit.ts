@@ -23,9 +23,9 @@ export const MUTED = "#737373";
 export const FAINT = "#a3a3a3";
 export const LINE = "#ebebeb";
 export const BRAND = "#333333";
-export const GREEN = "#0c8c5e";
-export const GREEN_TEXT = "#086444";
-export const GREEN_SOFT = "#e3f4ec";
+export const BLUE = "#266df0";
+export const BLUE_TEXT = "#1a4fb8";
+export const BLUE_SOFT = "#e6eefd";
 export const BUTTER = "#9a3412";
 /** The bar on butter: the same family, brighter, since it isn't text. */
 const AMBER = "#e08a1e";
@@ -44,7 +44,7 @@ export const card = (inner: string, pad = "18px 18px", width = "100%") =>
 export const first = (name: string | null | undefined) => (name ?? "").trim().split(/\s+/)[0] ?? "";
 
 /** Badge tones (soft fill, deep text), as the app's status tags. */
-const TAGS = { green: [GREEN_SOFT, GREEN_TEXT], gray: ["#ededed", "#333333"], butter: [BUTTER_SOFT, BUTTER], sky: ["#e2effd", "#1e4f9a"] } as const;
+const TAGS = { green: [BLUE_SOFT, BLUE_TEXT], gray: ["#ededed", "#333333"], butter: [BUTTER_SOFT, BUTTER], sky: ["#e2effd", "#1e4f9a"] } as const;
 export type Tone = keyof typeof TAGS;
 export const tag = (text: string, tone: Tone) =>
   `<span style="display:inline-block;background:${TAGS[tone][0]};color:${TAGS[tone][1]};font-family:${FONT};font-size:12px;line-height:18px;font-weight:500;border-radius:6px;padding:1px 8px;white-space:nowrap">${esc(text)}</span>`;
@@ -54,7 +54,7 @@ export const tag = (text: string, tone: Tone) =>
 /** A progress bar on a white card: "2 of 6 done". */
 export function progress(done: number, total: number, label: string, side: string, tone: "green" | "butter" = "green") {
   const pct = Math.min(100, Math.max(4, Math.round((done / (total || 1)) * 100)));
-  const [fill, track] = tone === "green" ? [GREEN, GREEN_SOFT] : [AMBER, BUTTER_SOFT];
+  const [fill, track] = tone === "green" ? [BLUE, BLUE_SOFT] : [AMBER, BUTTER_SOFT];
   return card(
     table(`<tr><td style="font-family:${FONT};font-size:15px;line-height:22px;font-weight:500;color:${INK}">${esc(label)}</td><td align="right" style="font-family:${FONT};font-size:13px;line-height:22px;color:${MUTED};white-space:nowrap">${esc(side)}</td></tr>`) +
       table(
@@ -80,7 +80,7 @@ export function stats(items: { n: string; label: string }[]) {
 /** The website's prompt: one sentence in a box with the green ring, and the dark send button. */
 export function prompt(words: string) {
   return table(
-    `<tr><td bgcolor="#ffffff" style="background:#ffffff;border:1px solid ${GREEN};border-radius:16px;padding:16px 14px 14px 18px;box-shadow:0 0 0 4px ${GREEN_SOFT}">
+    `<tr><td bgcolor="#ffffff" style="background:#ffffff;border:1px solid ${BLUE};border-radius:16px;padding:16px 14px 14px 18px;box-shadow:0 0 0 4px ${BLUE_SOFT}">
 ${table(`<tr><td valign="top" style="font-family:${FONT};font-size:16px;line-height:24px;color:${INK}">${esc(words)}</td><td width="44" valign="bottom" align="right" style="padding-left:12px"><div style="width:34px;height:34px;line-height:34px;border-radius:17px;background:${BRAND};color:#ffffff;font-family:${FONT};font-size:16px;font-weight:600;text-align:center">&uarr;</div></td></tr>`)}
 </td></tr>`,
   );
@@ -94,8 +94,8 @@ export function steps(items: { title: string; line?: string; done?: boolean }[])
     items
       .map((s, i) => {
         const mark = s.done
-          ? `<div style="width:22px;height:22px;border-radius:7px;background:${GREEN};color:#ffffff;font-family:${FONT};font-size:12px;line-height:22px;font-weight:600;text-align:center">&#10003;</div>`
-          : `<div style="width:22px;height:22px;border-radius:7px;background:${GREEN_SOFT};color:${GREEN_TEXT};font-family:${FONT};font-size:12px;line-height:22px;font-weight:600;text-align:center">${i + 1}</div>`;
+          ? `<div style="width:22px;height:22px;border-radius:7px;background:${BLUE};color:#ffffff;font-family:${FONT};font-size:12px;line-height:22px;font-weight:600;text-align:center">&#10003;</div>`
+          : `<div style="width:22px;height:22px;border-radius:7px;background:${BLUE_SOFT};color:${BLUE_TEXT};font-family:${FONT};font-size:12px;line-height:22px;font-weight:600;text-align:center">${i + 1}</div>`;
         return `<tr><td width="28" valign="top" style="padding:12px 0 0">${mark}</td><td valign="top" style="padding:12px 0 0 6px"><p style="margin:0;font-family:${FONT};font-size:14px;line-height:20px;font-weight:500;color:${s.done ? FAINT : TEXT}">${esc(s.title)}</p>${s.line ? `<p style="margin:2px 0 0;font-family:${FONT};font-size:13px;line-height:19px;color:${MUTED}">${esc(s.line)}</p>` : ""}</td></tr>`;
       })
       .join(""),
@@ -145,7 +145,7 @@ export const sheets = (more: number) =>
   Array.from({ length: Math.min(more, 2) }, (_, i) => `<div style="height:7px;margin:0 ${14 * (i + 1)}px;background:#ffffff;border:1px solid ${CARD_LINE};border-top:0;border-radius:0 0 12px 12px;font-size:0;line-height:0">&nbsp;</div>`).join("");
 
 /** The dashed green line of the welcome picture, between two parts. */
-export const join = `<div style="width:0;height:18px;border-left:2px dashed ${GREEN};opacity:0.6;margin:0 auto;font-size:0;line-height:0">&nbsp;</div>`;
+export const join = `<div style="width:0;height:18px;border-left:2px dashed ${BLUE};opacity:0.6;margin:0 auto;font-size:0;line-height:0">&nbsp;</div>`;
 
 /** A wide photo with words under it, on one card. */
 export const photoCard = (file: string, title: string, line: string) =>
@@ -163,7 +163,7 @@ export function personCard(o: { name: string; line?: string; quote?: string; tag
 
 /** One big number with what it counts, and a bar when it's part of something. */
 export function bigNumber(o: { value: string; label: string; share?: number; tone?: "green" | "butter" }) {
-  const [fill, track] = o.tone === "butter" ? [AMBER, BUTTER_SOFT] : [GREEN, GREEN_SOFT];
+  const [fill, track] = o.tone === "butter" ? [AMBER, BUTTER_SOFT] : [BLUE, BLUE_SOFT];
   const pct = Math.min(100, Math.max(3, Math.round((o.share ?? 0) * 100)));
   const cell = (w: string, c: string) => `<td width="${w}" bgcolor="${c}" style="background:${c};height:8px;border-radius:99px;font-size:0;line-height:0">&nbsp;</td>`;
   return card(
@@ -180,7 +180,7 @@ export const codeTiles = (code: string) =>
 /** Lines to copy, in a dark window. */
 export const codeWindow = (code: string, title = "") =>
   table(
-    `<tr><td bgcolor="#171717" style="background:#171717;border-radius:14px;padding:14px 18px 18px"><div style="font-size:0;line-height:0">${["#525252", "#525252", GREEN].map((c) => `<span style="display:inline-block;width:9px;height:9px;border-radius:9px;background:${c};margin-right:6px"></span>`).join("")}</div>${title ? `<div style="padding-top:12px;font-family:${FONT};font-size:12px;line-height:16px;font-weight:500;color:#a3a3a3">${esc(title)}</div>` : ""}<div style="padding-top:${title ? 6 : 14}px;font-family:${MONO};font-size:12px;line-height:19px;color:#f5f5f5;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere">${esc(code)}</div></td></tr>`,
+    `<tr><td bgcolor="#171717" style="background:#171717;border-radius:14px;padding:14px 18px 18px"><div style="font-size:0;line-height:0">${["#525252", "#525252", BLUE].map((c) => `<span style="display:inline-block;width:9px;height:9px;border-radius:9px;background:${c};margin-right:6px"></span>`).join("")}</div>${title ? `<div style="padding-top:12px;font-family:${FONT};font-size:12px;line-height:16px;font-weight:500;color:#a3a3a3">${esc(title)}</div>` : ""}<div style="padding-top:${title ? 6 : 14}px;font-family:${MONO};font-size:12px;line-height:19px;color:#f5f5f5;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere">${esc(code)}</div></td></tr>`,
     "margin:0 0 4px",
   );
 
@@ -196,7 +196,7 @@ export const checks = (items: { text: string; ok: boolean; mono?: boolean }[]) =
     table(
       items
         .map((x, i) => {
-          const [bg, ink, mark] = x.ok ? [GREEN, "#ffffff", "&#10003;"] : [BUTTER_SOFT, BUTTER, "&#33;"];
+          const [bg, ink, mark] = x.ok ? [BLUE, "#ffffff", "&#10003;"] : [BUTTER_SOFT, BUTTER, "&#33;"];
           return `<tr><td width="22" valign="top" style="padding:${i ? 12 : 0}px 0 0"><div style="width:22px;height:22px;border-radius:7px;background:${bg};color:${ink};font-family:${FONT};font-size:12px;line-height:22px;font-weight:700;text-align:center">${mark}</div></td><td valign="top" style="padding:${i ? 12 : 0}px 0 0 12px;font-family:${x.mono ? MONO : FONT};font-size:${x.mono ? 12 : 14}px;line-height:22px;font-weight:500;color:${INK};word-break:break-word;overflow-wrap:anywhere">${esc(x.text)}</td></tr>`;
         })
         .join(""),
@@ -208,13 +208,13 @@ export const checks = (items: { text: string; ok: boolean; mono?: boolean }[]) =
 export function connection(from: { name: string; line: string; tile: string }, to: { name: string; line: string; tile: string }, state: { text: string; tone: Tone }) {
   const end = (x: { name: string; line: string; tile: string }) =>
     card(table(`<tr><td width="44" valign="middle">${x.tile}</td><td valign="middle" style="padding-left:12px;font-family:${FONT}"><div style="font-size:15px;line-height:21px;font-weight:600;color:${INK};overflow-wrap:anywhere;word-break:break-word">${esc(x.name)}</div><div style="font-size:13px;line-height:19px;color:${MUTED};overflow-wrap:anywhere">${esc(x.line)}</div></td></tr>`), "12px 14px");
-  const dash = `<div style="width:0;height:10px;border-left:2px dashed ${state.tone === "green" ? GREEN : "#d6a878"};margin:0 auto;font-size:0;line-height:0">&nbsp;</div>`;
+  const dash = `<div style="width:0;height:10px;border-left:2px dashed ${state.tone === "green" ? BLUE : "#d6a878"};margin:0 auto;font-size:0;line-height:0">&nbsp;</div>`;
   return `${end(from)}<div style="text-align:center">${dash}${tag(state.text, state.tone)}${dash}</div>${end(to)}`;
 }
 
 /** A CSV drawn as the corner of a sheet, with its name and row count. */
 export function fileCard(name: string, line: string) {
-  const cell = (w: number, head: boolean) => `<td style="padding:9px 10px;border-right:1px solid ${LINE};border-bottom:1px solid ${LINE};background:${head ? "#fafaf5" : "#ffffff"}"><div style="height:7px;width:${w}%;border-radius:7px;background:${head ? GREEN : "#e4e4e0"};font-size:0;line-height:0">&nbsp;</div></td>`;
+  const cell = (w: number, head: boolean) => `<td style="padding:9px 10px;border-right:1px solid ${LINE};border-bottom:1px solid ${LINE};background:${head ? "#fafaf5" : "#ffffff"}"><div style="height:7px;width:${w}%;border-radius:7px;background:${head ? BLUE : "#e4e4e0"};font-size:0;line-height:0">&nbsp;</div></td>`;
   const sheet = [[60, 80, 45], [85, 60, 70], [55, 90, 50], [75, 65, 80]].map((r, i) => `<tr>${r.map((w) => cell(w, i === 0)).join("")}</tr>`).join("");
   return card(`${table(sheet)}<div style="padding:14px 18px 16px;font-family:${FONT}"><div style="font-size:15px;line-height:21px;font-weight:600;color:${INK};overflow-wrap:anywhere">${esc(name)}</div><div style="font-size:13px;line-height:19px;color:${MUTED}">${esc(line)}</div></div>`, "0");
 }
@@ -245,7 +245,7 @@ export function layout(o: Parts, foot: string) {
 <tr><td bgcolor="#ffffff" style="background:#ffffff;border-radius:18px;border:1px solid ${FRAME};padding:8px">
 ${table(`<tr><td bgcolor="${PANEL[o.panel ?? "paper"]}" style="background:${PANEL[o.panel ?? "paper"]};border-radius:12px;padding:32px 24px">${o.visual}</td></tr>
 <tr><td style="padding:28px 24px 28px">
-${table(`<tr><td style="vertical-align:middle;padding-right:8px;font-size:0;line-height:0"><span style="display:inline-block;width:7px;height:7px;border-radius:99px;background:${GREEN}"></span></td><td style="vertical-align:middle;font-family:${FONT};font-size:13px;line-height:18px;font-weight:500;color:${GREEN_TEXT}">${esc(o.kicker)}</td></tr>`, "margin:0 0 12px", "auto")}
+${table(`<tr><td style="vertical-align:middle;padding-right:8px;font-size:0;line-height:0"><span style="display:inline-block;width:7px;height:7px;border-radius:99px;background:${BLUE}"></span></td><td style="vertical-align:middle;font-family:${FONT};font-size:13px;line-height:18px;font-weight:500;color:${BLUE_TEXT}">${esc(o.kicker)}</td></tr>`, "margin:0 0 12px", "auto")}
 <h1 style="margin:0;font-family:${FONT};font-size:28px;line-height:1.15;overflow-wrap:anywhere;text-wrap:balance;font-weight:500;letter-spacing:-0.035em;color:${INK}">${esc(o.title)}</h1>
 ${o.sub ? `<p style="margin:10px 0 0;font-family:${FONT};font-size:15px;line-height:1.6;color:${SUB}">${esc(o.sub)}</p>` : ""}
 ${o.body ? `<div style="padding-top:22px">${o.body}</div>` : ""}${o.button ? button(o.button.label, o.button.url) : ""}${o.after ?? ""}

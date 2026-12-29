@@ -8,7 +8,7 @@ import { knownTab, openTab, settingsGroups } from "../src/app/(app)/settings/tab
 const ids = (manager: boolean) => settingsGroups(manager).flatMap((g) => g.tabs.map((t) => t.id));
 
 test("managers see every tab, in order", () => {
-  assert.deepEqual(ids(true), ["general", "brands", "members", "queue", "audit", "billing", "api", "account"]);
+  assert.deepEqual(ids(true), ["general", "members", "audit", "billing", "apps", "account"]);
   assert.deepEqual(
     settingsGroups(true).map((g) => g.label),
     ["Workspace", "Plan", "Developers", "Account"],
@@ -34,13 +34,13 @@ test("no tab, or one this person can't see, opens their first tab", () => {
 });
 
 test("a repeated ?tab uses the first", () => {
-  assert.equal(openTab(["billing", "api"], true), "billing");
+  assert.equal(openTab(["billing", "apps"], true), "billing");
   assert.equal(openTab([], true), "general");
 });
 
 test("knownTab reads old hash links and refuses the rest", () => {
-  assert.equal(knownTab("brands", true), "brands");
-  assert.equal(knownTab("brands", false), null);
+  assert.equal(knownTab("members", true), "members");
+  assert.equal(knownTab("members", false), null);
   assert.equal(knownTab("constructor", true), null);
   assert.equal(knownTab(null, true), null);
 });
