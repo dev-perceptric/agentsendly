@@ -1,0 +1,5 @@
+{
+  "name": "agentsendly",
+  "owner": { "name": "AgentSendly", "email": "hello@agentsendly.com" },
+  "plugins": [{ "name": "agentsendly", "source": "./", "description": "Plan, write and schedule X posts and threads with AgentSendly." }]
+}

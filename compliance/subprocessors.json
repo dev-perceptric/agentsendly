@@ -1,0 +1,50 @@
+{
+  "updated": "2026-12-29",
+  "notice_days": 30,
+  "subprocessors": [
+    {
+      "id": "ovh",
+      "name": "OVH",
+      "purpose": "Servers for the app, the database and stored files",
+      "data": "All customer data: accounts, workspaces, emails, recipients, pictures and logs",
+      "location": "Not set yet",
+      "transfer": "",
+      "dpa": "https://www.ovhcloud.com/en/terms-and-conditions/contracts/",
+      "since": "",
+      "active": true
+    },
+    {
+      "id": "aws",
+      "name": "Amazon Web Services, Inc.",
+      "purpose": "Sending customers' emails and our own, and taking in replies",
+      "data": "The address and name of each recipient, the email itself, and what happened to it",
+      "location": "Not set yet",
+      "transfer": "",
+      "dpa": "https://aws.amazon.com/service-terms/",
+      "since": "",
+      "active": true
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic, PBC",
+      "purpose": "AI writing in the email editor",
+      "data": "What you ask, and the email you are working on",
+      "location": "United States",
+      "transfer": "",
+      "dpa": "https://www.anthropic.com/legal/data-processing-addendum",
+      "since": "",
+      "active": true
+    },
+    {
+      "id": "stripe",
+      "name": "Stripe, Inc.",
+      "purpose": "Billing and payments",
+      "data": "Billing name, email and address; card details go straight to Stripe and never reach AgentSendly",
+      "location": "United States",
+      "transfer": "",
+      "dpa": "https://stripe.com/legal/dpa",
+      "since": "",
+      "active": true
+    }
+  ]
+}

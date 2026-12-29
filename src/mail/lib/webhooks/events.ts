@@ -1,0 +1,23 @@
+// The webhook events, with their labels. Runs anywhere; the sender is in endpoints.ts (server only). Opens and clicks
+// aren't sent: apps block and fake them, so they'd be noise.
+
+export const WEBHOOK_EVENTS = ["email.sent", "email.delivered", "email.bounced", "email.complained", "email.suppressed", "email.failed", "email.replied"] as const;
+export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
+
+export const EVENT_LABEL: Record<WebhookEvent, string> = {
+  "email.sent": "Sent",
+  "email.delivered": "Delivered",
+  "email.bounced": "Bounced",
+  "email.complained": "Marked as spam",
+  "email.suppressed": "Blocked address",
+  "email.failed": "Failed",
+  "email.replied": "Replied",
+};
+
+/** The events in the groups the endpoint dialog shows. */
+export const EVENT_GROUPS: { id: "email"; label: string; events: readonly WebhookEvent[] }[] = [{ id: "email", label: "Emails", events: WEBHOOK_EVENTS }];
+
+export const isEvent = (v: unknown): v is WebhookEvent => typeof v === "string" && (WEBHOOK_EVENTS as readonly string[]).includes(v);
+
+/** An event in words, for a list. */
+export const eventName = (e: string) => (isEvent(e) ? EVENT_LABEL[e] : e);

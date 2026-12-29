@@ -1,0 +1,13 @@
+{
+  "name": "agentsendly",
+  "version": "1.0.0",
+  "description": "AgentSendly from the terminal: list channels, schedule posts and threads, check results. Signs in through the browser.",
+  "type": "module",
+  "bin": { "agentsendly": "bin.js" },
+  "files": ["bin.js", "auth.js", "README.md"],
+  "dependencies": { "@agentsendly/sdk": "1.0.0" },
+  "engines": { "node": ">=18" },
+  "license": "MIT",
+  "homepage": "https://agentsendly.com/api",
+  "keywords": ["agentsendly", "x", "twitter", "scheduler", "cli"]
+}

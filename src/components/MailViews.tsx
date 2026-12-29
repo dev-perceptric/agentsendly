@@ -1,0 +1,34 @@
+"use client";
+
+import { Blocked } from "@/mail/components/app/emails/Blocked";
+import { Domains } from "@/mail/components/app/emails/domains/Domains";
+import { Editor } from "@/mail/components/app/emails/tx/Editor";
+import { LogsPage } from "@/mail/components/app/emails/tx/LogsPage";
+import { KeysPanel } from "@/mail/components/app/views/ApiKeys";
+import { WebhooksPage } from "@/mail/components/app/views/WebhooksPage";
+import { EmailList } from "./EmailList";
+import { MailScreen } from "./MailHost";
+import { Page } from "./ui";
+
+// One line for each email page: the address on the left, the screen from src/mail on the right.
+
+export const EmailsView = () => <MailScreen>{(p) => <EmailList {...p} />}</MailScreen>;
+export const EditorView = ({ id }: { id: string }) => <MailScreen id={id}>{(p) => <Editor key={id} {...p} open={id} />}</MailScreen>;
+export const LogsView = ({ send }: { send?: string }) => <MailScreen id={send}>{(p) => <LogsPage {...p} send={send} />}</MailScreen>;
+export const DomainsView = ({ open, adding }: { open?: string; adding?: true }) => <MailScreen id={open}>{(p) => <Domains {...p} open={open} adding={adding} />}</MailScreen>;
+
+export const BlockedView = () => (
+  <Page title="Blocked" flush>
+    <MailScreen>{(p) => <Blocked sb={p.sb} ws={p.ws} />}</MailScreen>
+  </Page>
+);
+export const WebhooksView = () => (
+  <Page title="Webhooks">
+    <MailScreen>{(p) => <WebhooksPage session={p.session} ws={p.ws} />}</MailScreen>
+  </Page>
+);
+export const KeysView = () => (
+  <Page title="API keys">
+    <MailScreen>{(p) => <KeysPanel sb={p.sb} session={p.session} ws={p.ws} />}</MailScreen>
+  </Page>
+);

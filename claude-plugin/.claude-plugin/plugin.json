@@ -1,0 +1,20 @@
+{
+  "name": "agentsendly",
+  "version": "1.0.0",
+  "description": "Plan, write and schedule X posts and threads with AgentSendly, and recap what worked. Connects the AgentSendly MCP server and adds skills for a week of posts, repurposing content and results recaps.",
+  "author": {
+    "name": "AgentSendly",
+    "email": "hello@agentsendly.com",
+    "url": "https://agentsendly.com"
+  },
+  "homepage": "https://agentsendly.com",
+  "license": "MIT",
+  "keywords": [
+    "x",
+    "twitter",
+    "scheduling",
+    "threads",
+    "content calendar",
+    "mcp"
+  ]
+}
