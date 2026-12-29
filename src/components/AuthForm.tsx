@@ -294,7 +294,7 @@ export function AuthForm({ mode, next, email, notice, google: googleOn = false, 
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLast(readLast());
   }, []);
-  // The plan picked on the site's pricing cards waits in this browser for Billing.
+  // The plan picked on the site's pricing slider waits in this browser for Billing.
   useEffect(() => {
     if (mode === "signup") keepPick(window.location.search);
   }, [mode]);

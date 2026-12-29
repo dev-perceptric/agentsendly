@@ -1,17 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Ban, ChartColumn, Check, CreditCard, Gauge, Globe, Users, Webhook } from "lucide-react";
-import { Badge, Button, Meter, Segmented } from "./ui";
+import { CreditCard } from "lucide-react";
+import { Badge, Button, Meter } from "./ui";
+import { PlanSlider } from "./PlanSlider";
 import { PixelField } from "./PixelField";
 import { Hairline } from "./Hairline";
 import { Loader } from "./Loader";
 import { tell } from "./Dialogs";
-import type { Plan, PlanId } from "@/lib/plans";
+import { FIRST_PICK, PLANS, type PlanId } from "@/lib/plans";
 import { readPick } from "@/lib/planPick";
 import { fmtDate, fmtNum } from "@/lib/format";
-
-export type PlanCard = Plan & { id: PlanId };
 
 export type BillingInfo = {
   plan: PlanId;
@@ -22,12 +21,10 @@ export type BillingInfo = {
   ready: boolean;
   /** Emails this month against the plan's, or null when it couldn't be read. */
   usage: { used: number; limit: number } | null;
-  plans: PlanCard[];
 };
 
-const FIGURE: Record<PlanId, React.ComponentProps<typeof Hairline>["name"]> = { free: "loupe", growth: "laptop", pro: "hub", scale: "lockers" };
-const NAMES: Record<PlanId, string> = { free: "Free", growth: "Growth", pro: "Pro", scale: "Scale" };
-const ORDER: PlanId[] = ["free", "growth", "pro", "scale"];
+type Figure = React.ComponentProps<typeof Hairline>["name"];
+const FIGURE: Record<PlanId, Figure> = { free: "loupe", "10k": "laptop", "25k": "laptop", "50k": "hub", "100k": "hub", "250k": "lockers", "500k": "lockers", "1m": "lockers" };
 
 /** Starts something on Stripe and goes there. */
 async function toStripe(path: string, body?: object) {
@@ -44,16 +41,16 @@ async function toStripe(path: string, body?: object) {
 export function BillingSection({ info }: { info: BillingInfo }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [interval, setBillingInterval] = useState<"month" | "year">(info.interval ?? "month");
-  const [picked, setPicked] = useState<PlanId>("pro");
+  const [picked, setPicked] = useState<PlanId>(info.plan === "free" ? FIRST_PICK : info.plan);
   useEffect(() => {
     const p = readPick();
-    if (!p) return;
+    if (!p || info.paying) return;
     // Read after the first draw, so the server's page and the browser's match.
     /* eslint-disable react-hooks/set-state-in-effect */
     setPicked(p.plan);
     if (!info.interval) setBillingInterval(p.interval);
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [info.interval]);
+  }, [info.interval, info.paying]);
   const run = async (key: string, path: string, body?: object) => {
     setBusy(key);
     await toStripe(path, body);
@@ -63,29 +60,25 @@ export function BillingSection({ info }: { info: BillingInfo }) {
     <div className="flex flex-col gap-10">
       <Hero info={info} busy={busy} manage={() => run("portal", "/api/stripe/portal")} />
       <section aria-labelledby="plans-title" id="plans" className="flex scroll-mt-6 flex-col gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 id="plans-title" className="text-[27px] leading-tight">
-            Plans
-          </h3>
-          <div className="flex items-center gap-2.5">
-            <Badge tone="brand">Save 20% yearly</Badge>
-            <Segmented
-              size="sm"
-              label="Billing period"
-              value={interval}
-              onChange={setBillingInterval}
-              options={[
-                { value: "month", label: "Monthly" },
-                { value: "year", label: "Yearly" },
-              ]}
-            />
-          </div>
-        </div>
-        <div className="grid gap-px overflow-hidden rounded-lg bg-line shadow-card lg:grid-cols-3">
-          {info.plans.map((p) => (
-            <PlanBox key={p.id} info={info} p={p} star={!info.paying && p.id === picked} interval={interval} busy={busy} run={run} />
-          ))}
-        </div>
+        <h3 id="plans-title" className="text-[27px] leading-tight">
+          Plans
+        </h3>
+        <PlanSlider plan={picked} onPlan={setPicked} every={interval} onEvery={setBillingInterval} badge={picked === info.plan ? <Badge>Your plan</Badge> : undefined}>
+          {/* Already paying: Stripe's billing page changes the plan they have, so nobody ends up with two. */}
+          {picked === info.plan ? null : !info.ready ? (
+            <p className="text-[14px] text-muted">You can’t change plans here yet.</p>
+          ) : info.paying ? (
+            <Button className="w-full" disabled={!!busy} onClick={() => void run("change", "/api/stripe/portal")}>
+              {busy === "change" ? <Loader /> : null}
+              Change plan
+            </Button>
+          ) : (
+            <Button className="w-full" disabled={!!busy} onClick={() => void run("get", "/api/stripe/checkout", { plan: picked, interval })}>
+              {busy === "get" ? <Loader /> : null}
+              Get this plan
+            </Button>
+          )}
+        </PlanSlider>
       </section>
     </div>
   );
@@ -106,7 +99,7 @@ function Hero({ info, busy, manage }: { info: BillingInfo; busy: string | null; 
           </div>
         ) : null}
         <h2 className="text-[38px] leading-[1.1] text-balance">
-          <span className="text-muted">You&apos;re on</span> {NAMES[info.plan]}.
+          <span className="text-muted">You&apos;re on</span> {info.plan === "free" ? "Free" : `${fmtNum(PLANS[info.plan].emails)} emails a month`}.
         </h2>
         {u ? (
           <div className="mt-4 flex max-w-[320px] flex-col gap-2 max-sm:mx-auto">
@@ -130,66 +123,5 @@ function Hero({ info, busy, manage }: { info: BillingInfo; busy: string | null; 
       </div>
       <Hairline name={FIGURE[info.plan]} walk="once" className="max-w-[170px] shrink-0 sm:max-w-[220px]" />
     </header>
-  );
-}
-
-/** What every plan comes with; the plans differ in how many emails and how fast. */
-const EVERY = [
-  { icon: <Globe />, text: "Unlimited domains" },
-  { icon: <Users />, text: "Unlimited teammates" },
-  { icon: <ChartColumn />, text: "Opens, clicks and logs" },
-  { icon: <Webhook />, text: "Webhooks" },
-  { icon: <Ban />, text: "Bounces blocked for you" },
-];
-
-function PlanBox({ info, p, star, interval, busy, run }: { info: BillingInfo; p: PlanCard; star: boolean; interval: "month" | "year"; busy: string | null; run: (key: string, path: string, body?: object) => Promise<void> }) {
-  const current = p.id === info.plan && info.paying;
-  const higher = ORDER.indexOf(p.id) > ORDER.indexOf(info.plan);
-  const get = info.ready && !current && higher;
-  const year = interval === "year";
-  return (
-    <div className={`flex flex-col bg-panel p-6 ${star ? "dash-l" : ""}`}>
-      <div className="flex min-h-5 items-center justify-between gap-2">
-        <span className="text-[15px]">{p.name}</span>
-        {current ? <Badge>Current</Badge> : star ? <Badge tone="brand">{p.id === "pro" ? "Recommended" : "Your pick"}</Badge> : null}
-      </div>
-      <div className="mt-3 font-serif text-[46px] leading-none font-light tracking-[-0.03em] tabular-nums">
-        ${fmtNum(year ? p.yearly / 12 : p.price)}
-        <span className="font-sans text-[14px] font-normal tracking-normal text-muted"> / month</span>
-      </div>
-      <p className="mt-2 font-mono text-[12px] text-muted">{year ? `$${fmtNum(p.yearly)} billed yearly` : "Billed monthly"}</p>
-      {/* Already paying: Stripe's billing page changes the plan they have, so nobody ends up with two. */}
-      {get ? (
-        <Button
-          variant={star ? "primary" : "ghost"}
-          className="mt-4 w-full"
-          disabled={!!busy}
-          onClick={() => void (info.paying ? run(p.id, "/api/stripe/portal") : run(p.id, "/api/stripe/checkout", { plan: p.id, interval }))}
-        >
-          {busy === p.id ? <Loader /> : null}
-          {info.paying ? "Upgrade" : `Get ${p.name}`}
-        </Button>
-      ) : null}
-      <p className="mt-5 border-b border-line pb-4 font-serif text-[21px] font-light tracking-[-0.02em]">{fmtNum(p.emails)} emails a month</p>
-      <ul className="mt-4 flex flex-col gap-3 text-[14px] text-body">
-        <Has icon={<Gauge />}>{p.perSecond} API calls a second</Has>
-        {EVERY.map((x) => (
-          <Has key={x.text} icon={x.icon}>
-            {x.text}
-          </Has>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/** One thing a plan has: its icon, a few words and a check. */
-function Has({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <li className="grid grid-cols-[14px_minmax(0,1fr)_14px] gap-2.5 [&>svg]:mt-[3px] [&>svg]:size-3.5 [&>svg]:text-muted">
-      {icon}
-      <span className="min-w-0">{children}</span>
-      <Check className="text-ink!" />
-    </li>
   );
 }

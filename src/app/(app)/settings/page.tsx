@@ -3,7 +3,7 @@ import { SettingsView, type SettingsData } from "@/components/SettingsView";
 import type { BillingInfo } from "@/components/BillingSection";
 import type { MembersInfo } from "@/components/TeamSettings";
 import { canManage, getCtx, type Ctx } from "@/lib/session";
-import { PLANS, billingReady, getBilling, usageOf, type PlanId } from "@/lib/billing";
+import { billingReady, getBilling, usageOf } from "@/lib/billing";
 import { listInvites, listMembers } from "@/lib/team";
 import { listConnectedApps } from "@/lib/oauth/store";
 import { appUrl } from "@/lib/appUrl";
@@ -62,7 +62,5 @@ async function billingTab(ctx: Ctx): Promise<BillingInfo> {
     paying: ws.plan !== "free" && !!ws.stripe_subscription_id,
     ready: billingReady(),
     usage,
-    // The plan they have is always there, even when it isn't sold any more.
-    plans: (Object.keys(PLANS) as PlanId[]).filter((p) => PLANS[p].sold || (p === ws.plan && p !== "free")).map((p) => ({ id: p, ...PLANS[p] })),
   };
 }

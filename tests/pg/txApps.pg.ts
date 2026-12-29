@@ -21,7 +21,7 @@ async function setup() {
   const ws = randomUUID();
   const dom = `a${ws.slice(0, 8)}.com`;
   await q(`insert into workspaces (id, name) values ($1, 'Apps')`, [ws]);
-  await q(`update workspaces set plan = 'scale' where id = $1`, [ws]);
+  await q(`update workspaces set plan = '250k' where id = $1`, [ws]);
   for (const d of [dom, `two-${dom}`]) await q(`insert into sending_domains (workspace_id, domain, mail_from, tracking_host, status) values ($1, $2, $3, $4, 'verified')`, [ws, d, `bounce.${d}`, `t.${d}`]);
   await q(`insert into send_settings (workspace_id, from_name, from_email, address) values ($1, 'Apps', $2, '14 Elm St') on conflict (workspace_id) do update set from_name = excluded.from_name, from_email = excluded.from_email, address = excluded.address`, [ws, `hi@${dom}`]);
   const email = (await one<{ id: string }>(`select transactional_own($1, 'sign-in') id`, [ws])).id;

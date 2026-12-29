@@ -165,7 +165,7 @@ export const API_ROUTES: ApiRoute[] = [
     answer: { status: HTTP.ok, example: { data: [{ id: 1, method: "POST", route: "/api/v1/emails/send", status: HTTP.accepted, ms: EXAMPLE_MS, request_id: "req_…", key_name: "Production", key_prefix: "as_ab12", created_at: "2026-12-15T10:00:00Z" }], next_cursor: null } },
   },
   // Account
-  { method: "GET", path: "/api/v1/me", group: "Account", scope: null, summary: "Retrieve the workspace for this key", answer: { status: HTTP.ok, example: { workspace: { id: "…", name: "Acme" }, plan: "growth", key: { name: "Production", scopes: null, test: false } } } },
+  { method: "GET", path: "/api/v1/me", group: "Account", scope: null, summary: "Retrieve the workspace for this key", answer: { status: HTTP.ok, example: { workspace: { id: "…", name: "Acme" }, plan: "50k", key: { name: "Production", scopes: null, test: false } } } },
   { method: "GET", path: "/api/v1/openapi.json", group: "Account", scope: null, open: true, summary: "This specification in OpenAPI 3.1 format", answer: { status: HTTP.ok, example: { openapi: "3.1.0" } } },
 ];
 

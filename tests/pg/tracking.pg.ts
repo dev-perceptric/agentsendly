@@ -16,7 +16,7 @@ after(() => pool.end());
 async function setup() {
   const ws = randomUUID();
   const dom = `o${ws.slice(0, 8)}.acme.com`;
-  await q(`insert into workspaces (id, name, plan) values ($1, 'Juniper', 'pro')`, [ws]);
+  await q(`insert into workspaces (id, name, plan) values ($1, 'Juniper', '50k')`, [ws]);
   await q(`insert into sending_domains (workspace_id, domain, mail_from, tracking_host, status) values ($1, $2, $3, $4, 'verified')`, [ws, dom, `bounce.${dom}`, `t.${dom}`]);
   await q(`update send_settings set from_name = 'Juniper', from_email = $2 where workspace_id = $1`, [ws, `hi@${dom}`]);
   const email = (await q(`insert into emails (workspace_id, name, kind, subject, html, text, links, status, marketing, slug, built_rev) values ($1, 'Tips', 'transactional', 'Hi', '<p>Hi</p>', 'Hi', '{https://acme.com/a,https://acme.com/b}', 'draft', false, 'tips', 0) returning id`, [ws]))[0].id as string;

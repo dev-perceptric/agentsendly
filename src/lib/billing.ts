@@ -50,17 +50,14 @@ export async function stripeCustomer(s: Stripe, ws: Pick<Billing, "stripe_custom
 
 export const billingReady = () => !!process.env.STRIPE_SECRET_KEY;
 
-const PRICE_ENV: Record<Exclude<PlanId, "free">, Record<Interval, string>> = {
-  growth: { month: "STRIPE_PRICE_GROWTH", year: "STRIPE_PRICE_GROWTH_YEARLY" },
-  pro: { month: "STRIPE_PRICE_PRO", year: "STRIPE_PRICE_PRO_YEARLY" },
-  scale: { month: "STRIPE_PRICE_SCALE", year: "STRIPE_PRICE_SCALE_YEARLY" },
-};
+/** Where a plan's Stripe price is kept: STRIPE_PRICE_50K, STRIPE_PRICE_50K_YEARLY. */
+const priceEnv = (plan: PlanId, interval: Interval) => `STRIPE_PRICE_${plan.toUpperCase()}${interval === "year" ? "_YEARLY" : ""}`;
 
 /** The Stripe price for a plan, or null when it isn't set up. */
-export const priceFor = (plan: PlanId, interval: Interval = "month") => (plan === "free" ? null : process.env[PRICE_ENV[plan][interval]] || null);
+export const priceFor = (plan: PlanId, interval: Interval = "month") => (plan === "free" ? null : process.env[priceEnv(plan, interval)] || null);
 
 /** Older prices that still count as a plan, so people who subscribed before a price change keep it:
- *  STRIPE_LEGACY_PRICES="price_abc:pro,price_def:scale". */
+ *  STRIPE_LEGACY_PRICES="price_abc:50k,price_def:250k". */
 function legacyPrices(): Map<string, PlanId> {
   const m = new Map<string, PlanId>();
   for (const pair of (process.env.STRIPE_LEGACY_PRICES ?? "").split(",")) {

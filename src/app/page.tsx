@@ -5,37 +5,25 @@ import { ChatDemo } from "@/components/home/ChatDemo";
 import { CopyLine, Hero, Route } from "@/components/home/Hero";
 import { LogsDemo } from "@/components/home/LogsDemo";
 import { Icon } from "@/components/home/parts";
-import { Blocked, Code, Features, Final, Plans, Records, Retry, UseCases, type PlanView } from "@/components/home/Sections";
+import { Blocked, Code, Features, Final, Plans, Records, Retry, UseCases } from "@/components/home/Sections";
 import "@/components/home/home.css";
 import { Logo } from "@/components/Logo";
 import { ToolLogo } from "@/components/ToolLogo";
 import { PixelField } from "@/components/PixelField";
-import { PAID, PLANS, type PlanId } from "@/lib/plans";
+import { PLANS } from "@/lib/plans";
 
 // The homepage, for people who are signed out (src/proxy.ts sends everyone else to their emails). Plans and prices come
 // from plans.ts, the MCP and API addresses from APP_URL. Every claim here is something the app does today.
 
-const TITLE = "AgentSendly: email for your app";
-const ABOUT = "Receipts, sign-in codes and alerts. Design the email, send it with one call from your code or your AI, and see what arrived.";
+const TITLE = "AgentSendly: transactional email for apps and AI agents";
+const ABOUT = "Design receipts, sign-in codes and alerts in a visual editor. Send them by API, SMTP or MCP, and see what happened to each one.";
 export const metadata: Metadata = { title: TITLE, description: ABOUT, openGraph: { title: TITLE, description: ABOUT, type: "website", siteName: "AgentSendly" } };
 // APP_URL is read when the server runs, not when it's built.
 export const dynamic = "force-dynamic";
 
-const n = (x: number) => x.toLocaleString("en-US");
-const ABOUT_PLAN: Record<Exclude<PlanId, "free">, { line: string; cubes: 1 | 3 | 10 }> = {
-  growth: { line: "For an app with its first customers.", cubes: 1 },
-  pro: { line: "For an app people use every day.", cubes: 3 },
-  scale: { line: "For a lot of email, every day.", cubes: 10 },
-};
-const plans: PlanView[] = PAID.map((id) => {
-  const p = PLANS[id];
-  const a = ABOUT_PLAN[id as Exclude<PlanId, "free">];
-  return { id, name: p.name, month: p.price, year: p.yearly, line: a.line, cubes: a.cubes, has: [`${n(p.emails)} emails a month`, `${p.perSecond} API calls a second`, "Unlimited domains and people", "API, SMTP and MCP", "Webhooks and replies"] };
-});
-
 const WAYS: { figure: "plug" | "patch" | "laptop"; title: string; line: string; href: string; go: string }[] = [
   { figure: "patch", title: "From your code", line: "One request sends an email. If your tool only speaks SMTP, like WordPress or Supabase Auth, that works too.", href: "#developers", go: "See a request" },
-  { figure: "plug", title: "From your AI", line: "Claude, ChatGPT and Cursor can send emails, look up what happened to one and unblock an address.", href: "#how", go: "Get the link" },
+  { figure: "plug", title: "From your agent", line: "Claude, ChatGPT and Cursor can send emails, look up what happened to one and unblock an address.", href: "#how", go: "Get the link" },
   { figure: "laptop", title: "By hand", line: "Design emails, send a test, check a domain and read the logs yourself, together with your team.", href: "#product", go: "Try the logs" },
 ];
 
@@ -90,7 +78,7 @@ export default function Home() {
 
       <main>
         <Hero demo={<ChatDemo />}>
-          <p>Receipts, sign-in codes and alerts. Design them here, send them with one call from your code or your AI, and see what happened to each one.</p>
+          <p>Design receipts, sign-in codes and alerts in a visual editor. Send them with one API call, over SMTP or from Claude, and follow every one from request to delivery.</p>
           <div className="row">
             <Link className="btn k" href="/signup">
               Start free
@@ -99,13 +87,13 @@ export default function Home() {
               Read the docs
             </Link>
           </div>
-          <p className="mut sml">{free} emails a month for free. No card needed.</p>
+          <p className="mut sml">{free} emails a month free. No card needed.</p>
         </Hero>
 
         <section>
           <div className="in px wk">
             <p className="mut">
-              <b>Works with the code</b> and the agents you already use
+              <b>Works with the stack</b> and the agents you already use
             </p>
             <ul>
               {(["Node", "Python", "PHP", "WordPress", "Claude", "ChatGPT", "Cursor"] as const).map((x) => (
@@ -121,9 +109,9 @@ export default function Home() {
         <section id="how">
           <div className="in px">
             <div className="two">
-              <h2>Send the first one today.</h2>
+              <h2>From your domain to a delivered email in three steps.</h2>
               <div>
-                <p>Your code calls the API. Your AI needs only this link:</p>
+                <p>Your code calls the API. Your agent connects with one address:</p>
                 <CopyLine value={`${app}/api/mcp`} />
               </div>
             </div>
@@ -160,8 +148,8 @@ export default function Home() {
         <section id="product" className="g">
           <div className="in px">
             <div className="two">
-              <h2>Know what happened to every email.</h2>
-              <p>“I never got it” takes ten seconds to answer. Find the person, open the email and see when it was sent, delivered, opened or why it bounced. Go on, try it.</p>
+              <h2>A complete history of every email.</h2>
+              <p>When a customer says “I never got it”, search their address and see when the email was sent, delivered and opened, or why it bounced. Try it here.</p>
             </div>
             <LogsDemo />
           </div>
@@ -170,8 +158,8 @@ export default function Home() {
         <section>
           <div className="in px">
             <div className="two">
-              <h2>Change the email without changing your app.</h2>
-              <p>Your code sends the data. How the email looks and what it says lives here, where anyone on your team can fix a typo.</p>
+              <h2>Update an email without a deploy.</h2>
+              <p>Your code sends the data. The design and the wording live in AgentSendly, so your team can improve an email without an engineer.</p>
             </div>
             <Features />
           </div>
@@ -181,8 +169,8 @@ export default function Home() {
           <div className="in px alt">
             <Records />
             <div>
-              <h2>DNS, without the guessing.</h2>
-              <p>Copy the records to where you bought your domain. We keep looking for them, say which one is wrong and why, and email you if one goes missing later.</p>
+              <h2>Domain setup that checks itself.</h2>
+              <p>Copy the DNS records to your provider. We verify each one, tell you what to correct, and email you if a record goes missing later.</p>
               <Link className="btn" href="/signup">
                 Add your domain
               </Link>
@@ -192,8 +180,8 @@ export default function Home() {
         <section className="g">
           <div className="in px alt">
             <div>
-              <h2>Bad addresses stop by themselves.</h2>
-              <p>An address that bounces or marks you as spam gets no more email. That keeps the rest of yours out of the spam folder. You can unblock one at any time.</p>
+              <h2>Bounces and complaints, handled.</h2>
+              <p>An address that doesn’t exist or reports you as spam is blocked right away, which protects your domain’s reputation. You can review the list and unblock anyone.</p>
               <a className="btn" href="#faq">
                 What happens when emails bounce
               </a>
@@ -205,8 +193,8 @@ export default function Home() {
           <div className="in px alt">
             <Retry />
             <div>
-              <h2>Retry all you like. It goes out once.</h2>
-              <p>Networks drop answers. Give each email a key, and asking again gives you the first answer back instead of a second email.</p>
+              <h2>Safe to retry. Sent once.</h2>
+              <p>Give each email an idempotency key. If your app repeats a request after a timeout, it gets the first answer back and your customer gets one email.</p>
               <Link className="btn" href="/docs#idempotency">
                 How keys work
               </Link>
@@ -223,8 +211,8 @@ export default function Home() {
         <section className="g" id="developers">
           <div className="in px dev">
             <div>
-              <h2>One call sends it.</h2>
-              <p>Send now, later or 100 at a time. Get a webhook when it’s delivered, opened, clicked, bounced or answered. Nothing to install.</p>
+              <h2>One API call to send.</h2>
+              <p>Send now, schedule for later or batch up to 100. Signed webhooks tell your app when an email is delivered, opened, clicked or bounced. There’s no SDK to install.</p>
               <div className="row">
                 <Link className="btn k" href="/signup">
                   Get a key
@@ -241,8 +229,8 @@ export default function Home() {
         <section>
           <div className="in px">
             <div className="two">
-              <h2>Code, chat or click. It’s all one log.</h2>
-              <p>Use whichever fits. Every email gets the same checks and shows in the same place.</p>
+              <h2>Your code, your agent and your team in one place.</h2>
+              <p>However an email is sent, it goes through the same checks and appears in the same log.</p>
             </div>
             <div className="way">
               {WAYS.map((w) => (
@@ -264,11 +252,15 @@ export default function Home() {
 
         <section id="pricing">
           <div className="in px">
-            <Plans plans={plans} free={free} />
+            <div className="two">
+              <h2>Pay for the emails you send.</h2>
+              <p>Every feature is on every plan. The price changes only with your volume, and we never bill you for going over.</p>
+            </div>
+            <Plans />
             <div className="rate">
               <div>
                 <h3>What counts as an email</h3>
-                <p className="mut">Only what really goes out. When the month’s emails are used up, sending stops with a clear error. We never charge extra.</p>
+                <p className="mut">Only what we send. When a month’s emails are used up, new sends are refused with a clear error until you upgrade or the month ends.</p>
               </div>
               <dl>
                 {COUNTS.map(([what, count]) => (
@@ -313,7 +305,7 @@ export default function Home() {
             <a className="logo" href="#home" aria-label="AgentSendly">
               <Logo title="" />
             </a>
-            <p className="mut">Email for your app.</p>
+            <p className="mut">Transactional email for apps and AI agents.</p>
           </div>
           <div>
             <h4>Product</h4>

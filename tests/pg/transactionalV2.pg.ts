@@ -36,7 +36,7 @@ const catcher = () => {
   return { sent, sender };
 };
 
-async function setup(plan = "pro") {
+async function setup(plan = "50k") {
   const ws = randomUUID();
   const owner = randomUUID();
   const dom = `t${ws.slice(0, SHORT_ID)}.acme.com`;
@@ -121,8 +121,8 @@ const trialEnds = (s: S, days: number) => q(`update workspace_billing set plan =
 const notes = (s: S) => q(`select payload from jobs where workspace_id = $1 and kind = 'sending_note' order by key`, [s.ws]).then((r) => r.map((x) => x.payload as { about: string; share?: number }));
 
 test("every plan stops at its month with nothing queued, tests still go, and the owners hear at 80% and 100%", async () => {
-  assert.deepEqual((await q(`select tx_month_cap(p) c from unnest(array['trial', 'growth', 'pro', 'scale']) p`)).map((r) => r.c), [100, 10000, 50000, 250000]);
-  const s = await setup("growth");
+  assert.deepEqual((await q(`select tx_month_cap(p) c from unnest(array['trial', '10k', '50k', '250k', '1m']) p`)).map((r) => r.c), [100, 10000, 50000, 250000, 1000000]);
+  const s = await setup("10k");
   await q(`insert into tx_month (workspace_id, month, sends) values ($1, date_trunc('month', now())::date, 7998)`, [s.ws]);
   await v2(s, "ana@example.com", "p1");
   assert.equal((await notes(s)).length, 0);
@@ -283,7 +283,7 @@ test("an expired key reads as expired; scopes outside the list are refused", asy
   const hash = randomUUID().replace(/-/g, "").padEnd(64, "0");
   await q(`insert into api_keys (workspace_id, name, prefix, key_hash, scopes, expires_at) values ($1, 'Old', 'as_ab12', $2, '{emails:send}', now() - interval '1 day')`, [s.ws, hash]);
   const k = await one<{ expired: boolean; scopes: string[]; plan: string; legacy_422: boolean }>(`select * from api_key_check($1)`, [hash]);
-  assert.deepEqual([k.expired, k.scopes, k.plan, k.legacy_422], [true, ["emails:send"], "pro", false]);
+  assert.deepEqual([k.expired, k.scopes, k.plan, k.legacy_422], [true, ["emails:send"], "50k", false]);
   await assert.rejects(q(`insert into api_keys (workspace_id, name, prefix, key_hash, scopes) values ($1, 'Bad', 'as_x', $2, '{emails:delete}')`, [s.ws, hash.replace(/0/g, "1")]), /api_keys_scopes_check/);
   // The daily job deletes keys 30 days after they expire.
   await q(`update api_keys set expires_at = now() - interval '31 days' where key_hash = $1`, [hash]);
@@ -298,10 +298,10 @@ test("the rate count holds across connections: Free takes 60 in a minute, then w
   const no = takes.find((t) => !t.r.ok)!;
   assert.ok(no.r.retry_after >= 1);
 
-  const p = await setup("pro");
+  const p = await setup("50k");
   const key = randomUUID();
   const burst = await Promise.all(Array.from({ length: 6 }, () => one<{ r: { ok: boolean } }>(`select api_rate_take($1, $2, 1) r`, [p.ws, key])));
-  assert.ok(burst.filter((t) => t.r.ok).length >= 5 && burst.filter((t) => t.r.ok).length <= 6, "pro's burst is 5 a key, refilled 5 a second");
+  assert.ok(burst.filter((t) => t.r.ok).length >= 5 && burst.filter((t) => t.r.ok).length <= 6, "50k's burst is 5 a key, refilled 5 a second");
   // A batch bigger than the bucket takes nothing.
   const big = await one<{ r: { ok: boolean; too_big: boolean } }>(`select api_rate_take($1, null, 601) r`, [p.ws]);
   assert.deepEqual([big.r.ok, big.r.too_big], [false, true]);

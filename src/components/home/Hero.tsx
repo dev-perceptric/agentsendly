@@ -65,7 +65,7 @@ export function Hero({ children, demo }: { children: React.ReactNode; demo: Reac
       <PixelField kind="rise" />
       <div className="in px">
         <div className="hh">
-          <h1 ref={title}>The email your app sends, sorted.</h1>
+          <h1 ref={title}>Transactional email for apps and AI agents.</h1>
           <div className="late">{children}</div>
         </div>
         {demo}

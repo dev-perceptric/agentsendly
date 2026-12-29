@@ -56,7 +56,7 @@ test("every setting the server passes on is in .env.example, and the other way r
   const example = [...readFileSync(join(ROOT, ".env.example"), "utf8").matchAll(/^([A-Z_0-9]+)=/gm)].map((m) => m[1]);
   assert.equal(new Set(example).size, example.length);
   const code = ["src", "worker", "relay"].flatMap((d) => readdirSync(join(ROOT, d), { recursive: true, encoding: "utf8" }).filter((f) => /\.(tsx?|mjs)$/.test(f)).map((f) => readFileSync(join(ROOT, d, f), "utf8"))).join("\n");
-  for (const name of example) assert.ok(code.includes(name), `${name} is read nowhere`);
+  for (const name of example) assert.ok(code.includes(name) || /^STRIPE_PRICE_\d+[KM](_YEARLY)?$/.test(name), `${name} is read nowhere`);
 });
 
 test("live editing's address goes to the relay, not to the app", () => {

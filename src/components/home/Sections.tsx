@@ -1,5 +1,7 @@
 "use client";
 
+import { PlanSlider, type Every } from "../PlanSlider";
+import { FIRST_PICK, PLANS, type PlanId } from "@/lib/plans";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { dissolve, still, type Field } from "@/lib/pixels";
@@ -218,7 +220,7 @@ export function UseCases() {
   return (
     <div className="use">
       <div className="stk">
-        <h2>For every moment your app has news.</h2>
+        <h2>Every email your product depends on.</h2>
         <ol>
           {USES.map((u, i) => (
             <li key={u.title} className={i === on ? "on" : ""}>
@@ -315,62 +317,19 @@ export function Code({ app, host }: { app: string; host: string }) {
   );
 }
 
-export type PlanView = { id: string; name: string; month: number; year: number; line: string; cubes: 1 | 3 | 10; has: string[] };
-export function Plans({ plans, free }: { plans: PlanView[]; free: number }) {
-  const [yearly, setYearly] = useState(false);
+export function Plans() {
+  const [plan, setPlan] = useState<PlanId>(FIRST_PICK);
+  const [every, setEvery] = useState<Every>("month");
   return (
-    <>
-      <div className="two one">
-        <h2>One price a month. No surprise bill.</h2>
-        <div className="per" role="radiogroup" aria-label="Billing period">
-          {["Monthly", "Yearly, 20% off"].map((t, i) => (
-            <button key={t} type="button" role="radio" aria-checked={yearly === !!i} onClick={() => setYearly(!!i)}>
-              {t}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="pr">
-        {plans.map((p) => (
-          <PlanCell key={p.id} p={p} yearly={yearly} star={p.id === "pro"} />
-        ))}
-      </div>
-      <p className="mut" style={{ padding: "20px 0 28px" }}>
-        Not sure yet? Send {free} emails a month for free, for as long as you like.
+    <div className="pb-10">
+      <PlanSlider plan={plan} onPlan={setPlan} every={every} onEvery={setEvery}>
+        <a className="btn k" href={plan === "free" ? "/signup" : `/signup?plan=${plan}&billing=${every}`}>
+          {plan === "free" ? "Start free" : "Get started"}
+        </a>
+      </PlanSlider>
+      <p className="mut" style={{ paddingTop: 20 }}>
+        More than {PLANS["1m"].emails.toLocaleString("en-US")} a month? <a className="underline decoration-line underline-offset-4 hover:text-ink" href="mailto:support@agentsendly.com">Write to us</a>.
       </p>
-    </>
-  );
-}
-
-function PlanCell({ p, yearly, star }: { p: PlanView; yearly: boolean; star: boolean }) {
-  const cubes = useRef<{ hover(on: boolean): void }>(null);
-  return (
-    <div onPointerEnter={() => cubes.current?.hover(true)} onPointerLeave={() => cubes.current?.hover(false)}>
-      <div className="fig" data-n={p.cubes}>
-        <Drawn
-          draw={(m, el) => {
-            const f = m.blocks(el, { count: p.cubes, intensity: 0.75 });
-            cubes.current = f.engine;
-            return f;
-          }}
-        />
-      </div>
-      <h3>{p.name}</h3>
-      <div className="n">${yearly ? p.year / 12 : p.month}</div>
-      <p className="mut">
-        a month{yearly ? `, $${p.year} billed yearly` : ""}. {p.line}
-      </p>
-      <ul>
-        {p.has.map((l) => (
-          <li key={l}>
-            <Icon name="check" />
-            {l}
-          </li>
-        ))}
-      </ul>
-      <a className={`btn ${star ? "k" : ""}`} href={`/signup?plan=${p.id}&billing=${yearly ? "year" : "month"}`}>
-        Start with {p.name}
-      </a>
     </div>
   );
 }
@@ -392,8 +351,8 @@ export function Final() {
       <PixelField kind="white" onReady={(f) => { sky.current = f; }} />
       <div className="in">
         <div>
-          <h2>Send your first email in a few minutes.</h2>
-          <p>Make an account, copy a key and send one to yourself. Add your domain when you’re ready.</p>
+          <h2>Send your first email today.</h2>
+          <p>Create an account, copy an API key and send one to yourself. Add your domain when you’re ready to go live.</p>
           <a
             className="btn w"
             href="/signup"

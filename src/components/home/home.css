@@ -908,54 +908,6 @@ html:has(.home) {
     color: var(--ink);
     box-shadow: var(--card);
   }
-  .pr {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    margin: 0 -32px;
-    border-top: 1px solid var(--line);
-  }
-  .pr > div {
-    padding: 28px 32px 34px;
-    border-right: 1px solid var(--line);
-    display: flex;
-    flex-direction: column;
-  }
-  .pr > div:last-child {
-    border: 0;
-  }
-  .pr .fig {
-    width: 200px;
-    margin: -8px 0 6px -36px;
-  }
-  .pr .fig[data-n="1"] {
-    margin-left: -81px;
-  }
-  .pr .fig[data-n="3"] {
-    margin-left: -57px;
-  }
-  .pr .n {
-    font: 350 46px/1.1 var(--serif);
-    letter-spacing: -0.03em;
-    margin: 8px 0 4px;
-  }
-  .pr ul {
-    list-style: none;
-    padding: 0;
-    margin: 20px 0 28px;
-    display: grid;
-    gap: 11px;
-  }
-  .pr li {
-    display: flex;
-    gap: 9px;
-  }
-  .pr li svg {
-    width: 15px;
-    color: var(--blue);
-  }
-  .pr .btn {
-    margin-top: auto;
-  }
   .rate {
     display: grid;
     grid-template-columns: 1fr 1.1fr;
@@ -1581,7 +1533,6 @@ html:has(.home) {
     .tabs,
     .faq,
     .rate,
-    .pr,
     .fin .in {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -1609,10 +1560,6 @@ html:has(.home) {
     }
     .alt .pan {
       min-height: 340px;
-    }
-    .pr > div {
-      border-right: 0;
-      border-bottom: 1px solid var(--line);
     }
     .rate dl {
       border-left: 0;
@@ -1680,14 +1627,12 @@ html:has(.home) {
     }
     .tabs,
     .use,
-    .pr,
     .rate {
       margin-inline: -18px;
     }
     .tabs button,
     .use article,
     .stk,
-    .pr > div,
     .rate > div {
       padding-inline: 18px;
     }

@@ -6,7 +6,7 @@ import { SERVER, VERSIONS } from "./api/mcp.ts";
 import { shownTool, TOOLS } from "./api/mcpTools.ts";
 import { SCOPE, mcpUrlOf, resourceMetadataUrl } from "./oauth/rules.ts";
 
-export const DESCRIPTION = "Email for your app: design it, send it with one API call, and see what arrived.";
+export const DESCRIPTION = "Transactional email for apps and AI agents: design it, send it with one API call, and see what happened to it.";
 
 const docsUrl = (origin: string) => `${origin}/docs`;
 const serverCardUrl = (origin: string) => `${origin}/.well-known/mcp/server-card.json`;

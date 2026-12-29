@@ -39,7 +39,7 @@ export function LimitsSheet({ sb, ws, role, usage, navigate, onClose }: Pick<Vie
         <ErrorNote message={error} />
         <div className={CARD}>
           <div className="pb-3">
-            <Line label="This month" sub={monthLine(usage, planById(usage.plan).name)}>
+            <Line label="This month" sub={monthLine(usage, planById(usage.plan).price ? `${planById(usage.plan).name} plan` : "Free")}>
               <span className="tabular-nums">
                 {num(usage.sends)} / {num(usage.cap)}
               </span>
