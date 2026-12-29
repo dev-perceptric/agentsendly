@@ -102,7 +102,13 @@ def main():
     for title, rows in (("Keeps", keep), ("Removes", gone), ("Adds", new)):
         print(f"\n{title}:")
         print("\n".join("  " + show(h) for h in rows) or "  nothing")
-    if ask("\nMake this change? Type yes: ").lower() != "yes":
+    # A pasted key can bring extra Enters along: an empty answer is asked again, never taken as a no.
+    print()
+    for _ in range(20):
+        answer = ask("Make this change? Type yes or no, then Enter: ").lower()
+        if answer:
+            break
+    if answer not in ("y", "yes"):
         stop("nothing was changed.")
 
     copy = os.path.abspath(f"dns-{domain}-{time.strftime('%Y%m%d-%H%M%S')}.json")
