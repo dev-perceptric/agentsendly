@@ -1171,7 +1171,6 @@ html:has(.home) {
     display: flex;
     gap: 4px;
     margin-right: auto;
-    background: var(--bg);
   }
   .asks button {
     height: 32px;
