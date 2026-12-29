@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Points a domain at the server, at Namecheap: A records for @, www, db and smtp.
 
-  python3 ops/namecheap.py agentsendly.com <Namecheap username>
+  python3 ops/namecheap.py agentsendly.com <Namecheap username> <server IP>
 
-Run it on the server: Namecheap only answers addresses you've allowed, and the server's never changes. It asks for the
+Run it anywhere: Namecheap only answers computers whose IP you've allowed, and it says which one to allow. It asks for the
 API key without showing it and keeps it nowhere. Namecheap replaces all of a domain's records at once, so this reads
 them first, keeps every other one, saves a copy, shows the change and waits for your yes.
 """
@@ -69,7 +69,7 @@ def key_of(h):
 
 
 def main():
-    if len(sys.argv) < 3:
+    if len(sys.argv) != 4:
         sys.exit(__doc__)
     domain, user = sys.argv[1].lower(), sys.argv[2]
     if not re.fullmatch(r"[a-z0-9-]+\.[a-z]+", domain):
@@ -78,7 +78,8 @@ def main():
     name = {"SLD": sld, "TLD": tld}
     me = own_ip()
     print(f"In Namecheap: Profile, Tools, Namecheap API Access. Turn it on and allow this IP: {me}")
-    ip = ask(f"Server the domain should point to [this one, {me}]: ") or me
+    ip = sys.argv[3]
+    print(f"{domain} will point to: {ip}")
     try:
         if not ipaddress.IPv4Address(ip).is_global:
             raise ValueError
