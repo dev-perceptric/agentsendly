@@ -1,5 +1,5 @@
 # node:22-bookworm-slim, pinned by digest (the multi-arch index on Docker Hub, 2026-11-13). Update all three lines together.
-FROM node:22-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS build
+FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -10,7 +10,7 @@ ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON
 RUN npm run build
 
 # The worker (worker/) and the relay (relay/): Node runs their sources as they are.
-FROM node:22-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS jobs
+FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS jobs
 ENV NODE_ENV=production PORT=8080 NODE_OPTIONS=--no-warnings
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -23,7 +23,7 @@ USER node
 EXPOSE 8080 2525
 CMD ["node", "worker/index.ts"]
 
-FROM node:22-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS web
+FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS web
 WORKDIR /app
 # "::" listens on IPv4 and IPv6.
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=::
