@@ -259,6 +259,8 @@ services:
       traefik.enable: "true"
       traefik.docker.network: ${TRAEFIK_NETWORK}
       traefik.http.routers.agentsendly-collab.rule: Host(`${DOMAIN}`) && Path(`/collab`)
+      # Ahead of the app's own rule, which is longer: Traefik tries the longest first.
+      traefik.http.routers.agentsendly-collab.priority: "1000"
       traefik.http.routers.agentsendly-collab.entrypoints: ${TRAEFIK_ENTRY}
       traefik.http.routers.agentsendly-collab.tls: "true"
       traefik.http.routers.agentsendly-collab.tls.certresolver: ${TRAEFIK_RESOLVER}

@@ -58,3 +58,12 @@ test("every setting the server passes on is in .env.example, and the other way r
   const code = ["src", "worker", "relay"].flatMap((d) => readdirSync(join(ROOT, d), { recursive: true, encoding: "utf8" }).filter((f) => /\.(tsx?|mjs)$/.test(f)).map((f) => readFileSync(join(ROOT, d, f), "utf8"))).join("\n");
   for (const name of example) assert.ok(code.includes(name), `${name} is read nowhere`);
 });
+
+test("live editing's address goes to the relay, not to the app", () => {
+  // Traefik tries the longest rule first unless one has a priority.
+  const compose = readFileSync(join(ROOT, "ops/docker-compose.yml"), "utf8");
+  const rule = (r: string) => new RegExp(`routers\\.${r}\\.rule: (.*)`).exec(compose)?.[1] ?? "";
+  const priority = Number(/routers\.agentsendly-collab\.priority: "(\d+)"/.exec(compose)?.[1] ?? rule("agentsendly-collab").length);
+  assert.match(rule("agentsendly-collab"), /Path\(`\/collab`\)/);
+  assert.ok(rule("agentsendly").length > 0 && priority > rule("agentsendly").length);
+});
