@@ -100,9 +100,11 @@ declare function stack(el: HTMLElement, options?: HairlineOptions): Figure;
 /** A sword standing in a stone of blocks. Hovering loosens it; the engine can draw it and send a wave through the stone. */
 type Sword = { pulse(): void; pull(on?: boolean): boolean };
 declare function excalibur(el: HTMLElement, options?: HairlineOptions): Figure & { engine: Sword };
+/** Three letters in a tray, in a bed of blocks. `pulse` makes the front one jump, `send` the first n. */
+declare function letters(el: HTMLElement, options?: HairlineOptions): Figure & { engine: { pulse(): void; send(n: number): void } };
 /** A week by hours, as pillars. `data[day][hour]` is 0 to 1; the pillar under the pointer stands up and is read out. */
 declare function hours(el: HTMLElement, options: HairlineOptions & { data: number[][]; days: string[]; hourName: (h: number) => string; rate: (v: number) => string }): Figure;
 /** 1, 3 or 10 cubes in a heap, all on one scale. */
 declare function blocks(el: HTMLElement, options: HairlineOptions & { count: 1 | 3 | 10 }): Figure & { engine: { hover(on: boolean): void } };
 
-export { type Sword, excalibur, hours, blocks, type Figure, type HairlineOptions, basket, branches, cabinet, dish, drawer, elevator, exploded, format, hub, keyboard, laptop, lockers, loupe, padlock, patch, phone, phosphor, plot, plug, query, rail, rebuild, relay, riffle, router, settle, sieve, slow, stack, terminal, terrain, turntable, vault };
+export { type Sword, letters, excalibur, hours, blocks, type Figure, type HairlineOptions, basket, branches, cabinet, dish, drawer, elevator, exploded, format, hub, keyboard, laptop, lockers, loupe, padlock, patch, phone, phosphor, plot, plug, query, rail, rebuild, relay, riffle, router, settle, sieve, slow, stack, terminal, terrain, turntable, vault };

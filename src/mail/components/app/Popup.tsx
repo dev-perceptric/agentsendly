@@ -96,7 +96,7 @@ export function Popup({ title, body, art, danger = false, wide = false, keep = f
           <X size={14} />
         </button>
         <div className="flex min-w-0 flex-col p-5">
-          <h2 className="font-serif text-[22px] leading-7 font-light text-balance [overflow-wrap:anywhere] text-ink">{title}</h2>
+          <h2 className="font-title text-[22px] leading-7 font-normal text-balance [overflow-wrap:anywhere] text-ink">{title}</h2>
           {body ? (
             <p id={`${me}b`} className="mt-1.5 text-[14px] leading-[21px] whitespace-pre-line [overflow-wrap:anywhere] text-muted">
               {body}

@@ -22,7 +22,7 @@ export function Logo({ variant = "wordmark", tone = "light", className = "", tit
     );
   const ink = tone === "dark" ? "fill-white" : "fill-ink";
   return (
-    <svg viewBox={variant === "stacked" ? "0 0 24 24" : "0 0 155 24"} className={`shrink-0 ${className}`} {...a11y}>
+    <svg viewBox={variant === "stacked" ? "0 0 24 24" : "0 0 148 24"} className={`shrink-0 ${className}`} {...a11y}>
       <path className={tone === "dark" ? ink : "fill-signal"} d={MARK} />
       {variant === "wordmark" ? <path className={ink} transform="translate(31 19)" d={NAME} /> : null}
     </svg>

@@ -15,7 +15,7 @@ export function PixelField({ kind = "whisper", onReady, className = "" }: { kind
     if (!c) return;
     const f = field(c, kind, c.closest<HTMLElement>("[data-field]") ?? c.parentElement);
     ready.current?.(f);
-    // The name is drawn in Inter: once more when the font is in.
+    // The name is drawn in our own font: once more when the font is in.
     if (kind === "word") void document.fonts?.ready.then(() => f.redraw());
     return f.destroy;
   }, [kind]);

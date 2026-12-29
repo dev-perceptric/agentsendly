@@ -10,8 +10,8 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 /** An email in the house style, with the logo on top. It's a picture, hosted with the app: mail apps don't draw SVG. */
 function html(title: string, body: string, button: string, href: string) {
   return `<div style="font-family:Inter,Helvetica,Arial,sans-serif;color:#130F0C;max-width:520px">
-<p><img src="${appUrl()}/brand/wordmark-light@2x.png" width="155" height="24" alt="AgentSendly" style="display:block;border:0;width:155px;height:auto"></p>
-<h1 style="font-family:Newsreader,Georgia,'Times New Roman',serif;font-size:28px;line-height:1.15;font-weight:400;letter-spacing:-0.02em">${esc(title)}</h1>
+<p><img src="${appUrl()}/brand/wordmark-light@2x.png" width="148" height="24" alt="AgentSendly" style="display:block;border:0;width:148px;height:auto"></p>
+<h1 style="font-family:Commissioner,'Helvetica Neue',Arial,sans-serif;font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-0.03em">${esc(title)}</h1>
 <p style="font-size:14px;color:#6B6560;line-height:1.5;white-space:pre-line">${esc(body)}</p>
 <p><a href="${href}" style="display:inline-block;background:#130F0C;color:#FFFFFF;border-radius:999px;padding:12px 22px;text-decoration:none;font-size:14px">${esc(button)}</a></p>
 </div>`;

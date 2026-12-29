@@ -49,7 +49,7 @@ export function StatCards({ cards }: { cards: StatCard[] }) {
         const body = (
           <>
             <span className="text-[13px] font-medium text-muted">{c.label}</span>
-            <span className={`font-serif text-[34px] leading-none font-light tabular-nums ${c.tone ? TONE_TEXT[c.tone] : "text-ink"}`}>
+            <span className={`font-title text-[34px] leading-none font-normal tabular-nums ${c.tone ? TONE_TEXT[c.tone] : "text-ink"}`}>
               {c.value === null ? <span className="anim-shimmer inline-block h-[34px] w-16 rounded-full bg-paper-deep align-middle" /> : typeof c.value === "string" ? c.value : <CountUp value={c.value} format={c.format} />}
             </span>
             {c.note ? <span className="text-[13px] text-faint">{c.note}</span> : null}

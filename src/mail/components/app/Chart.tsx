@@ -61,7 +61,7 @@ export function Funnel({ steps, label }: { steps: { label: string; n: number }[]
                 style={{ "--share": `${share}%` } as React.CSSProperties}
               />
             </span>
-            <span className="pl-[2px] font-serif text-[24px] leading-[1.2] font-light text-ink tabular-nums max-[600px]:order-2 max-[600px]:text-[16px]">{x.n.toLocaleString("en-US")}</span>
+            <span className="pl-[2px] font-title text-[24px] leading-[1.2] font-normal text-ink tabular-nums max-[600px]:order-2 max-[600px]:text-[16px]">{x.n.toLocaleString("en-US")}</span>
             <span className="text-[13px] text-muted tabular-nums max-[600px]:order-3 max-[600px]:text-right">{share}%</span>
             <span className="col-span-full pt-[1px] pr-2 pb-[2px] pl-[2px] text-[13px] font-medium [overflow-wrap:anywhere] text-ink max-[600px]:order-1 max-[600px]:col-span-1 max-[600px]:p-0">{x.label}</span>
           </li>

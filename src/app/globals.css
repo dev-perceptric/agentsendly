@@ -30,7 +30,7 @@
 
 /*
  * AgentSendly's look, from the homepage: warm white paper ruled with hairlines, a small plus where lines cross, serif
- * headings (Newsreader, light), Inter for reading and IBM Plex Mono for numbers, labels and codes. One accent: pixel
+ * headings (Commissioner), Hanken Grotesk for reading and IBM Plex Mono for numbers, labels and codes. One accent: pixel
  * blue. Where it fills something it is dithered (`px-fill`), like the figures. Actions are ink pills that turn blue
  * under the pointer. Things that report a state are square: a colored block and a mono word. Motion runs in steps,
  * like the figures. Other hues only mean status or object type.
@@ -109,9 +109,8 @@
 
 /* Tailwind names on the tokens. `inline` keeps the var() so dark mode swaps at runtime. */
 @theme inline {
-  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-serif: var(--font-newsreader), Newsreader, Georgia, "Times New Roman", serif;
-  --font-weight-light: 350;
+  --font-sans: var(--font-hanken), "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-title: var(--font-commissioner), Commissioner, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* 4px grid in pixels, whatever the root size. The root is 14px, so Tailwind's rem-based widths and type sizes are
@@ -264,13 +263,13 @@ button { -webkit-user-select: none; user-select: none; }
   h1,
   h2,
   h3 {
-    font-family: var(--font-serif);
-    font-weight: 350;
+    font-family: var(--font-title);
+    font-weight: 500;
     line-height: 1.15;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
     text-wrap: balance;
   }
-  /* A small heading over a group of fields: only big titles are in the serif. */
+  /* A small heading over a group of fields: only big titles are in the title font. */
   h1.font-medium,
   h2.font-medium,
   h3.font-medium,

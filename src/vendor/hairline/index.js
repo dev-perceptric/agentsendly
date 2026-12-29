@@ -1,5 +1,5 @@
-// @lucasmarkes/hairline 0.5.1 (MIT, see LICENSE), changed: chamfered corners, square joins, motion in steps, and three
-// figures of ours at the end (excalibur, hours, blocks).
+// @lucasmarkes/hairline 0.5.1 (MIT, see LICENSE), changed: chamfered corners, square joins, motion in steps, and four
+// figures of ours at the end (letters, excalibur, hours, blocks).
 // src/core/styles.ts
 var LIGHT = { plate: "#ffffff", hi: "#232327", edge: "#a4a4ac", mid: "#c3c3c9", lo: "#e0e0e4" };
 var DARK = { plate: "#08090a", hi: "#d0d6e0", edge: "#5b5d64", mid: "#3e3e44", lo: "#29292d" };
@@ -5919,7 +5919,7 @@ function stack(el, options) {
   }, el, options);
 }
 // Our own figures, drawn with Hairline's engine (appended to it by build.mjs, so they share one frame loop).
-Object.assign(TABLE, { excalibur: [10, 22, 34], hours: [6, 10, 16], blocks: [4, 9, 14] });
+Object.assign(TABLE, { letters: [6, 10, 16], excalibur: [10, 22, 34], hours: [6, 10, 16], blocks: [4, 9, 14] });
 // A solid with its right-hand face shaded in pixels, so a block reads as a block.
 const mass = (parent) => { const g = mk("g", {}, parent); return { g, sil: mk("path", { class: "sil" }, g), sh: mk("path", { class: "sh" }, g), cr: mk("path", { class: "nf lo" }, g) }; };
 const putMass = (el, P, front, ring, inner, z0, z1) => {
@@ -5995,6 +5995,60 @@ const excaliburMount = ({ stage, svg, read }, value) => {
   };
 };
 function excalibur(el, options) { return create({ id: "excalibur", label: "A sword standing in a stone made of blocks", rest: "set", tour: [[200, 120], null], engine: excaliburMount }, el, options); }
+
+// A tray of letters in a bed of blocks. Hovering lifts the front one, pulse() makes it jump, send(n) jumps the first n.
+const lettersMount = ({ stage, svg, read }, value) => {
+  const bag = disposer(), N = 11, U = 14, M = (N - 1) / 2, C = Cam(45, 0.5, 1.32);
+  const E = N * U / 2, W = 44, H = 56, D = 3.6;
+  fit(C, [[-E, -E, -5], [E, E, -5], [E, -E, -5], [-E, E, -5], [0, 0, 78]], 200, 158);
+  const P = proj(C), front = facing(C), g = mk("g", {}, svg), cols = [], kicks = [];
+  let reach = value, hover = false;
+  const [pr, pi] = rings(-E - 5, -E - 5, E + 5, E + 5, 12, 2.4);
+  put(solid(g), prism(P, front, pr, pi, -5, 0));
+  const rough = [3, 1, 4, 1, 5, 2, 6, 5, 3, 5, 2, 4, 3];
+  const at = (i) => (i - M) * U;
+  // The tray's floor, which the letters stand on: no blocks there.
+  const under = (i, j) => Math.abs(at(i)) < 48 && at(j) > -30 && at(j) < 30;
+  const nearer = (i, j) => at(j) >= 28 || at(i) >= 48;
+  const add = (i, j) => {
+    const x = at(i) - U / 2 + 1, y = at(j) - U / 2 + 1, d = Math.max(0, Math.abs(i - M) - 3) + Math.max(0, Math.abs(j - M) - 2);
+    const h = 6 + (rough[(i * 5 + j * 3) % 13] % 5) * 4 - (nearer(i, j) ? 4 : 0), [ring, inner] = rings(x, y, x + U - 2, y + U - 2, 1.6, 1.1);
+    cols.push({ d, h: Math.max(4, h), ring, inner, sp: spring(Math.max(4, h), { k: 170, c: 11, eps: 0.05 }), el: mass(g), drawn: NaN });
+  };
+  const each = (test) => { for (let s = 0; s <= 2 * (N - 1); s++) for (let i = 0; i < N; i++) { const j = s - i; if (j >= 0 && j < N && test(i, j)) add(i, j); } };
+  each((i, j) => !under(i, j) && !nearer(i, j));
+  const letters = [-20, 0, 20].map((y, k) => ({ y, lit: k === 2, el: mass(g), flap: mk("path", { class: k === 2 ? "nf hi" : "nf" }, g), sp: spring(4, { k: 130, c: 12, eps: 0.04 }), drawn: NaN }));
+  letters[2].el.sil.classList.add("hi");
+  each((i, j) => !under(i, j) && nearer(i, j));
+  const order = [2, 1, 0];
+  const board = register(stage, (dt, now) => {
+    let busy = kicks.length > 0;
+    for (let k = kicks.length - 1; k >= 0; k--) if (now >= kicks[k].t) { kicks[k].sp.v += kicks[k].v; kicks.splice(k, 1); }
+    for (const c of cols) {
+      if (stepS(c.sp, dt)) busy = true;
+      const h = Math.max(2, Math.round(c.sp.x / 2) * 2);
+      if (h !== c.drawn) { c.drawn = h; putMass(c.el, P, front, c.ring, c.inner, 0, h); c.el.sil.classList.toggle("md", h > c.h + 2); }
+    }
+    for (const l of letters) {
+      if (stepS(l.sp, dt)) busy = true;
+      const z = Math.max(0, Math.round(l.sp.x / 2) * 2);
+      if (z === l.drawn) continue;
+      l.drawn = z;
+      const y = l.y + D;
+      putMass(l.el, P, front, boxRing(-W, l.y - D, W, y, 0.6), null, z, z + H);
+      l.flap.setAttribute("d", seg(P(-W + 2, y, z + H - 2), P(0, y, z + H * 0.42)) + seg(P(0, y, z + H * 0.42), P(W - 2, y, z + H - 2)) + seg(P(-W + 2, y, z + 3), P(-13, y, z + H * 0.56)) + seg(P(W - 2, y, z + 3), P(13, y, z + H * 0.56)));
+    }
+    return busy;
+  });
+  bag.add(board.unregister);
+  const wave = (v) => { const now = performance.now(); if (!reducedMotion()) for (const c of cols) kicks.push({ sp: c.sp, t: now + c.d * 90, v: v / (1 + c.d * 0.35) }); board.wake(); };
+  const jump = (n, v) => { const now = performance.now(); if (!reducedMotion()) order.slice(0, n).forEach((k, i) => kicks.push({ sp: letters[k].sp, t: now + i * 130, v })); wave(110); };
+  const aimAt = () => { letters[2].sp.t = 4 + (hover ? reach : 0); read.textContent = hover ? "ready" : "waiting"; board.wake(); };
+  bag.add(pointer(stage, { move: () => { if (!hover) { hover = true; wave(50); aimAt(); } }, leave: () => { hover = false; aimAt(); } }));
+  bag.add(() => svg.replaceChildren());
+  return { set: (v) => { reach = v; aimAt(); }, destroy: bag.dispose, pulse: () => jump(1, 170), send: (n) => jump(n, 230) };
+};
+function letters(el, options) { return create({ id: "letters", label: "Three letters in a tray, in a bed of blocks", rest: "waiting", tour: [[200, 120], null], engine: lettersMount }, el, options); }
 
 // A week by hours, as pillars. data[day][hour] is 0 to 1. The pillar under the pointer stands up and is read out.
 function hours(el, options) {
@@ -6073,7 +6127,7 @@ function blocks(el, options) {
   return create({ id: "blocks", label: `${options.count} ${options.count === 1 ? "block" : "blocks"}`, rest: "rest", engine }, el, options);
 }
 
-export { excalibur, hours, blocks,
+export { letters, excalibur, hours, blocks,
   basket,
   branches,
   cabinet,

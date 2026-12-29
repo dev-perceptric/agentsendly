@@ -31,7 +31,7 @@ export function PlanSlider({ plan, onPlan, every, onEvery, badge, children }: { 
           <span id={label} className="pb-1 text-[15px] text-muted">
             Emails<span className="max-sm:hidden"> you send</span> a month
           </span>
-          <output className="font-serif text-[40px] leading-none font-light tracking-[-0.03em] tabular-nums sm:text-[46px]">{fmtNum(p.emails)}</output>
+          <output className="font-title text-[40px] leading-none font-normal tracking-[-0.03em] tabular-nums sm:text-[46px]">{fmtNum(p.emails)}</output>
         </div>
         <div className="relative mt-7 h-[22px]">
           <span aria-hidden="true" className="absolute inset-x-[11px] top-2 h-1.5 bg-[repeating-linear-gradient(90deg,var(--border-medium)_0_4px,transparent_4px_6px)]" />
@@ -79,7 +79,7 @@ export function PlanSlider({ plan, onPlan, every, onEvery, badge, children }: { 
           />
           {badge ?? <Badge tone="brand">Save 20% yearly</Badge>}
         </div>
-        <div className="mt-8 font-serif text-[62px] leading-none font-light tracking-[-0.03em] tabular-nums" aria-live="polite">
+        <div className="mt-8 font-title text-[62px] leading-none font-normal tracking-[-0.03em] tabular-nums" aria-live="polite">
           ${fmtNum(month)}
           <span className="font-sans text-[14px] font-normal tracking-normal text-muted"> / month</span>
         </div>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Hairline } from "@/components/Hairline";
 import { ChatDemo } from "@/components/home/ChatDemo";
-import { CopyLine, Hero, Route } from "@/components/home/Hero";
+import { CopyLine, Hero } from "@/components/home/Hero";
 import { LogsDemo } from "@/components/home/LogsDemo";
 import { Icon } from "@/components/home/parts";
 import { Blocked, Code, Features, Final, Plans, Records, Retry, UseCases } from "@/components/home/Sections";
@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 
 const WAYS: { figure: "plug" | "patch" | "laptop"; title: string; line: string; href: string; go: string }[] = [
   { figure: "patch", title: "From your code", line: "One request sends an email. If your tool only speaks SMTP, like WordPress or Supabase Auth, that works too.", href: "#developers", go: "See a request" },
-  { figure: "plug", title: "From your agent", line: "Claude, ChatGPT and Cursor can send emails, look up what happened to one and unblock an address.", href: "#how", go: "Get the link" },
+  { figure: "plug", title: "From your agent", line: "Claude, ChatGPT and Cursor can send emails, look up what happened to one and unblock an address.", href: "#agents", go: "Get the address" },
   { figure: "laptop", title: "By hand", line: "Design emails, send a test, check a domain and read the logs yourself, together with your team.", href: "#product", go: "Try the logs" },
 ];
 
@@ -58,6 +58,7 @@ export default function Home() {
           </a>
           <nav aria-label="Site">
             <a href="#how">How it works</a>
+            <a href="#agents">Agents</a>
             <a href="#product">Logs</a>
             <a href="#usecases">Use cases</a>
             <a href="#developers">Developers</a>
@@ -77,8 +78,20 @@ export default function Home() {
       </header>
 
       <main>
-        <Hero demo={<ChatDemo />}>
-          <p>Design receipts, sign-in codes and alerts in a visual editor. Send them with one API call, over SMTP or from Claude, and follow every one from request to delivery.</p>
+        <Hero>
+          <p className="lead">
+            Tell{" "}
+            <span className="who">
+              <ToolLogo name="Claude" />
+              Claude
+            </span>{" "}
+            or{" "}
+            <span className="who">
+              <ToolLogo name="ChatGPT" />
+              ChatGPT
+            </span>{" "}
+            to send it, or call the API. Follow every email to the inbox.
+          </p>
           <div className="row">
             <Link className="btn k" href="/signup">
               Start free
@@ -87,7 +100,7 @@ export default function Home() {
               Read the docs
             </Link>
           </div>
-          <p className="mut sml">{free} emails a month free. No card needed.</p>
+          <p className="mut note">{free} emails a month free. No card needed.</p>
         </Hero>
 
         <section>
@@ -110,10 +123,7 @@ export default function Home() {
           <div className="in px">
             <div className="two">
               <h2>From your domain to a delivered email in three steps.</h2>
-              <div>
-                <p>Your code calls the API. Your agent connects with one address:</p>
-                <CopyLine value={`${app}/api/mcp`} />
-              </div>
+              <p>Design receipts, sign-in codes and alerts in a visual editor, then send them by API, over SMTP or from your agent.</p>
             </div>
             <div className="st3">
               <div>
@@ -142,10 +152,22 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <Route />
         </section>
 
-        <section id="product" className="g">
+        <section id="agents" className="g">
+          <div className="in px ask">
+            <div className="two">
+              <h2>Ask your agent to send it.</h2>
+              <div>
+                <p>Connect Claude, ChatGPT or Cursor with one address, and it can send emails and find out what happened to them.</p>
+                <CopyLine value={`${app}/api/mcp`} />
+              </div>
+            </div>
+            <ChatDemo />
+          </div>
+        </section>
+
+        <section id="product">
           <div className="in px">
             <div className="two">
               <h2>A complete history of every email.</h2>
@@ -155,7 +177,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section>
+        <section className="g">
           <div className="in px">
             <div className="two">
               <h2>Update an email without a deploy.</h2>
@@ -318,7 +340,7 @@ export default function Home() {
             <h4>Developers</h4>
             <Link href="/docs">Docs</Link>
             <a href="#developers">REST API and SMTP</a>
-            <a href="#how">MCP server</a>
+            <a href="#agents">MCP server</a>
           </div>
           <div>
             <h4>Account</h4>

@@ -147,12 +147,12 @@ function EditableTitle({ title, onRename }: { title: string; onRename: (name: st
         onChange={(e) => setDraft(e.target.value)}
         onBlur={done}
         onKeyDown={(e) => (e.key === "Enter" ? done() : e.key === "Escape" ? setDraft(null) : null)}
-        className="h-10 w-[min(480px,60vw)] rounded-md bg-panel px-2 font-serif text-[24px] font-light shadow-focus outline-none"
+        className="h-10 w-[min(480px,60vw)] rounded-md bg-panel px-2 font-title text-[24px] font-normal shadow-focus outline-none"
       />
     );
   return (
     <h1 aria-current="page" className="min-w-0">
-      <button type="button" title="Rename" onClick={() => setDraft(title)} className="max-w-full truncate rounded-sm text-left text-[27px] leading-[1.25] font-light decoration-line-strong decoration-1 underline-offset-4 hover:underline">
+      <button type="button" title="Rename" onClick={() => setDraft(title)} className="max-w-full truncate rounded-sm text-left text-[27px] leading-[1.25] font-medium decoration-line-strong decoration-1 underline-offset-4 hover:underline">
         {title}
       </button>
     </h1>
@@ -627,7 +627,7 @@ export function StatCards({ cards, className = "" }: { cards: StatCard[]; classN
             {c.icon}
             <span className="truncate">{c.label}</span>
           </span>
-          <span className={`truncate font-serif text-[38px] leading-[1.1] font-light tracking-[-0.02em] ${c.tone === "red" ? "text-danger" : c.tone === "green" ? "text-success" : c.tone === "amber" ? "text-warning" : ""}`}>{c.value}</span>
+          <span className={`truncate font-title text-[38px] leading-[1.1] font-normal tracking-[-0.02em] ${c.tone === "red" ? "text-danger" : c.tone === "green" ? "text-success" : c.tone === "amber" ? "text-warning" : ""}`}>{c.value}</span>
           {c.note !== undefined ? <span className="min-h-4 truncate font-mono text-[12px] text-faint">{c.note}</span> : null}
         </div>
       ))}

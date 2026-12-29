@@ -664,7 +664,7 @@ function TitleInput({
         }
       }}
       cols={Math.max(6, text.length)}
-      className="block resize-none py-[2px] leading-[28px] [field-sizing:content] min-h-[34px] max-w-[min(60vw,100%)] max-md:max-w-full min-w-0 rounded-sm border border-transparent bg-transparent px-1 font-serif text-[27px] font-light text-ink outline-none hover:bg-hover focus:bg-card"
+      className="block resize-none py-[2px] leading-[28px] [field-sizing:content] min-h-[34px] max-w-[min(60vw,100%)] max-md:max-w-full min-w-0 rounded-sm border border-transparent bg-transparent px-1 font-title text-[27px] font-normal text-ink outline-none hover:bg-hover focus:bg-card"
     />
   );
 }
@@ -750,7 +750,7 @@ export function Empty({
           )}
         </div>
       ) : null}
-      <p className="font-serif text-[21px] font-light break-words text-ink">
+      <p className="font-title text-[21px] font-normal break-words text-ink">
         {title}
       </p>
       {children ? (
@@ -1118,7 +1118,7 @@ export function Stat({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="font-serif text-[34px] leading-none font-light text-ink tabular-nums">
+      <span className="font-title text-[34px] leading-none font-normal text-ink tabular-nums">
         {value}
       </span>
       <span className="label-mono">{label}</span>

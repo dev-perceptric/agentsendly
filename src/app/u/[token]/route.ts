@@ -13,7 +13,7 @@ function page(title: string, body: string, status = 200) {
 <style>
 :root{color-scheme:light dark;--paper:#faf9f6;--card:#ffffff;--ink:#17171a;--muted:#6b6b6b;--line:#e4e2dc;--line-strong:#d4d2cb;--hover:rgb(10 10 10/.04)}
 @media (prefers-color-scheme:dark){:root{--paper:#0a0a0a;--card:#161616;--ink:#fafafa;--muted:#a3a3a3;--line:rgb(242 241 237/.1);--line-strong:rgb(242 241 237/.18);--hover:rgb(242 241 237/.06)}}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Hanken Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:440px;margin:12vh auto 0;padding:0 16px}
 section{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:28px}
 h1{font:300 28px/1.15 ui-serif,Georgia,"Times New Roman",serif;margin:0 0 10px;letter-spacing:-.02em}

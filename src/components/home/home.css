@@ -10,7 +10,7 @@ html:has(.home) {
   --line: var(--border-medium);
   --soft: var(--bg-tertiary);
   --pan: var(--bg-quaternary);
-  --serif: var(--font-serif);
+  --title: var(--font-title);
   --mono: var(--font-mono);
   --bad: var(--red-9);
   --ok: var(--green-9);
@@ -24,20 +24,22 @@ html:has(.home) {
   h1,
   h2,
   h3 {
-    letter-spacing: -0.025em;
+    letter-spacing: -0.045em;
   }
   h1 {
-    font-size: clamp(42px, 5.7vw, 68px);
-    line-height: 1.03;
+    font-size: clamp(40px, 5.2vw, 64px);
+    font-weight: 600;
+    line-height: 1.06;
   }
   h2 {
-    font-size: clamp(32px, 3.8vw, 45px);
-    line-height: 1.15;
+    font-size: clamp(31px, 3.6vw, 44px);
+    font-weight: 500;
+    line-height: 1.14;
   }
   h3 {
-    font-size: 23px;
-    line-height: 1.22;
-    letter-spacing: -0.015em;
+    font-size: 22px;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
   }
   p {
     text-wrap: pretty;
@@ -331,13 +333,14 @@ html:has(.home) {
   .late .row {
     margin: 20px 0 14px;
   }
-  .late p.sml {
-    font-size: 13px;
+  .late p.note {
+    font: 13px/1.5 var(--mono);
+  }
+  .ask {
+    padding-bottom: clamp(32px, 4vw, 56px);
   }
   .hh p {
     max-width: 440px;
-    font-size: 16px;
-    line-height: 1.5;
   }
   .late {
     animation: late 500ms var(--out) 180ms both;
@@ -398,8 +401,8 @@ html:has(.home) {
   }
   .stage {
     position: relative;
-    aspect-ratio: 1168/420;
-    margin: 0 -32px;
+    aspect-ratio: 1200/420;
+    margin: clamp(20px, 3vw, 44px) -32px 0;
   }
   .wires {
     display: block;
@@ -412,19 +415,60 @@ html:has(.home) {
     position: absolute;
     aspect-ratio: 1;
   }
-  .stage .tool {
+  .stage .tray {
+    aspect-ratio: 5/4;
     cursor: pointer;
   }
+  .hold {
+    position: absolute;
+    right: 32px;
+    top: -26px;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: var(--card);
+  }
+  .hold svg {
+    width: 15px;
+    height: 15px;
+  }
+  .lead {
+    font-size: 18px;
+    line-height: 1.65;
+  }
+  .who {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 30px;
+    margin: 0 2px;
+    padding: 0 10px 0 8px;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: var(--card);
+    font-weight: 600;
+    white-space: nowrap;
+    vertical-align: middle;
+    position: relative;
+    top: -2px;
+  }
+  .who svg {
+    width: 16px;
+    height: 16px;
+  }
   .wires text {
-    font-family: Inter;
+    font-family: var(--font-sans);
     font-size: 15px;
     fill: var(--ink);
   }
   .wires .s {
-    font-family: var(--serif);
-    font-size: 22px;
-    font-weight: 350;
-    letter-spacing: -0.02em;
+    font-family: var(--title);
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
   }
   .wires .m {
     font-family: var(--mono);
@@ -442,6 +486,42 @@ html:has(.home) {
   }
   .wires .w.on {
     stroke: var(--blue);
+    stroke-width: 2;
+  }
+  .wires .a {
+    cursor: pointer;
+  }
+  .wires .a .sq,
+  .wires .n .sq,
+  .wires .pl {
+    fill: #fff;
+    stroke: #dcd9d7;
+  }
+  .wires .a.on .sq,
+  .wires .n.on .sq {
+    stroke: var(--ink);
+  }
+  .wires .a .ic {
+    stroke: var(--ink);
+  }
+  .wires .n {
+    opacity: 0.42;
+    transition: opacity 200ms ease;
+  }
+  .wires .n.on {
+    opacity: 1;
+  }
+  .wires .s0 {
+    fill: #dedcdb;
+  }
+  .wires .s1 {
+    fill: #f8f8f8;
+  }
+  .wires .s2 {
+    fill: var(--blue);
+  }
+  .wires .st .ic {
+    stroke: #fff;
   }
   .wires .c {
     cursor: pointer;
@@ -466,7 +546,7 @@ html:has(.home) {
     stroke: #fff;
   }
   .wires .c.on .bx {
-    stroke: var(--blue);
+    stroke: var(--ink);
   }
   .wires .ic {
     fill: none;
@@ -477,7 +557,7 @@ html:has(.home) {
     transition: opacity 160ms ease;
   }
   .wires .pk rect {
-    fill: var(--blue);
+    fill: var(--ink);
   }
   .st3 {
     border-top: 1px solid var(--line);
@@ -1066,17 +1146,7 @@ html:has(.home) {
     height: clamp(150px, 27vw, 390px);
     margin-top: 20px;
   }
-  .route {
-    position: relative;
-    border-top: 1px solid var(--line);
-  }
-  .route .in {
-    padding-block: 24px 36px;
-  }
 
-  .demo {
-    margin-top: clamp(28px, 4vw, 48px);
-  }
   .dbar {
     display: flex;
     align-items: center;
@@ -1192,7 +1262,7 @@ html:has(.home) {
     max-width: 460px;
   }
   .cl .ai p {
-    font-family: var(--serif);
+    font-family: var(--title);
     font-size: 17px;
   }
   .box {
@@ -1423,7 +1493,7 @@ html:has(.home) {
     align-content: start;
   }
   .cs .when {
-    font: 350 23px/1.2 var(--serif);
+    font: 500 22px/1.2 var(--title);
     letter-spacing: -0.015em;
   }
   .evs {
@@ -1543,7 +1613,11 @@ html:has(.home) {
     .stage {
       max-width: 430px;
       margin-inline: auto;
-      aspect-ratio: 360/930;
+      aspect-ratio: 360/996;
+    }
+    .hold {
+      right: 4px;
+      top: 14%;
     }
     .stk {
       position: static;

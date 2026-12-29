@@ -44,7 +44,7 @@ export function SectionsPage({ title, line, note, sections }: { title: string; l
     <PublicFrame>
       <main className="mx-auto w-[calc(100%-32px)] max-w-[1168px] flex-1 border-x border-line px-5 pt-14 pb-[calc(80px+var(--consent-space,0px))] sm:px-8 sm:pt-20">
         <header className="max-w-[720px]">
-          <h1 className="font-serif text-[40px] leading-[1.08] font-light text-ink sm:text-[56px]">{title}</h1>
+          <h1 className="font-title text-[40px] leading-[1.08] font-normal text-ink sm:text-[56px]">{title}</h1>
           <p className="mt-5 text-[17px] leading-relaxed text-muted">{line}</p>
           <p className="mt-4 font-mono text-[13px] text-muted">{note}</p>
         </header>
@@ -63,7 +63,7 @@ export function SectionsPage({ title, line, note, sections }: { title: string; l
           <div className="min-w-0 space-y-12 text-[15px] leading-relaxed text-muted">
             {sections.map((s) => (
               <section key={s.id} id={s.id} className="scroll-mt-8 space-y-4">
-                <h2 className="font-serif text-[26px] leading-tight font-light text-ink">{s.title}</h2>
+                <h2 className="font-title text-[26px] leading-tight font-normal text-ink">{s.title}</h2>
                 {s.body}
               </section>
             ))}

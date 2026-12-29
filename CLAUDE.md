@@ -4,7 +4,7 @@ Transactional email: design it on a canvas, send it with one API call, see what 
 
 ## Look
 - Warm paper, near-black ink, hairlines and one blue (`signal`), all from the tokens in `globals.css`. Blue marks the one thing that's on, live or chosen. Red, amber and green only tell a state.
-- Newsreader (`font-serif font-light`) for titles and big numbers, Inter 14px for everything you read or press, IBM Plex Mono for counts, times, keys and state words.
+- Commissioner (`font-title`) for titles and big numbers, Hanken Grotesk 14px for everything you read or press, IBM Plex Mono for counts, times, keys and state words.
 - Screens are flat and split by hairlines, with a small plus (`.plus`) where two cross. Only cards, menus and dialogs have a shadow. Buttons are pills; the one primary action is ink and turns blue on hover. State marks are squares.
 - Texture is made of pixels: the 4px dither (`.px-fill`, `Dither.tsx`), fields of plus marks (`PixelField`), meters of 6px blocks (`Meter`), a dashed blue marker for what's selected (`.dash-l`, `.dash-b`).
 - Drawings are the blocky line figures in `hairlineFigures.ts`, from our copy of Hairline in `src/vendor/hairline`. One for each empty screen, never as decoration on a busy one.

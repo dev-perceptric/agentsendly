@@ -1,5 +1,5 @@
 // Writes the sign-in emails Supabase Auth sends (public/email-templates/*.html), all in the house style of the app's
-// own emails (src/lib/alerts.ts: the wordmark, a serif title, an ink pill button). Supabase Auth loads them from
+// own emails (src/lib/alerts.ts: the wordmark, a title, an ink pill button). Supabase Auth loads them from
 // https://agentsendly.com/email-templates/<name>.html and fills in
 // {{ .ConfirmationURL }}, {{ .Token }}, {{ .Email }} and {{ .NewEmail }}. Change the words here and run
 // `npm run email-templates`; never edit the HTML files by hand. tests/emailTemplates.test.ts checks them.
@@ -23,11 +23,11 @@ function page({ title, preview, lines, button, code, note }) {
 <title>${esc(title)}</title>
 </head>
 <!-- Made by scripts/email-templates.mjs. Edit that file, not this one. -->
-<body style="margin:0;padding:24px 16px;background:#FFFFFF;font-family:Inter,Helvetica,Arial,sans-serif;color:${INK}">
+<body style="margin:0;padding:24px 16px;background:#FFFFFF;font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;color:${INK}">
 <span style="display:none;max-height:0;overflow:hidden">${esc(preview)}</span>
 <div style="max-width:520px">
-<p style="margin:0 0 24px"><img src="${LOGO}" width="155" height="24" alt="AgentSendly" style="display:block;border:0;width:155px;height:auto"></p>
-<h1 style="margin:0 0 12px;font-family:Newsreader,Georgia,'Times New Roman',serif;font-size:28px;line-height:1.15;font-weight:400;letter-spacing:-0.02em;color:${INK}">${esc(title)}</h1>
+<p style="margin:0 0 24px"><img src="${LOGO}" width="148" height="24" alt="AgentSendly" style="display:block;border:0;width:148px;height:auto"></p>
+<h1 style="margin:0 0 12px;font-family:Commissioner,'Helvetica Neue',Arial,sans-serif;font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;color:${INK}">${esc(title)}</h1>
 ${lines.map(p).join("\n")}
 ${button ? `<p style="margin:0 0 20px"><a href="${button.href}" style="display:inline-block;background:${INK};color:#FFFFFF;border-radius:999px;padding:12px 22px;text-decoration:none;font-size:14px">${esc(button.label)}</a></p>` : ""}
 ${code ? `<p style="margin:0 0 6px;font-size:12px;color:${MUTED}">${esc(code.label)}</p>
