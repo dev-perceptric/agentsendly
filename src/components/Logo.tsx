@@ -1,6 +1,6 @@
 import { MARK, NAME } from "./logoMarks";
 
-// AgentSendly's logo: an envelope cut in two, and the name. The wordmark goes where there's room, the envelope alone in
+// AgentSendly's logo: an A whose crossbar is an envelope's flap, and the name. The wordmark goes where there's room, the A alone in
 // small square spaces, the icon on a blue tile. Tones: light for paper, dark for ink and the blue.
 
 type Props = {
@@ -17,7 +17,7 @@ export function Logo({ variant = "wordmark", tone = "light", className = "", tit
     return (
       <svg viewBox="0 0 48 48" className={`shrink-0 ${className}`} {...a11y}>
         <rect width="48" height="48" rx="8" className="fill-signal" />
-        <path transform="translate(9 9) scale(1.25)" className="fill-white" d={MARK} />
+        <path transform="translate(7.2 6.9) scale(1.4)" className="fill-white" d={MARK} />
       </svg>
     );
   const ink = tone === "dark" ? "fill-white" : "fill-ink";
