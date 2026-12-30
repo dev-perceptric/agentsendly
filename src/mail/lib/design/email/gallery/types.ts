@@ -12,6 +12,12 @@ export const USE_CASES = [
   { id: "welcome", label: "Welcome and onboarding", blurb: "The first steps after signing up." },
   { id: "follow-up", label: "Requests and follow-up", blurb: "An answer to something a person sent you." },
   { id: "thanks", label: "Thank-you and feedback", blurb: "After an order, a visit or a project." },
+  // Campaigns only (campaigns.ts).
+  { id: "newsletters", label: "Newsletters", blurb: "Regular news for people who asked for it." },
+  { id: "launches", label: "Launches and news", blurb: "A new product, feature or announcement." },
+  { id: "offers", label: "Offers", blurb: "Sales, discounts and gift ideas." },
+  { id: "events", label: "Events", blurb: "Invites, and a thank-you after." },
+  { id: "win-back", label: "Seasonal", blurb: "Holidays and yearly reminders." },
 ] as const;
 /** Sample brands an email can ask for by name (brands.ts). */
 export type SampleBrandKey = "pottery" | "coffee" | "paper" | "cycles" | "garden" | "reader" | "app" | "school";

@@ -9,7 +9,7 @@ import { isUuid } from "@/mail/lib/uuid";
 
 // Sending a campaign, from the app: the design is built here, then handed to the database, which checks the rest and
 // queues it (005_campaigns.sql).
-//   POST { workspaceId, id, action: "send", at?: ISO time } → { status, people }
+//   POST { workspaceId, id, action: "send", rev, at?: ISO time } → { status, people }
 //   POST { workspaceId, id, action: "test", to: [addresses] } → { sent: [{ id, to }] }
 
 type Row = { doc: unknown; subject: string; draft_rev: number; status: string; sample_data: Record<string, unknown> | null };
@@ -22,7 +22,7 @@ const uuid = (v: unknown) => (typeof v === "string" && isUuid(v) ? v : null);
 export async function POST(request: Request) {
   const auth = await requireUser(request);
   if ("denied" in auth) return auth.denied;
-  const b = (await bodyOf(request)) as { workspaceId?: unknown; id?: unknown; action?: unknown; at?: unknown; to?: unknown };
+  const b = (await bodyOf(request)) as { workspaceId?: unknown; id?: unknown; action?: unknown; rev?: unknown; at?: unknown; to?: unknown };
   const [ws, id] = [uuid(b.workspaceId), uuid(b.id)];
   if (!ws || !(await roleIn(auth, ws))) return bad("Workspace not found.", 404);
   if (!id) return bad("Campaign not found.", 404);
@@ -36,6 +36,8 @@ export async function POST(request: Request) {
     const e = must(await db.from("emails").select("doc, subject, draft_rev, status, sample_data").eq("workspace_id", ws).eq("id", id).eq("kind", "broadcast").maybeSingle()) as Row | null;
     if (!e) return bad("Campaign not found.", 404);
     if (e.status !== "draft") return bad("This campaign is not a draft anymore.", 409);
+    // What the person looked at is what goes: a change since, to who gets it or to the email, has to be seen first.
+    if (b.action === "send" && b.rev !== e.draft_rev) return bad("This campaign changed since you opened it. Look it over, then send.", 409);
     if (!e.doc) return bad("Design the email first.");
     const built = await buildForSend(db, ws, readEmailDoc(e.doc), b.action === "send" ? { subject: e.subject } : undefined);
     if ("error" in built) return bad(built.error);

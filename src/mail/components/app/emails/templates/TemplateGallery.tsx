@@ -7,6 +7,7 @@
 import type { Session } from "@supabase/supabase-js";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { EmailDoc } from "@/mail/lib/design/email/doc";
+import { CAMPAIGN_TEMPLATES } from "@/mail/lib/design/email/gallery/campaigns";
 import { EMAIL_TEMPLATES, emailTemplateBySlug } from "@/mail/lib/design/email/gallery/catalog";
 import { browse, industryLabel, menuChoices, NO_PICKS, caseLabel, type EmailPicks } from "@/mail/lib/design/email/gallery/filter";
 import { templateDoc } from "@/mail/lib/design/email/gallery/kit";
@@ -35,23 +36,26 @@ type Props = {
   /** Makes the draft or fills the step; the gallery stays, with the error, when it fails. */
   onMade: (e: MadeEmail) => Promise<void> | void;
   /** To the page it was opened from; without it Back leaves. */
+  /** The emails for many people instead of the ones an app sends. */
+  campaigns?: boolean;
   onBack?: () => void;
   onClose: () => void;
 };
 
-export function TemplateGallery({ session, ws, brand, start = null, onMade, onBack, onClose }: Props) {
+export function TemplateGallery({ session, ws, brand, start = null, campaigns = false, onMade, onBack, onClose }: Props) {
   const [picks, setPicks] = useState<EmailPicks>(NO_PICKS);
   const [text, setText] = useState("");
   const [open, setOpen] = useState<EmailTemplate | null>(() => emailTemplateBySlug(start ?? "") ?? null);
   // The list stays under a preview opened from it, so it keeps its place. A preview opened first has none under it.
   const [listed, setListed] = useState(!open);
-  const list = useMemo(() => browse(picks, text), [picks, text]);
+  const all = campaigns ? CAMPAIGN_TEMPLATES : EMAIL_TEMPLATES;
+  const list = useMemo(() => browse(picks, text, all), [picks, text, all]);
   const toList = () => (setListed(true), setOpen(null));
   return (
     <>
       {listed ? (
         <Wizard name="Email templates" label="Email templates" title="Choose a template" size="full" stage={false} onBack={onBack} onClose={onClose}>
-          <Filters picks={picks} setPicks={setPicks} text={text} setText={setText} />
+          <Filters all={all} picks={picks} setPicks={setPicks} text={text} setText={setText} />
           <p className="pt-5 pb-2.5 text-[13px] text-muted tabular-nums" role="status">{list.length === 1 ? "1 template" : `${list.length} templates`}</p>
           {list.length ? (
             <div className="grid gap-3.5 @[520px]:grid-cols-2 @[720px]:grid-cols-3 @[1000px]:grid-cols-4">
@@ -75,8 +79,8 @@ export function TemplateGallery({ session, ws, brand, start = null, onMade, onBa
 
 const MENU = "press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-sm bg-card px-3 text-[13px] text-body shadow-outline hover:text-ink";
 
-function Filters({ picks, setPicks, text, setText }: { picks: EmailPicks; setPicks: (p: EmailPicks) => void; text: string; setText: (s: string) => void }) {
-  const choices = useMemo(() => menuChoices(picks, text), [picks, text]);
+function Filters({ all, picks, setPicks, text, setText }: { all: EmailTemplate[]; picks: EmailPicks; setPicks: (p: EmailPicks) => void; text: string; setText: (s: string) => void }) {
+  const choices = useMemo(() => menuChoices(picks, text, all), [picks, text, all]);
   const shown = (label: string, n: number) => (
     <span className="inline-flex items-center gap-1.5">
       {label}
@@ -88,7 +92,7 @@ function Filters({ picks, setPicks, text, setText }: { picks: EmailPicks; setPic
     <div className="flex flex-wrap items-center gap-2">
       <label className="flex h-9 min-w-[200px] flex-1 items-center gap-2 rounded-md bg-card px-3 text-muted shadow-input">
         <Search size={14} />
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={`Search ${EMAIL_TEMPLATES.length} templates`} aria-label="Search email templates" className="h-full! min-w-0 flex-1 bg-transparent px-0! text-[13px] text-ink outline-none placeholder:text-muted" />
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={`Search ${all.length} templates`} aria-label="Search email templates" className="h-full! min-w-0 flex-1 bg-transparent px-0! text-[13px] text-ink outline-none placeholder:text-muted" />
       </label>
       <Select<UseCaseId> value={"" as UseCaseId} options={withCount(choices.useCase)} onChange={() => {}} many={{ values: picks.useCase, onChange: (useCase) => setPicks({ ...picks, useCase }) }} ariaLabel="Use case" down menuWidth={240} className={MENU} shown={shown("Use case", picks.useCase.length)} />
       <Select<Industry> value={"" as Industry} options={withCount(choices.industry)} onChange={() => {}} many={{ values: picks.industry, onChange: (industry) => setPicks({ ...picks, industry }) }} ariaLabel="Industry" down align="right" menuWidth={270} className={MENU} shown={shown("Industry", picks.industry.length)} />

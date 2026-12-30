@@ -2,6 +2,7 @@
 // the browser and on the server.
 
 import type { Industry } from "./industries.ts";
+import { CAMPAIGN_TEMPLATES } from "./campaigns.ts";
 import { APP } from "./templates/app.ts";
 import { AGENCY } from "./templates/agency.ts";
 import { CARE } from "./templates/care.ts";
@@ -21,7 +22,7 @@ import type { EmailTemplate, UseCaseId } from "./types.ts";
 
 export const EMAIL_TEMPLATES: EmailTemplate[] = [...APP, ...START, ...SELL, ...CARE, ...NEWS, ...SAAS, ...ECOMMERCE, ...AGENCY, ...CONSULTING, ...HEALTHCARE, ...EDUCATION, ...LEGAL, ...FITNESS, ...NONPROFIT, ...CONSTRUCTION];
 
-const BY_SLUG = new Map(EMAIL_TEMPLATES.map((t) => [t.slug, t]));
+const BY_SLUG = new Map([...EMAIL_TEMPLATES, ...CAMPAIGN_TEMPLATES].map((t) => [t.slug, t]));
 export const emailTemplateBySlug = (slug: string): EmailTemplate | undefined => BY_SLUG.get(slug);
 
 export const templatesIn = (f: { useCase?: UseCaseId; industry?: Industry }): EmailTemplate[] => EMAIL_TEMPLATES.filter((t) => (!f.useCase || t.useCase === f.useCase) && (!f.industry || t.industry === f.industry));

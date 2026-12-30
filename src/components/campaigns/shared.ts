@@ -19,6 +19,7 @@ export type Campaign = Times & {
   doc: unknown;
   html: string | null;
   sample_data: Record<string, unknown> | null;
+  draft_rev: number;
   domain_ready: boolean;
   counts: Counts | null;
   links: { url: string; people: number }[];

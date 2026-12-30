@@ -90,8 +90,9 @@ const listen = async (): Promise<void> => {
   }
 };
 void listen();
+// Campaigns never take every loop: one is always free for receipts.
 // Idle loops wait 5 seconds when the listener is up, 1 second when it isn't.
-const running = startLoops({ rpc, worker, handlers, loops, reserved, leaseS: 120, idleMs: () => (listening ? 5000 : 1000), wake, signal: stop.signal, log: (m) => log(m) });
+const running = startLoops({ rpc, worker, handlers, loops, reserved, bulkMax: Math.max(1, loops - reserved - 1), leaseS: 120, idleMs: () => (listening ? 5000 : 1000), wake, signal: stop.signal, log: (m) => log(m) });
 
 // Timers: each runs alone in this process (a slow one is skipped, not stacked) and on one worker at a time.
 const every = (name: string, ms: number, fn: () => Promise<void>) => {

@@ -196,7 +196,7 @@ export function CampaignList({ sb, session, ws, role, navigate }: ViewProps) {
       ) : (
         <Empty title={tab === "draft" ? "No drafts" : tab === "scheduled" ? "Nothing scheduled" : "Nothing sent yet"} compact />
       )}
-      {picking ? <TemplateGallery session={session} ws={ws.id} brand={brand} onMade={(m) => make(m)} onClose={() => setPicking(false)} /> : null}
+      {picking ? <TemplateGallery campaigns session={session} ws={ws.id} brand={brand} onMade={(m) => make(m)} onClose={() => setPicking(false)} /> : null}
     </Page>
   );
 }

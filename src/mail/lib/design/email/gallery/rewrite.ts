@@ -66,10 +66,13 @@ function readAnswer(input: unknown): Answer {
 }
 
 /** The playbook for each use case, and the emails that need another one. */
-const PLAYBOOK: Record<UseCaseId, EmailPlaybook> = { account: "welcome", alerts: "hard-news", welcome: "welcome", "follow-up": "follow-up", orders: "order", bookings: "booking", thanks: "thanks" };
+const PLAYBOOK: Record<UseCaseId, EmailPlaybook> = { account: "welcome", alerts: "hard-news", welcome: "welcome", "follow-up": "follow-up", orders: "order", bookings: "booking", thanks: "thanks", newsletters: "newsletter", launches: "launch", offers: "offer", events: "event", "win-back": "win-back" };
 const BY_SLUG: Record<string, EmailPlaybook> = {
   "thank-you-for-your-gift": "giving",
   "how-was-your-visit": "feedback",
+  "holiday-hours": "season", "happy-holidays": "season", "new-year": "season", "flu-shots-are-here": "season",
+  "volunteers-needed": "giving", "what-your-gift-did": "giving", "year-end-appeal": "giving",
+  "quick-survey": "feedback", "refer-a-friend": "feedback",
 };
 const CAREFUL = new Set(["healthcare", "legal", "real_estate"]);
 /** The playbooks that go with a template: its kind, and the careful one for health, law and homes. */

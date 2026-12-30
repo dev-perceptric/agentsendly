@@ -122,7 +122,7 @@ test("what must be true first", async () => {
   await fails(`update workspaces set plan = 'free' where id = $1`, [s.ws], `update workspaces set plan = '10k' where id = $1`, /need a paid plan/);
   await fails(`update send_settings set address = ' ' where workspace_id = $1`, [s.ws], `update send_settings set address = '14 Elm St' where workspace_id = $1`, /postal address/);
   await fails(`update sending_domains set status = 'pending' where workspace_id = $1`, [s.ws], `update sending_domains set status = 'verified' where workspace_id = $1`, /isn't verified/);
-  await fails(`update send_settings set paused = true where workspace_id = $1`, [s.ws], `update send_settings set paused = false where workspace_id = $1`, /are paused/);
+  await fails(`update send_settings set campaigns_paused = true where workspace_id = $1`, [s.ws], `update send_settings set campaigns_paused = false where workspace_id = $1`, /are paused/);
   await fails(`update emails set subject = '' where id = $1`, [s.id], `update emails set subject = 'Hi' where id = $1`, /Add a subject/);
   await fails(`update campaigns set audience = '{}' where email_id = $1`, [s.id], `update campaigns set audience = '{"everyone": true}' where email_id = $1`, /Nobody in this audience/);
   await assert.rejects(start(s, null, 7), /was just edited/);
@@ -244,7 +244,7 @@ test("campaigns held for bad results leave receipts alone, and only the owner st
   const ids = await q(`select provider_id from email_messages where email_id = $1 and status = 'sent' limit 20`, [s.id]);
   for (const x of ids) await q(`select email_event_apply($1)`, [JSON.stringify({ kind: "bounced", bounce: "hard", provider_id: x.provider_id, event_id: randomUUID() })]);
   const set = await val(`select to_jsonb(s) r from send_settings s where workspace_id = $1`, [s.ws]);
-  assert.deepEqual([set.paused, set.tx_paused], [true, false]);
+  assert.deepEqual([set.campaigns_paused, set.paused, set.tx_paused], [true, false, false]);
   assert.equal(Number(await val(`select count(*) r from jobs where workspace_id = $1 and kind = 'sending_note' and key = 'campaigns_paused'`, [s.ws])), 1);
   await go(s.ws, c.sender);
   assert.equal(c.sent.length, 0);
@@ -256,6 +256,44 @@ test("campaigns held for bad results leave receipts alone, and only the owner st
   await as(s.owner, `select campaigns_resume($1) r`, [s.ws]);
   await go(s.ws, c.sender);
   assert.equal(c.sent.length, 1 + 20);
+});
+
+test("a campaign that is stopped can't be paused, which would leave it stuck", async () => {
+  const s = await setup();
+  await start(s);
+  await val(`select campaigns_step($1) r`, [s.ws]);
+  const by = (sql: string, p: unknown[]) => as(s.owner, sql, p);
+  await by(`select campaign_cancel($1, $2) r`, [s.ws, s.id]);
+  await assert.rejects(by(`select campaign_pause($1, $2, true) r`, [s.ws, s.id]), /was stopped/);
+  await go(s.ws, catcher().sender);
+  assert.deepEqual([await status(s.id), await used(s.ws)], ["sent", 0]);
+});
+
+test("losing the domain halfway pauses it, and everyone left still gets it once it's back", async () => {
+  const s = await setup();
+  await start(s);
+  await val(`select campaigns_step($1) r`, [s.ws]);
+  const [d] = await q(`delete from sending_domains where workspace_id = $1 returning *`, [s.ws]);
+  const first = catcher();
+  await go(s.ws, first.sender);
+  const [c] = await q(`select paused, paused_why from campaigns where email_id = $1`, [s.id]);
+  assert.deepEqual([first.sent.length, c.paused, c.paused_why], [0, true, `${s.dom} isn't verified in Domains`]);
+  assert.equal(Number(await val(`select count(*) r from email_messages where email_id = $1 and status = 'queued'`, [s.id])), 3);
+  await q(`insert into sending_domains select * from jsonb_populate_record(null::sending_domains, $1)`, [JSON.stringify(d)]);
+  await as(s.owner, `select campaign_pause($1, $2, false) r`, [s.ws, s.id]);
+  const second = catcher();
+  await go(s.ws, second.sender);
+  assert.deepEqual([second.sent.length, await status(s.id)], [3, "sent"]);
+});
+
+test("a long run of people who left doesn't hold up the ones behind them", async () => {
+  const s = await setup("10k", Array.from({ length: 900 }, (_, i) => `p${String(i).padStart(3, "0")}`));
+  await start(s);
+  await val(`select campaigns_step($1) r`, [s.ws]);
+  await q(`insert into suppressions (workspace_id, email_clean, reason, source) select workspace_id, email, 'unsubscribed', 'manual' from contacts where workspace_id = $1 and email not like 'p899%'`, [s.ws]);
+  const c = catcher();
+  await go(s.ws, c.sender);
+  assert.deepEqual([c.sent.length, await status(s.id), await used(s.ws)], [1, "sent", 1]);
 });
 
 test("a day's room is each side's own", async () => {

@@ -37,7 +37,12 @@ create index campaigns_workspace on mail.campaigns (workspace_id, created_at des
 alter table mail.campaigns enable row level security;
 create policy "members read" on mail.campaigns for select to authenticated using (workspace_id = any ((select mail.my_workspaces())::uuid[]));
 
-alter table mail.send_settings add column resumed_at timestamptz;
+-- Campaigns pause apart from everything the API sends: `paused` stays for the API's optional emails.
+alter table mail.send_settings
+  add column campaigns_paused boolean not null default false,
+  add column campaigns_paused_at timestamptz,
+  add column campaigns_paused_reason text check (length(campaigns_paused_reason) <= 300),
+  add column campaigns_resumed_at timestamptz;
 -- A campaign's own queue, so claiming it never walks past receipts.
 create index email_messages_campaign_ready on mail.email_messages (workspace_id, email_id, send_after) where (status = 'queued' and not tx);
 create index email_messages_campaign_sent on mail.email_messages (workspace_id, sent_at) where (sent_at is not null and not tx);
@@ -183,7 +188,7 @@ begin
   return jsonb_build_object('paid', p <> 'free', 'cap', tx_month_cap(p),
     'used', coalesce((select sends from tx_month where workspace_id = p_ws and month = date_trunc('month', now())::date), 0),
     'day_cap', campaign_day_room(p_ws, true), 'from_name', s.from_name, 'from_email', s.from_email, 'reply_to', s.reply_to, 'address', s.address,
-    'paused', coalesce(s.paused, false), 'paused_reason', s.paused_reason);
+    'paused', coalesce(s.campaigns_paused, false), 'paused_reason', s.campaigns_paused_reason);
 end;
 $$;
 
@@ -308,7 +313,7 @@ begin
   select * into e from emails where id = p_id and workspace_id = p_ws and kind = 'broadcast';
   select * into s from send_settings where workspace_id = p_ws;
   if workspace_plan(p_ws) = 'free' then raise exception 'Campaigns need a paid plan'; end if;
-  if coalesce(s.paused, false) then raise exception 'Campaigns are paused for this workspace'; end if;
+  if coalesce(s.campaigns_paused, false) then raise exception 'Campaigns are paused for this workspace'; end if;
   if coalesce(btrim(e.subject), '') = '' then raise exception 'Add a subject'; end if;
   if coalesce(btrim(s.address), '') = '' then raise exception 'Add your postal address'; end if;
   addr := lower(coalesce(e.from_email, s.from_email, ''));
@@ -395,6 +400,7 @@ begin
   if not is_member(p_ws) then raise exception 'Workspace not found'; end if;
   perform 1 from emails where id = p_id and workspace_id = p_ws and kind = 'broadcast' and status in ('scheduled', 'sending') for update;
   if not found then raise exception 'This campaign isn''t sending'; end if;
+  if exists (select 1 from campaigns where email_id = p_id and stopped_at is not null) then raise exception 'This campaign was stopped'; end if;
   update campaigns set paused = coalesce(p_on, true), paused_why = null where email_id = p_id;
   insert into audit_log (workspace_id, actor, action, target) values (p_ws, auth.uid(), case when p_on then 'campaign.paused' else 'campaign.resumed' end, p_id::text);
   if not p_on then perform enqueue_job(p_ws, 'campaign_send', p_ws::text, '{"lane": "bulk"}', 0, 3); end if;
@@ -429,7 +435,7 @@ create function mail.campaigns_resume(p_ws uuid) returns void
 language plpgsql security definer set search_path = mail, public as $$
 begin
   if not is_owner(p_ws) then raise exception 'Only the workspace owner can resume campaigns'; end if;
-  update send_settings set paused = false, paused_reason = null, paused_at = null, resumed_at = now(), updated_at = now() where workspace_id = p_ws and paused;
+  update send_settings set campaigns_paused = false, campaigns_paused_reason = null, campaigns_paused_at = null, campaigns_resumed_at = now(), updated_at = now() where workspace_id = p_ws and campaigns_paused;
   if found then
     insert into audit_log (workspace_id, actor, action, target) values (p_ws, auth.uid(), 'sending.resume', p_ws::text);
     perform enqueue_job(p_ws, 'campaign_send', p_ws::text, '{"lane": "bulk"}', 0, 3);
@@ -448,7 +454,7 @@ declare
   last text;
   more boolean := false;
   why text;
-  held boolean := coalesce((select paused from send_settings where workspace_id = p_ws), false);
+  held boolean := coalesce((select campaigns_paused from send_settings where workspace_id = p_ws), false);
 begin
   perform pg_advisory_xact_lock(hashtextextended('campaigns:' || p_ws::text, 0));
   for c in
@@ -526,6 +532,8 @@ language sql security definer set search_path = mail, public as $$
 $$;
 
 -- The next emails for the worker, marked as with it. Someone who left, bounced or was deleted since is skipped here.
+-- Null when it only skipped people: call again. A campaign whose domain is gone is paused, and the
+-- people left keep their place.
 create function mail.campaign_claim(p_ws uuid, p_limit integer default 14) returns jsonb
 language plpgsql security definer set search_path = mail, public as $$
 declare
@@ -535,39 +543,53 @@ declare
   g jsonb;
   d sending_domains;
   out jsonb := '[]';
+  seen int;
+  held uuid[] := '{}';
 begin
   perform pg_advisory_xact_lock(hashtextextended('campaign_claim:' || p_ws::text, 0));
   select * into s from send_settings where workspace_id = p_ws;
-  if s.workspace_id is null or s.paused or workspace_plan(p_ws) = 'free' then return out; end if;
+  if s.workspace_id is null or s.campaigns_paused or workspace_plan(p_ws) = 'free' then return out; end if;
   room := campaign_day_room(p_ws);
   if room <= 0 then return out; end if;
-  for m in
-    select x.id, x.to_email, x.vars, x.attempts, e.id as email_id, e.subject, e.preheader, e.html, e.text, e.links, e.kind,
-      coalesce(e.from_name, s.from_name) as from_name, lower(coalesce(e.from_email, s.from_email)) as from_addr, coalesce(e.reply_to, s.reply_to) as reply_to
-    from campaigns c join emails e on e.id = c.email_id and e.status = 'sending'
-    join email_messages x on x.workspace_id = p_ws and x.email_id = c.email_id and not x.tx and x.status = 'queued' and x.send_after <= now()
-    where c.workspace_id = p_ws and not c.paused and c.stopped_at is null
-    order by x.send_after, x.id
-    limit least(greatest(coalesce(p_limit, 14), 1), room, 200)
-    for update of x skip locked
-  loop
-    g := email_guard(m.id);
-    if g is null and not exists (select 1 from contacts where workspace_id = p_ws and email = m.to_email) then g := '{"reason": "erased"}'; end if;
-    if g is null then
-      select * into d from send_domain_for(p_ws, m.from_addr, false);
-      update email_messages set status = 'sending', claimed_at = now(), attempts = m.attempts + 1 where id = m.id;
-      out := out || jsonb_build_array(jsonb_build_object('id', m.id, 'to', m.to_email, 'email_id', m.email_id, 'kind', m.kind, 'marketing', true,
-        'subject', m.subject, 'preheader', m.preheader, 'html', m.html, 'text', m.text, 'links', to_jsonb(m.links), 'from_name', m.from_name, 'from_email', m.from_addr,
-        'reply_to', m.reply_to, 'address', s.address, 'topic', null, 'mail_from', d.mail_from,
-        'provider', case when d.provider = 'ses' and (d.ses_status = 'verified' or d.provider_id is null) then 'ses' else 'resend' end,
-        'per_second', s.per_second, 'attempts', m.attempts + 1, 'vars', m.vars));
-    elsif g ? 'retry_at' then
-      update email_messages set send_after = (g->>'retry_at')::timestamptz where id = m.id;
-    else
-      update email_messages set status = 'skipped', skip_reason = g->>'reason' where id = m.id;
-    end if;
+  for i in 1..50 loop
+    seen := 0;
+    for m in
+      select x.id, x.to_email, x.vars, x.attempts, e.id as email_id, e.subject, e.preheader, e.html, e.text, e.links, e.kind,
+        coalesce(e.from_name, s.from_name) as from_name, lower(coalesce(e.from_email, s.from_email)) as from_addr, coalesce(e.reply_to, s.reply_to) as reply_to
+      from campaigns c join emails e on e.id = c.email_id and e.status = 'sending'
+      join email_messages x on x.workspace_id = p_ws and x.email_id = c.email_id and not x.tx and x.status = 'queued' and x.send_after <= now()
+      where c.workspace_id = p_ws and not c.paused and c.stopped_at is null
+      order by x.send_after, x.id
+      limit least(greatest(coalesce(p_limit, 14), 1), room, 200)
+      for update of x skip locked
+    loop
+      seen := seen + 1;
+      continue when m.email_id = any (held);
+      g := email_guard(m.id);
+      if g is null and not exists (select 1 from contacts where workspace_id = p_ws and email = m.to_email) then g := '{"reason": "erased"}'; end if;
+      if g is null then
+        select * into d from send_domain_for(p_ws, m.from_addr, false);
+        update email_messages set status = 'sending', claimed_at = now(), attempts = m.attempts + 1 where id = m.id;
+        out := out || jsonb_build_array(jsonb_build_object('id', m.id, 'to', m.to_email, 'email_id', m.email_id, 'kind', m.kind, 'marketing', true,
+          'subject', m.subject, 'preheader', m.preheader, 'html', m.html, 'text', m.text, 'links', to_jsonb(m.links), 'from_name', m.from_name, 'from_email', m.from_addr,
+          'reply_to', m.reply_to, 'address', s.address, 'topic', null, 'mail_from', d.mail_from,
+          'provider', case when d.provider = 'ses' and (d.ses_status = 'verified' or d.provider_id is null) then 'ses' else 'resend' end,
+          'per_second', s.per_second, 'attempts', m.attempts + 1, 'vars', m.vars));
+      elsif g ? 'retry_at' then
+        update email_messages set send_after = (g->>'retry_at')::timestamptz where id = m.id;
+      elsif g->>'reason' = 'no_domain' then
+        held := held || m.email_id;
+        update campaigns set paused = true, paused_why = left(format('%s isn''t verified in Domains', split_part(m.from_addr, '@', 2)), 300) where email_id = m.email_id;
+        perform enqueue_job(p_ws, 'sending_note', 'campaign_held:' || m.email_id, jsonb_build_object('about', 'campaign_held', 'email_id', m.email_id), 0, 5);
+      else
+        update email_messages set status = 'skipped', skip_reason = g->>'reason' where id = m.id;
+      end if;
+    end loop;
+    if out <> '[]' then return out; end if;
+    -- Nothing left: null when the last ones were only skipped, so the campaign is marked finished now.
+    if seen = 0 then return case when i = 1 then out end; end if;
   end loop;
-  return out;
+  return null;
 end;
 $$;
 
@@ -581,7 +603,7 @@ begin
   for r in
     select distinct c.workspace_id from campaigns c join emails e on e.id = c.email_id
     left join send_settings s on s.workspace_id = c.workspace_id
-    where not c.paused and (not coalesce(s.paused, false) or c.stopped_at is not null) and (e.status = 'sending' or (e.status = 'scheduled' and c.send_at <= now()))
+    where not c.paused and (not coalesce(s.campaigns_paused, false) or c.stopped_at is not null) and (e.status = 'sending' or (e.status = 'scheduled' and c.send_at <= now()))
     limit 500
   loop
     perform enqueue_job(r.workspace_id, 'campaign_send', r.workspace_id::text, '{"lane": "bulk"}', 0, 3);
@@ -731,6 +753,50 @@ drop trigger email_messages_tx_status on mail.email_messages;
 create trigger email_messages_tx_status before update of status on mail.email_messages for each row
   when ((new.tx or new.tx_counted) and new.status is distinct from old.status) execute function mail.tx_message_status();
 
+-- The last look at one message before it goes.
+create or replace function mail.email_guard(p_message uuid, p_now timestamp with time zone DEFAULT now()) RETURNS jsonb
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'mail', 'public'
+    AS $$
+declare
+  m email_messages;
+  e emails;
+  s send_settings;
+  tx_plain boolean;
+  addr text;
+  tester text := test_sender();
+  opt boolean;
+begin
+  select * into m from email_messages where id = p_message;
+  if not found then return jsonb_build_object('reason', 'missing'); end if;
+  opt := m.tx and tx_optional(m.tx_extra);
+  select * into e from emails where id = m.email_id;
+  select * into s from send_settings where workspace_id = m.workspace_id;
+  if s.workspace_id is null then return jsonb_build_object('reason', 'no_settings'); end if;
+  -- Campaigns, what an app must send and its optional emails each pause by themselves; a paused message waits.
+  if (case when not m.tx then s.campaigns_paused when opt then s.paused else s.tx_paused end) then return jsonb_build_object('reason', 'paused', 'retry_at', p_now + interval '10 minutes'); end if;
+  tx_plain := e.kind = 'transactional' and not e.marketing;
+  addr := lower(coalesce(case when m.tx then m.tx_extra->>'from' end, e.from_email, s.from_email, ''));
+  if m.tx and tester is not null and addr = tester then
+    -- The test sender only ever reaches the workspace's own people.
+    if not is_member_address(m.workspace_id, m.to_email) then return jsonb_build_object('reason', 'not_member'); end if;
+  elsif (send_domain_for(m.workspace_id, addr, tx_plain)).id is null then
+    if domain_waits(m.workspace_id, addr, m.tx, coalesce((m.tx_extra->>'scheduled_at')::timestamptz, m.created_at)) then
+      return jsonb_build_object('reason', 'domain_wait', 'retry_at', p_now + case when m.tx then interval '10 minutes' else interval '1 hour' end);
+    end if;
+    return jsonb_build_object('reason', 'no_domain');
+  end if;
+  -- Every kind, tests included: suppressions and erasures. A plain transactional email (187) skips a marketing
+  -- unsubscribe, but never a bounce, a complaint or a block.
+  if exists (select 1 from suppressions where workspace_id = m.workspace_id and email_clean = lower(m.to_email)
+             and (not tx_plain or opt or reason <> 'unsubscribed')) then
+    return jsonb_build_object('reason', 'suppressed');
+  end if;
+
+  return null;
+end;
+$$;
+
 -- Campaigns are held to a share on every rule, sooner than receipts, and the owners hear about a pause.
 create or replace function mail.send_health_check(p_ws uuid, p_tx boolean, p_kind text) RETURNS boolean
     LANGUAGE plpgsql SECURITY DEFINER
@@ -738,44 +804,53 @@ create or replace function mail.send_health_check(p_ws uuid, p_tx boolean, p_kin
     AS $$
 declare
   s send_settings;
-  week timestamptz := now() - interval '7 days';
+  grp text;
+  week timestamptz;
   sent int;
   bad int;
   day_sent int;
   day_bad int;
   over boolean;
   why text;
+  hit boolean := false;
 begin
   select * into s from send_settings where workspace_id = p_ws;
   if s.workspace_id is null then return false; end if;
-  -- Started again by hand: only what came after counts.
-  if p_tx and s.tx_resumed_at > week then week := s.tx_resumed_at; end if;
-  if not p_tx and s.resumed_at > week then week := s.resumed_at; end if;
-  select count(*), count(*) filter (where sent_at > now() - interval '1 day') into sent, day_sent
-  from email_messages where workspace_id = p_ws and sent_at > week and (tx and not tx_optional(tx_extra)) = p_tx;
-  select count(*), count(*) filter (where v.at > now() - interval '1 day') into bad, day_bad
-  from email_events v join email_messages m on m.id = v.message_id
-  where v.workspace_id = p_ws and v.kind = p_kind and v.at > week and (m.tx and not tx_optional(m.tx_extra)) = p_tx and (p_kind <> 'bounced' or v.data->>'bounce' = 'hard');
-  if p_kind = 'bounced' then
-    over := (sent >= 200 and bad * 100 >= sent * 4) or (day_bad >= case when p_tx then 50 else 20 end and day_bad * 100 >= day_sent * 4);
-    why := format('Hard bounces reached %s of %s sent in 7 days', bad, sent);
-  else
-    over := (sent >= 500 and bad * 1000 >= sent * 2) or (day_bad >= case when p_tx then 10 else 5 end and day_bad * 1000 >= day_sent * 2);
-    why := format('Spam complaints reached %s of %s sent in 7 days', bad, sent);
-  end if;
-  if not over then return false; end if;
-  if p_tx then
-    update send_settings set tx_paused = true, tx_paused_at = now(), tx_paused_reason = why where workspace_id = p_ws and not tx_paused;
-    if found then perform enqueue_job(p_ws, 'sending_note', 'tx_paused', '{"about": "tx_paused"}', 0, 5); end if;
-  else
-    update send_settings set paused = true, paused_at = now(), paused_reason = why where workspace_id = p_ws and not paused;
-    if found then perform enqueue_job(p_ws, 'sending_note', 'campaigns_paused', '{"about": "campaigns_paused"}', 0, 5); end if;
-  end if;
-  if found then
-    insert into audit_log (workspace_id, action, target, data)
-    values (p_ws, case when p_tx then 'sending.tx_paused' else 'sending.paused' end, p_ws::text, jsonb_build_object(case when p_kind = 'bounced' then 'bounces' else 'complaints' end, bad, 'sent', sent));
-  end if;
-  return true;
+  -- Each kind is counted and paused by itself: what an app must send, what it sends as optional, and campaigns.
+  foreach grp in array case when p_tx then array['tx'] else array['optional', 'campaign'] end loop
+    -- Started again by hand: only what came after counts.
+    week := greatest(now() - interval '7 days', case grp when 'tx' then s.tx_resumed_at when 'campaign' then s.campaigns_resumed_at end);
+    select count(*), count(*) filter (where sent_at > now() - interval '1 day') into sent, day_sent
+    from email_messages where workspace_id = p_ws and sent_at > week and case when not tx then 'campaign' when tx_optional(tx_extra) then 'optional' else 'tx' end = grp;
+    select count(*), count(*) filter (where v.at > now() - interval '1 day') into bad, day_bad
+    from email_events v join email_messages m on m.id = v.message_id
+    where v.workspace_id = p_ws and v.kind = p_kind and v.at > week and case when not m.tx then 'campaign' when tx_optional(m.tx_extra) then 'optional' else 'tx' end = grp
+      and (p_kind <> 'bounced' or v.data->>'bounce' = 'hard');
+    if p_kind = 'bounced' then
+      over := (sent >= 200 and bad * 100 >= sent * 4) or (day_bad >= case grp when 'campaign' then 20 else 50 end and (grp = 'optional' or day_bad * 100 >= day_sent * 4));
+      why := format('Hard bounces reached %s of %s sent in 7 days', bad, sent);
+    else
+      over := (sent >= 500 and bad * 1000 >= sent * 2) or (day_bad >= case grp when 'campaign' then 5 else 10 end and (grp = 'optional' or day_bad * 1000 >= day_sent * 2));
+      why := format('Spam complaints reached %s of %s sent in 7 days', bad, sent);
+    end if;
+    continue when not over;
+    hit := true;
+    if grp = 'tx' then
+      update send_settings set tx_paused = true, tx_paused_at = now(), tx_paused_reason = why where workspace_id = p_ws and not tx_paused;
+    elsif grp = 'campaign' then
+      update send_settings set campaigns_paused = true, campaigns_paused_at = now(), campaigns_paused_reason = why where workspace_id = p_ws and not campaigns_paused;
+    else
+      update send_settings set paused = true, paused_at = now(), paused_reason = why where workspace_id = p_ws and not paused;
+    end if;
+    if found then
+      if grp = 'tx' then perform enqueue_job(p_ws, 'sending_note', 'tx_paused', '{"about": "tx_paused"}', 0, 5); end if;
+      if grp = 'campaign' then perform enqueue_job(p_ws, 'sending_note', 'campaigns_paused', '{"about": "campaigns_paused"}', 0, 5); end if;
+      insert into audit_log (workspace_id, action, target, data)
+      values (p_ws, case grp when 'tx' then 'sending.tx_paused' when 'campaign' then 'sending.campaigns_paused' else 'sending.paused' end, p_ws::text,
+        jsonb_build_object(case when p_kind = 'bounced' then 'bounces' else 'complaints' end, bad, 'sent', sent));
+    end if;
+  end loop;
+  return hit;
 end;
 $$;
 
@@ -800,8 +875,8 @@ begin
     return base || jsonb_build_object('reason', s.tx_paused_reason);
   elsif about = 'campaigns_paused' then
     select * into s from send_settings where workspace_id = p_ws;
-    if not coalesce(s.paused, false) then return null; end if;
-    return base || jsonb_build_object('reason', s.paused_reason);
+    if not coalesce(s.campaigns_paused, false) then return null; end if;
+    return base || jsonb_build_object('reason', s.campaigns_paused_reason);
   elsif about = 'campaign_held' then
     return (select base || jsonb_build_object('reason', c.paused_why, 'campaign', jsonb_build_object('id', e.id, 'name', e.name)) from campaigns c join emails e on e.id = c.email_id
       where c.email_id = (p_payload->>'email_id')::uuid and c.workspace_id = p_ws and c.paused and c.paused_why is not null);

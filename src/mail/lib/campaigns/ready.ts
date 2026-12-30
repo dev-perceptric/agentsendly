@@ -86,7 +86,7 @@ export function campaignParts(o: {
   const check = o.doc && blocks ? sendCheck(o.doc, "") : null;
   const gaps = o.doc && blocks ? unknownFields(emailText(o.doc), o.fields) : [];
   const stop = check?.stops[0] ?? (gaps.length ? `Your contacts don't have ${and(gaps.slice(0, 2))}` : "");
-  const design: Part = { key: "design", label: "Design", value: blocks ? "Ready" : "", ok: !!blocks && !stop, note: !blocks ? "Design the email" : stop || (check?.warns[0] ?? "") };
+  const design: Part = { key: "design", label: "Design", value: blocks && !stop ? "Ready" : "", ok: !!blocks && !stop, note: !blocks ? "Design the email" : stop || (check?.warns[0] ?? "") };
   return [to, subject, from, address, design];
 }
 

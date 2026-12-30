@@ -142,9 +142,10 @@ export const campaignSend =
       if (Date.now() >= until) return void (await again(1));
       const started = Date.now();
       const more = await call<boolean>(rpc, "campaigns_step", { p_ws: ws });
-      const batch = await call<Claimed[]>(rpc, "campaign_claim", { p_ws: ws, p_limit: Math.min(limit, 100) });
+      const batch = await call<Claimed[] | null>(rpc, "campaign_claim", { p_ws: ws, p_limit: Math.min(limit, 100) });
+      // Null: it only skipped people this time, and there may be more.
       if (!batch?.length) {
-        if (more) continue;
+        if (more || batch === null) continue;
         return;
       }
       limit = batch[0].per_second || limit;

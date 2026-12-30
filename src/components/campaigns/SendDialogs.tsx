@@ -30,7 +30,7 @@ export function SendDialog({ session, ws, c, setup, preview, later, onClose }: P
     setBusy(true);
     setError("");
     try {
-      const r = await postJson<{ status: string; people: number }>(session, "/api/campaigns", { workspaceId: ws.id, id: c.id, action: "send", ...(at ? { at: at.toISOString() } : {}) });
+      const r = await postJson<{ status: string; people: number }>(session, "/api/campaigns", { workspaceId: ws.id, id: c.id, action: "send", rev: c.draft_rev, ...(at ? { at: at.toISOString() } : {}) });
       campaignsChanged();
       toast(r.status === "scheduled" ? `Scheduled for ${fmtDateTime(at)}` : `Sending to ${people(r.people)}`);
       onClose();
