@@ -349,6 +349,7 @@ export default function Home() {
           </div>
           <div>
             <h4>More</h4>
+            <Link href="/blog">Blog</Link>
             <a href="#faq">FAQ</a>
             <Link href="/terms">Terms</Link>
             <Link href="/privacy">Privacy Policy</Link>

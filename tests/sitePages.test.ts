@@ -3,12 +3,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { POSTS } from "../src/content/blog";
 import { SITE_PAGES, siteUrls } from "../src/lib/sitePages";
 
 const SRC = join(import.meta.dirname, "../src");
 
 test("every address is on the public address", () => {
-  assert.deepEqual(siteUrls("https://agentsendly.com"), ["https://agentsendly.com/", "https://agentsendly.com/docs", "https://agentsendly.com/privacy", "https://agentsendly.com/terms"]);
+  const urls = siteUrls("https://agentsendly.com");
+  assert.deepEqual(urls.slice(0, SITE_PAGES.length), ["https://agentsendly.com/", "https://agentsendly.com/docs", "https://agentsendly.com/blog", "https://agentsendly.com/privacy", "https://agentsendly.com/terms"]);
+  for (const p of POSTS) assert.ok(urls.includes(`https://agentsendly.com/blog/${p.slug}`), p.slug);
 });
 
 test("every page exists and opens signed out", () => {

@@ -1,0 +1,4 @@
+[
+  { "slug": "best-transactional-email-services", "type": "list", "tools": ["postmark", "ses", "agentsendly", "resend", "mailgun"], "prop": "envelope", "tone": "yolk" },
+  { "slug": "sendgrid-alternatives", "type": "alternatives", "subject": "sendgrid", "others": ["agentsendly", "resend", "postmark", "mailgun"], "tone": "paper" }
+]

@@ -1,4 +1,6 @@
-// The pages search engines may list: open signed out, with something to read. Pure, so tests/sitePages.test.ts runs it.
-export const SITE_PAGES = ["/", "/docs", "/privacy", "/terms"] as const;
+import { POSTS } from "../content/blog/index.ts";
 
-export const siteUrls = (origin: string) => SITE_PAGES.map((path) => new URL(path, origin).href);
+// The pages search engines may list: open signed out, with something to read. Pure, so tests/sitePages.test.ts runs it.
+export const SITE_PAGES = ["/", "/docs", "/blog", "/privacy", "/terms"] as const;
+
+export const siteUrls = (origin: string) => [...SITE_PAGES, ...POSTS.map((p) => `/blog/${p.slug}`)].map((path) => new URL(path, origin).href);
