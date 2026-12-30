@@ -136,7 +136,7 @@ async function withRevs(sb: SupabaseClient, ws: string, list: CanvasRow[]): Prom
 /** An upload's note stays until it ends; what went wrong stays long enough to read. */
 const UPLOAD_NOTE_MS = 60_000;
 const UPLOAD_ERROR_MS = 6000;
-export type TxHead = { actions: React.ReactNode; notice: React.ReactNode; marketing: boolean };
+export type TxHead = { actions: React.ReactNode; notice: React.ReactNode; marketing: boolean; /** A campaign's design: where Back goes, and how its name is saved. */ campaign?: { back: () => void; rename: (name: string) => Promise<unknown> } };
 
 export function EmailCanvasPage({ sb, session, ws, role, navigate, groupId, pick, tx }: ViewProps & { groupId: string; pick?: string | null; tx?: TxHead }) {
   // "tx:<id>": the canvas holds one email. Its words change here; its name, sender and ID are on its own page.
@@ -145,14 +145,14 @@ export function EmailCanvasPage({ sb, session, ws, role, navigate, groupId, pick
   const group = useQuery(
     `email_group:${groupId}`,
     async () => {
-      const e = must(await sb.from("emails").select("id, name").eq("id", txId).eq("workspace_id", ws.id).eq("kind", "transactional").neq("status", "archived").maybeSingle()) as { id: string; name: string } | null;
+      const e = must(await sb.from("emails").select("id, name").eq("id", txId).eq("workspace_id", ws.id).in("kind", ["transactional", "broadcast"]).neq("status", "archived").maybeSingle()) as { id: string; name: string } | null;
       return e ? { id: groupId, name: e.name } : null;
     },
     { staleMs: 0 },
   );
   async function loadRows(): Promise<CanvasRow[]> {
     // The sample data fills the preview and the Data menu.
-    const r = await sb.from("emails").select("id, name, subject, preheader, status, doc, html, updated_at, sample_data").eq("workspace_id", ws.id).eq("id", txId).eq("kind", "transactional").neq("status", "archived");
+    const r = await sb.from("emails").select("id, name, subject, preheader, status, doc, html, updated_at, sample_data").eq("workspace_id", ws.id).eq("id", txId).in("kind", ["transactional", "broadcast"]).neq("status", "archived");
     return (must(r) ?? []) as unknown as CanvasRow[];
   }
   const rows = useQuery(`email_canvas:${groupId}`, async () => (await savesDone(), withRevs(sb, ws.id, await loadRows())), { staleMs: 0 });
@@ -376,8 +376,8 @@ export function EmailCanvasPage({ sb, session, ws, role, navigate, groupId, pick
     },
     [slots],
   );
-  const back = () => navigate("emails", "transactional");
-  const backLabel = "Emails";
+  const back = tx?.campaign?.back ?? (() => navigate("emails", "transactional"));
+  const backLabel = tx?.campaign ? "Campaign" : "Emails";
   const setMode = (m: ViewMode) => {
     setModeRaw(m);
     if (m !== "both") switchSide(m === "phone");
@@ -1842,7 +1842,7 @@ export function EmailCanvasPage({ sb, session, ws, role, navigate, groupId, pick
         <TopBar
           back={{ label: backLabel, onClick: back }}
           name={g.name}
-          onRename={(name) => void run(async () => (await editor.flush(), must(await sb.rpc("transactional_update", { p_ws: ws.id, p_id: txId, p_name: name, p_slug: null, p_archive: false })), void group.reload(), rows.reload(), invalidate(`tx_emails:${ws.id}`)))}
+          onRename={(name) => void run(async () => (await editor.flush(), await (tx?.campaign?.rename(name) ?? sb.rpc("transactional_update", { p_ws: ws.id, p_id: txId, p_name: name, p_slug: null, p_archive: false }).then(must)), void group.reload(), rows.reload(), invalidate(`tx_emails:${ws.id}`)))}
           undo={{ can: editor.canUndo, label: editor.undoLabel ?? null, run: () => historyGo("undo") }}
           redo={{ can: editor.canRedo, label: editor.redoLabel ?? null, run: () => historyGo("redo") }}
           onTools={setTools}

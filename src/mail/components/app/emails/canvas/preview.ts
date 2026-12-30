@@ -32,7 +32,7 @@ export const shownParts = (html: string, data: Record<string, unknown> | null | 
   return Object.keys(words).length ? applyConditions(html, words) : html;
 };
 
-export const docOf = (row: Pick<CanvasRow, "doc">): EmailDoc => readEmailDoc(row.doc ?? {}, { allowHtml: true });
+export const docOf = (row: Pick<CanvasRow, "doc"> & { preheader?: string | null }): EmailDoc => readEmailDoc(row.doc ?? { settings: { preheader: row.preheader ?? "" } }, { allowHtml: true });
 
 /** The email's own width: the builder's setting, or 600 for an email with no blocks. */
 export const widthOf = (row: Pick<CanvasRow, "doc">): number => (row.doc ? docOf(row).settings.width : 600);

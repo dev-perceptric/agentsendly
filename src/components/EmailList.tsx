@@ -109,7 +109,7 @@ export function EmailList({ sb, session, ws, role, navigate }: ViewProps) {
           <Loading />
         )
       ) : list.length ? (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[720px] border-collapse">
             <thead>
               <tr className="border-b border-line">

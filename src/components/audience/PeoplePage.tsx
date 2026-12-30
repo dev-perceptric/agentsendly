@@ -157,7 +157,7 @@ export function PeoplePage({ sb, ws, navigate, id }: ViewProps) {
         )
       ) : rows.length ? (
         <>
-          <div ref={top} className="overflow-x-auto">
+          <div ref={top} className="relative overflow-x-auto">
             <table className="w-full min-w-[720px] border-collapse">
               <thead>
                 <tr className="border-b border-line">

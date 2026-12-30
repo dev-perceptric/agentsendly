@@ -36,7 +36,7 @@ const COUNTS = [
 ];
 
 const FAQ = [
-  ["What is AgentSendly for?", "The emails your app sends to one person because something happened: receipts, sign-in codes, alerts, reminders. It isn’t for newsletters or cold email."],
+  ["What is AgentSendly for?", "Two kinds of email. The first is what your app sends to one person because something happened, like a receipt or a sign-in code. The second is a campaign, on a paid plan: one email to many people who asked to hear from you, like your monthly news. Cold email and bought lists aren’t allowed, because they hurt how well everyone’s email gets delivered."],
   ["Do I need my own domain?", "Not to try it. Until you add one, you can send to yourself and the people in your workspace. To write to anyone else, add a domain and the DNS records we list."],
   ["Can the same email go out twice?", "Give each email a key, like order-1042. If your app sends the same request again, you get the first answer back and nothing new goes out. Your code and your AI can both do this."],
   ["What happens when I reach my monthly limit?", "We email you at 80%. At 100%, new sends are refused with a clear error until the next month or a bigger plan. You’re never charged extra."],

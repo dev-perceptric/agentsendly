@@ -69,7 +69,7 @@ const SECTIONS: LegalSection[] = [
         <p>Don’t use AgentSendly to:</p>
         <ul className={LIST}>
           <li>break the law</li>
-          <li>send spam, cold email, newsletters or anything to a bought or collected list</li>
+          <li>send spam, cold email or anything to a bought or collected list. Campaigns go to people who asked to hear from you, or who are your customers.</li>
           <li>pretend to be someone else, or trick people into giving away passwords or money</li>
           <li>harass or threaten people, or send content that sexualizes children</li>
           <li>spread malware</li>

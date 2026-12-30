@@ -1,6 +1,6 @@
 # AgentSendly
 
-Transactional email: design it on a canvas, send it with one API call, see what happened to it. Next.js and Supabase, with Amazon SES for the sending. Audience holds the people a workspace may email: contacts, lists and segments.
+Email for apps: design it on a canvas, send it with one API call or as a campaign to many people, see what happened to it. Next.js and Supabase, with Amazon SES for the sending. Audience holds the people a workspace may email: contacts, lists and segments.
 
 ## Look
 - Warm paper, near-black ink, hairlines and one blue (`signal`), all from the tokens in `globals.css`. Blue marks the one thing that's on, live or chosen. Red, amber and green only tell a state.
@@ -34,6 +34,12 @@ Transactional email: design it on a canvas, send it with one API call, see what 
 - One address is one contact in a workspace. Whether they're subscribed is read from `mail.suppressions` alone, never stored on the contact, and no import ever unblocks an address.
 - A segment's rule becomes SQL in `mail.segment_sql`, from a fixed list of kinds, with every value quoted. A new kind goes there, in `src/mail/lib/contacts/rules.ts` and in `tests/pg/audience.pg.ts`.
 - Bought and collected lists are refused, by the screen and by `mail.contacts_import`.
+
+## Campaigns
+- A campaign is a `mail.emails` row of kind `broadcast` plus its `mail.campaigns` row (`005_campaigns.sql`). Its page is `src/components/campaigns`, and its checklist is `src/mail/lib/campaigns/ready.ts`. The database checks the same again in `mail.campaign_check`.
+- Nobody gets a campaign twice: one row per address, unique in the workspace. Each person counts as one email in the plan, and one who is skipped is given back.
+- Campaigns need a paid plan, a verified domain and a postal address, and every one has an unsubscribe link. They have a day limit of their own and go after transactional email, so a receipt never waits for them.
+- Too many bounces or complaints hold a workspace's campaigns only. Its transactional email keeps going.
 
 ## API and MCP
 - The REST API is described once, in `src/mail/lib/api/spec.ts`. The MCP tools, the OpenAPI file and the guide at `/docs` are made from it. A new action is a new route there, then a line in `src/lib/api/mcpTools.ts`.

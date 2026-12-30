@@ -109,7 +109,7 @@ export function AudienceHome({ sb, ws, navigate }: ViewProps) {
           <Loading />
         )
       ) : started ? (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[640px] border-collapse">
             <thead>
               <tr className="border-b border-line">
