@@ -1,6 +1,6 @@
 # AgentSendly
 
-Transactional email: design it on a canvas, send it with one API call, see what happened to it. Next.js and Supabase, with Amazon SES for the sending. No newsletters, campaigns or contact lists.
+Transactional email: design it on a canvas, send it with one API call, see what happened to it. Next.js and Supabase, with Amazon SES for the sending. Audience holds the people a workspace may email: contacts, lists and segments.
 
 ## Look
 - Warm paper, near-black ink, hairlines and one blue (`signal`), all from the tokens in `globals.css`. Blue marks the one thing that's on, live or chosen. Red, amber and green only tell a state.
@@ -29,6 +29,11 @@ Transactional email: design it on a canvas, send it with one API call, see what 
 - An email must never go out twice. SES has no idempotency key, so a send that may have gone is never tried again (`src/mail/lib/email/ses.ts`). A change there adds a case to `tests/ses.test.ts`.
 - Caps, blocked addresses, the test sender and the domain check are in the database, so every way in gets them. A plan's numbers are in `src/lib/plans.ts` and in `mail.tx_month_cap`; a test keeps them the same.
 - `worker` and `relay` run as they are with Node: import with the `.ts` ending, no `@/`, and no enums.
+
+## Audience
+- One address is one contact in a workspace. Whether they're subscribed is read from `mail.suppressions` alone, never stored on the contact, and no import ever unblocks an address.
+- A segment's rule becomes SQL in `mail.segment_sql`, from a fixed list of kinds, with every value quoted. A new kind goes there, in `src/mail/lib/contacts/rules.ts` and in `tests/pg/audience.pg.ts`.
+- Bought and collected lists are refused, by the screen and by `mail.contacts_import`.
 
 ## API and MCP
 - The REST API is described once, in `src/mail/lib/api/spec.ts`. The MCP tools, the OpenAPI file and the guide at `/docs` are made from it. A new action is a new route there, then a line in `src/lib/api/mcpTools.ts`.
