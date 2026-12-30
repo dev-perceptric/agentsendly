@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "API guide · AgentSendly", descripti
 // The addresses shown are this server's own.
 export const dynamic = "force-dynamic";
 
-const GROUPS: ApiGroup[] = ["Emails", "Blocked", "Webhooks", "Logs", "Account"];
+const GROUPS: ApiGroup[] = ["Emails", "Contacts", "Blocked", "Webhooks", "Logs", "Account"];
 const STATUSES: [string, string][] = [
   ["queued", "Accepted and waiting to go, or scheduled."],
   ["sending", "On its way to the mail service."],

@@ -5,7 +5,7 @@
 export type ApiType = "string" | "integer" | "boolean" | "object" | "array";
 export type ApiParam = { name: string; in: "query" | "path" | "header"; type: ApiType; required?: boolean; description: string };
 export type ApiField = { name: string; type: ApiType; required?: boolean; description: string };
-export type ApiGroup = "Emails" | "Blocked" | "Webhooks" | "Logs" | "Account";
+export type ApiGroup = "Emails" | "Contacts" | "Blocked" | "Webhooks" | "Logs" | "Account";
 export type ApiRoute = {
   method: "GET" | "POST" | "PATCH" | "DELETE";
   path: string;
@@ -100,6 +100,37 @@ export const API_ROUTES: ApiRoute[] = [
   },
   { method: "GET", path: "/api/v1/emails/sends/{id}", group: "Emails", scope: "emails:read", summary: "Retrieve a send, with its data and events", params: [ID("send")], answer: { status: HTTP.ok, example: SEND_STATE } },
   { method: "DELETE", path: "/api/v1/emails/sends/{id}", group: "Emails", scope: "emails:send", summary: "Cancel a queued send", params: [ID("send")], answer: { status: HTTP.ok, example: { id: SEND_ANSWER.id, status: "canceled" } } },
+  // Contacts
+  {
+    method: "GET", path: "/api/v1/contacts", group: "Contacts", scope: "contacts:read", summary: "List contacts, by address",
+    params: [
+      { name: "list", in: "query", type: "string", description: "Only the people on this list, by its ID." },
+      { name: "email", in: "query", type: "string", description: "Only this address." },
+      { name: "cursor", in: "query", type: "string", description: "The next_cursor from the previous page." },
+      { name: "limit", in: "query", type: "integer", description: "1 to 500." },
+    ],
+    answer: { status: HTTP.ok, example: { data: [{ id: "4b1e…", email: "ana@example.com", first_name: "Ana", last_name: "Ruiz", company: "Acme", title: null, fields: { plan: "pro" }, subscribed: true, created_at: "2026-12-15T10:00:00Z" }], next_cursor: null } },
+  },
+  {
+    method: "POST", path: "/api/v1/contacts", group: "Contacts", scope: "contacts:write", summary: "Add or update up to 1,000 contacts",
+    body: [
+      { name: "contacts", type: "array", required: true, description: "People, each with an email and any of first_name, last_name, company, title, fields (your own values, up to 50) and unsubscribed: true. A person already there is updated, and a blank value changes nothing. unsubscribed blocks the address; nothing here unblocks one." },
+      { name: "list", type: "string", description: "A list's ID, from GET /api/v1/lists. Everyone in the call is put on it." },
+    ],
+    example: { contacts: [{ email: "ana@example.com", first_name: "Ana", fields: { plan: "pro" } }] },
+    answer: { status: HTTP.created, example: { added: 1, updated: 0, unsubscribed: 0, skipped: 0 } },
+    errors: ["invalid_fields"],
+  },
+  {
+    method: "DELETE", path: "/api/v1/contacts", group: "Contacts", scope: "contacts:write", summary: "Delete a contact",
+    params: [{ name: "email", in: "query", type: "string", required: true, description: "The contact's address. If they unsubscribed, that is kept." }],
+    answer: { status: HTTP.ok, example: { deleted: true, email: "ana@example.com" } },
+  },
+  {
+    method: "GET", path: "/api/v1/lists", group: "Contacts", scope: "contacts:read", summary: "List your contact lists",
+    answer: { status: HTTP.ok, example: { data: [{ id: "8d2f…", name: "Newsletter", contacts: 1204, created_at: "2026-12-15T10:00:00Z" }] } },
+  },
+  // Blocked
   {
     method: "GET", path: "/api/v1/suppressions", group: "Blocked", scope: "blocked:read", summary: "List blocked addresses",
     params: [

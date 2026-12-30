@@ -2,6 +2,7 @@
 
 export const SCOPE_GROUPS = [
   { label: "Emails", scopes: ["emails:send", "emails:read"] },
+  { label: "Contacts", scopes: ["contacts:read", "contacts:write"] },
   { label: "Blocked addresses", scopes: ["blocked:read", "blocked:write"] },
   { label: "Webhooks", scopes: ["webhooks:read", "webhooks:write"] },
 ] as const;

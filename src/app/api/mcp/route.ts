@@ -11,6 +11,8 @@ import * as send from "../v1/emails/send/route";
 import * as batch from "../v1/emails/send-batch/route";
 import * as sends from "../v1/emails/sends/route";
 import * as sendOne from "../v1/emails/sends/[id]/route";
+import * as contacts from "../v1/contacts/route";
+import * as lists from "../v1/lists/route";
 import * as blocked from "../v1/suppressions/route";
 import * as webhooks from "../v1/webhooks/route";
 import * as hookEvents from "../v1/webhook-events/route";
@@ -28,6 +30,8 @@ const ROUTES: Record<string, Partial<Record<Call["method"], Handler>>> = {
   "/api/v1/emails/send-batch": batch,
   "/api/v1/emails/sends": sends,
   "/api/v1/emails/sends/{id}": sendOne,
+  "/api/v1/contacts": contacts,
+  "/api/v1/lists": lists,
   "/api/v1/suppressions": blocked,
   "/api/v1/webhooks": webhooks,
   "/api/v1/webhook-events": hookEvents,
