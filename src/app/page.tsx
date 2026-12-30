@@ -254,7 +254,7 @@ export default function Home() {
           <div className="in px">
             <div className="two">
               <h2>Pay for the emails you send.</h2>
-              <p>Every paid plan has every feature, and Free has all but sending campaigns. The price changes only with your volume, and we never bill you for going over.</p>
+              <p>Every paid plan has every feature, and Free has all but sending campaigns and running automations. The price changes only with your volume, and we never bill you for going over.</p>
             </div>
             <Plans />
             <div className="rate">

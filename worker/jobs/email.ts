@@ -3,7 +3,7 @@
 //         one, or to Resend in one batch call (src/mail/lib/email/senders.ts picks), then records each answer. Runs
 //         about 50 seconds, then queues the next round if more wait. A rate limit ends the round and the rest go back
 //         in line without using a try.
-//   campaign_send: the same for a workspace's campaigns, in the bulk lane, on its own so they never hold back a receipt.
+//   campaign_send: the same for a workspace's automations and campaigns, in the bulk lane, on its own so they never hold back a receipt.
 //   domain_check: makes the domain's SES identity and MAIL FROM and checks every DNS record; or does it on Resend, when
 //         the server has no SES keys.
 //   domain_remove: deletes a removed domain from SES and Resend, unless it was added again.
@@ -125,8 +125,9 @@ export const send =
   };
 
 /**
- * A workspace's campaigns (005_campaigns.sql), always in the bulk lane, so receipts go first. Each time round, one step
- * (start what's due, queue the next few thousand people, finish) and one second's worth of emails.
+ * A workspace's automations (006_automations.sql) and campaigns (005_campaigns.sql), always in the bulk lane, so receipts
+ * go first. Each time round, one step of each (move people on; start what's due, queue the next few thousand people,
+ * finish) and one second's worth of emails, the automations' before any campaign's.
  */
 export const campaignSend =
   (rpc: Rpc, o: SendOpts): Handler =>
@@ -141,11 +142,14 @@ export const campaignSend =
     while (!signal.aborted) {
       if (Date.now() >= until) return void (await again(1));
       const started = Date.now();
+      const p = { p_ws: ws, p_limit: Math.min(limit, 100) };
+      const moving = await call<boolean>(rpc, "automations_step", { p_ws: ws });
       const more = await call<boolean>(rpc, "campaigns_step", { p_ws: ws });
-      const batch = await call<Claimed[] | null>(rpc, "campaign_claim", { p_ws: ws, p_limit: Math.min(limit, 100) });
+      const auto = await call<Claimed[] | null>(rpc, "automation_claim", p);
+      const batch = auto?.length ? auto : await call<Claimed[] | null>(rpc, "campaign_claim", p);
       // Null: it only skipped people this time, and there may be more.
       if (!batch?.length) {
-        if (more || batch === null) continue;
+        if (moving || more || auto === null || batch === null) continue;
         return;
       }
       limit = batch[0].per_second || limit;

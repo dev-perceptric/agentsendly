@@ -130,6 +130,19 @@ export const API_ROUTES: ApiRoute[] = [
     method: "GET", path: "/api/v1/lists", group: "Contacts", scope: "contacts:read", summary: "List your contact lists",
     answer: { status: HTTP.ok, example: { data: [{ id: "8d2f…", name: "Newsletter", contacts: 1204, created_at: "2026-12-15T10:00:00Z" }] } },
   },
+  {
+    method: "POST", path: "/api/v1/events", group: "Contacts", scope: "contacts:write", summary: "Tell your automations that something happened",
+    params: [{ name: "Idempotency-Key", in: "header", type: "string", description: "Repeating a key within 30 days returns the original answer and starts nothing." }],
+    body: [
+      { name: "name", type: "string", required: true, description: "What happened, like trial_started. Letters, digits, dots, dashes and underscores, up to 60." },
+      { name: "email", type: "string", required: true, description: "Whom it happened to. Someone new is added to your contacts." },
+      { name: "properties", type: "object", description: "Up to 50 values, like { plan: \"pro\" }. The automation's emails and conditions can use them." },
+      { name: "contact", type: "object", description: "What to keep on the contact: any of first_name, last_name, company, title and fields. A blank value never clears one." },
+    ],
+    example: { name: "trial_started", email: "ana@example.com", properties: { plan: "pro", days_left: 14 }, contact: { first_name: "Ana" } },
+    answer: { status: HTTP.accepted, example: { id: "c41f…", name: "trial_started", email: "ana@example.com", started: 1, repeat: false, test: false } },
+    errors: ["invalid_fields"],
+  },
   // Blocked
   {
     method: "GET", path: "/api/v1/suppressions", group: "Blocked", scope: "blocked:read", summary: "List blocked addresses",

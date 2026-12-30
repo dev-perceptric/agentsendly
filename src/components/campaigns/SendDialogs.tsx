@@ -80,7 +80,7 @@ export function SendDialog({ session, ws, c, setup, preview, later, onClose }: P
 }
 
 /** A test to people in the workspace. */
-export function TestDialog({ sb, session, ws, c, onClose }: Props) {
+export function TestDialog({ sb, session, ws, c, onClose }: Omit<Props, "c"> & { c: Pick<Campaign, "id"> }) {
   const team = useQuery(`campaign_team:${ws.id}`, async () => must(await sb.rpc("workspace_people", { p_ws: ws.id })) as { id: string; email: string }[]);
   const me = session.user?.email?.toLowerCase() ?? "";
   const [to, setTo] = useState([me]);

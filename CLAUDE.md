@@ -1,6 +1,6 @@
 # AgentSendly
 
-Email for apps: design it on a canvas, send it with one API call or as a campaign to many people, see what happened to it. Next.js and Supabase, with Amazon SES for the sending. Audience holds the people a workspace may email: contacts, lists and segments.
+Email for apps: design it on a canvas, send it with one API call as a campaign to many people, or in an automation, see what happened to it. Next.js and Supabase, with Amazon SES for the sending. Audience holds the people a workspace may email: contacts, lists and segments.
 
 ## Look
 - Warm paper, near-black ink, hairlines and one blue (`signal`), all from the tokens in `globals.css`. Blue marks the one thing that's on, live or chosen. Red, amber and green only tell a state.
@@ -41,6 +41,14 @@ Email for apps: design it on a canvas, send it with one API call or as a campaig
 - Nobody gets a campaign twice: one row per address, unique in the workspace. Each person counts as one email in the plan, and one who is skipped is given back.
 - Campaigns need a paid plan, a verified domain and a postal address, and every one has an unsubscribe link. They have a day limit of their own and go after transactional email, so a receipt never waits for them.
 - Too many bounces or complaints hold a workspace's campaigns only. Its transactional email keeps going.
+
+## Automations
+- An automation is a trigger and steps (`006_automations.sql`). The database runs it: `mail.automations_step` moves people on, and `mail.automation_claim` hands their emails to the worker's `campaign_send` job, before any campaign's.
+- `mail.automation_advance` is where a step happens. Its change, its log line and its message are one transaction, and a message's key is the run and the step. Keep it that way: it's what stops a second copy.
+- A `raise exception` in there pauses the automation with those words and tells the owners. Anything else is tried again five times for that one person.
+- Publishing freezes a version and a copy of each email. People inside finish the version they started. An email that didn't change keeps its copy, and its results.
+- Its emails are `mail.emails` rows of kind `journey`, and they follow the campaign rules: paid plan, address, unsubscribe link, day limit, pause.
+- A new kind of step goes in `mail.automation_flow`, `automation_check` and `automation_advance`, in `src/mail/lib/automations` (`steps.ts`, `ready.ts`), in `Flow.tsx` and `StepPanel.tsx`, and in `tests/pg/automations.pg.ts`.
 
 ## API and MCP
 - The REST API is described once, in `src/mail/lib/api/spec.ts`. The MCP tools, the OpenAPI file and the guide at `/docs` are made from it. A new action is a new route there, then a line in `src/lib/api/mcpTools.ts`.

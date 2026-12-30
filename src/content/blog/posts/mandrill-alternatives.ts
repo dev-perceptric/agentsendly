@@ -61,7 +61,7 @@ export const post: PostFile = {
         "AgentSendly is an email service for apps, with a visual editor at the center and an API, SMTP and an MCP server around it. It keeps the part of Mandrill that people miss most when they move to a developer tool: somebody in marketing can open the order email, change a sentence and be done.",
         "The code side stays small. Your app sends the template’s values, such as `{{first_name}}` and `{{total}}`, and the send is refused if one is absent. Mandrill users who’ve seen an unfilled merge tag reach a customer will appreciate that.",
         "Cost is easy to compare. 10,000 emails are $15 and 50,000 are $39, against $40 and $60 for Mandrill with Standard. Contacts, segments and campaigns are included from the $15 plan, so a simple newsletter can come along as well.",
-        "Mailchimp does far more for marketing, though. AgentSendly has no automations, no sign-up forms and no SMS, so a team that relies on customer journeys should keep a marketing tool. If you use Mandrill’s inbound email for more than replies, that needs another home too. The free plan covers 100 emails a month, and at your limit sending pauses until you upgrade or a new month begins.",
+        "Mailchimp does far more for marketing, though. AgentSendly has automations for email, but no sign-up forms and no SMS, so a team whose customer journeys use those should keep a marketing tool. If you use Mandrill’s inbound email for more than replies, that needs another home too. The free plan covers 100 emails a month, and at your limit sending pauses until you upgrade or a new month begins.",
       ],
       features: [
         ["Visual editor and reusable templates", "Free"],
@@ -290,7 +290,7 @@ export const post: PostFile = {
           list: [
             "**Keep Mailchimp and move the receipts.** Standard at $20 plus Postmark Basic at $15 comes to $35. You save $5, or more if you no longer need Standard and can step down to a smaller Mailchimp plan.",
             "**Use two smaller tools.** MailerLite Comfort at $12 plus Postmark Basic at $15 comes to $27. Forms and automations are included, and the two kinds of email stay well apart.",
-            "**Put both in one account.** Brevo Starter is $17 for 10,000 emails, which covers the receipts and up to 2,000 newsletter emails. AgentSendly is $15 for the same amount if you don’t need forms or automations.",
+            "**Put both in one account.** Brevo Starter is $17 for 10,000 emails, which covers the receipts and up to 2,000 newsletter emails. AgentSendly is $15 for the same amount if you don’t need forms.",
           ],
         },
         { p: "The savings are between $5 and $25 a month here. That’s pleasant and not urgent, so a small shop can wait for a slow season. At 100,000 receipts, going to SendGrid or Resend saves about $65, and the move pays for itself much sooner." },

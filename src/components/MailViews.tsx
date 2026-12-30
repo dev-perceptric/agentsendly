@@ -8,6 +8,9 @@ import { KeysPanel } from "@/mail/components/app/views/ApiKeys";
 import { WebhooksPage } from "@/mail/components/app/views/WebhooksPage";
 import { AudienceHome } from "./audience/AudienceHome";
 import { PeoplePage } from "./audience/PeoplePage";
+import { AutomationDesign } from "./automations/AutomationDesign";
+import { AutomationList } from "./automations/AutomationList";
+import { AutomationPage } from "./automations/AutomationPage";
 import { CampaignDesign } from "./campaigns/CampaignDesign";
 import { CampaignList } from "./campaigns/CampaignList";
 import { CampaignPage } from "./campaigns/CampaignPage";
@@ -24,6 +27,9 @@ export const PeopleView = ({ id }: { id: string }) => <MailScreen id={id}>{(p) =
 export const CampaignsView = () => <MailScreen>{(p) => <CampaignList {...p} />}</MailScreen>;
 export const CampaignView = ({ id }: { id: string }) => <MailScreen id={id}>{(p) => <CampaignPage key={id} {...p} />}</MailScreen>;
 export const CampaignDesignView = ({ id }: { id: string }) => <MailScreen id={id}>{(p) => <CampaignDesign key={id} {...p} />}</MailScreen>;
+export const AutomationsView = () => <MailScreen>{(p) => <AutomationList {...p} />}</MailScreen>;
+export const AutomationView = ({ id }: { id: string }) => <MailScreen id={id}>{(p) => <AutomationPage key={id} {...p} />}</MailScreen>;
+export const AutomationDesignView = ({ id, email }: { id: string; email: string }) => <MailScreen id={id}>{(p) => <AutomationDesign key={email} {...p} email={email} />}</MailScreen>;
 export const LogsView = ({ send }: { send?: string }) => <MailScreen id={send}>{(p) => <LogsPage {...p} send={send} />}</MailScreen>;
 export const DomainsView = ({ open, adding }: { open?: string; adding?: true }) => <MailScreen id={open}>{(p) => <Domains {...p} open={open} adding={adding} />}</MailScreen>;
 

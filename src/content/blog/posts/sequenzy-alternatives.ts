@@ -252,7 +252,7 @@ export const post: PostFile = {
             head: ["Service", "A month", "How it’s worked out"],
             rows: [
               ["Sequenzy", "$49", "60,000-email plan"],
-              ["AgentSendly", "$39", "50,000-email plan, no sequences"],
+              ["AgentSendly", "$39", "50,000-email plan, automations included"],
               ["Plunk", "€40", "40,000 at €0.001"],
               ["Brevo", "$97", "Standard at 50,000, with automation"],
               ["Loops", "$99", "10,000 subscribed contacts"],

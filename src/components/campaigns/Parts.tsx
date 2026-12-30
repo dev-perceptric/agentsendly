@@ -13,7 +13,9 @@ import { campaignsChanged, usePreview, type Campaign } from "./shared";
 // A draft's settings, one ruled row for each part: a square that fills when it's done, what it's set to, and its form
 // when it's open. The rows are the checklist too.
 
-type Shared = Pick<ViewProps, "sb" | "ws" | "navigate"> & { c: Campaign; setup: Setup; audience: Overview; close: () => void };
+/** What an email's own forms need: a campaign's, or one in an automation. */
+export type EmailForm = Pick<ViewProps, "sb" | "ws" | "navigate"> & { c: Pick<Campaign, "id" | "subject" | "preheader" | "from_name" | "from_email" | "reply_to">; setup: Setup; close: () => void };
+type Shared = Omit<EmailForm, "c"> & { c: Campaign; audience: Overview };
 
 export function Parts({ parts, open, onOpen, ...rest }: Omit<Shared, "close"> & { parts: Part[]; open: PartKey | null; onOpen: (k: PartKey | null) => void }) {
   const close = () => onOpen(null);
@@ -83,7 +85,7 @@ function Foot({ busy, error, disabled = false, onSave, close, children }: { busy
     </>
   );
 }
-const put = (p: Shared, values: object) => async () => must(await p.sb.rpc("campaign_save", { p_ws: p.ws.id, p_id: p.c.id, p_values: values }));
+const put = (p: EmailForm, values: object) => async () => must(await p.sb.rpc("campaign_save", { p_ws: p.ws.id, p_id: p.c.id, p_values: values }));
 
 const L = "l:";
 const S = "s:";
@@ -137,7 +139,7 @@ function ToForm(p: Shared) {
   );
 }
 
-function SubjectForm(p: Shared) {
+export function SubjectForm(p: EmailForm) {
   const [subject, setSubject] = useState(p.c.subject);
   const [preheader, setPreheader] = useState(p.c.preheader ?? "");
   const s = useSave(p.close);
@@ -161,7 +163,7 @@ function SubjectForm(p: Shared) {
   );
 }
 
-function FromForm(p: Shared) {
+export function FromForm(p: EmailForm) {
   const domains = useSendingDomains(p.sb, p.ws.id);
   const now = p.c.from_email || p.setup.from_email || "";
   const [name, setName] = useState(p.c.from_name || p.setup.from_name || p.ws.name);
@@ -208,12 +210,12 @@ function FromForm(p: Shared) {
   );
 }
 
-function AddressForm(p: Shared) {
+export function AddressForm(p: Pick<EmailForm, "sb" | "ws" | "setup" | "close">) {
   const [address, setAddress] = useState(p.setup.address ?? "");
   const s = useSave(p.close);
   return (
     <div className="flex max-w-lg flex-col gap-4">
-      <Field label="Shown at the bottom of every campaign">
+      <Field label="Shown at the bottom of every campaign and automation email">
         <TextArea autoFocus rows={3} value={address} maxLength={300} onChange={(e) => setAddress(e.target.value)} placeholder={"14 Elm Street\nPortland, OR 97201, USA"} aria-label="Postal address" />
       </Field>
       <Foot {...s} disabled={!address.trim()} onSave={() => void s.save(async () => must(await p.sb.rpc("sender_address_save", { p_ws: p.ws.id, p_address: address })))} close={p.close} />

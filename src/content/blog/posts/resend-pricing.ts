@@ -72,7 +72,7 @@ export const post: PostFile = {
         "Resend has nothing between free and $20. AgentSendly’s first paid plan costs $15 for 10,000 emails, so an app sending 6,000 a month would save $5. That’s a modest sum, and above 10,000 the saving disappears: 50,000 emails are $39 here and $20 at Resend.",
         "The stronger argument is who can change an email. With React Email, templates live in your code, which developers love and everyone else has to ask about. AgentSendly keeps the design in a visual editor, and your app sends only the data, like `{{plan_name}}`. A support lead can correct a sentence without waiting for a release.",
         "Newsletters change the sums too. Campaigns are included from the $15 plan and draw on the same monthly emails, with no separate charge for contacts. A product with 4,000 subscribers and one monthly update would use 4,000 of its 10,000. On Resend, 4,000 contacts need the $40 marketing plan.",
-        "Resend is the more mature choice for developers, with official code libraries that AgentSendly doesn’t have, a free plan thirty times the size, and automations for multi-step messages.",
+        "Resend is the more mature choice for developers, with official code libraries that AgentSendly doesn’t have, and a free plan thirty times the size that includes automations.",
       ],
       features: [
         ["Visual editor with data fields", "Free"],

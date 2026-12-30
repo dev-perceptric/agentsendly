@@ -33,9 +33,47 @@ export const EMAIL: Feature[] = [
       ["Can I try campaigns on the Free plan?", "You can build one and send tests to people in your workspace. Sending to your contacts needs a paid plan."],
       ["Why do I have to add a postal address?", "Laws in many countries, including CAN-SPAM in the United States, ask for one in marketing email. You add it once and it goes in each campaign."],
       ["Can I send to a list I bought?", "No. People on a bought list never asked to hear from you, so many of them report the email as spam, and that hurts how well your other emails arrive. Importing one is refused."],
-      ["Can I run an A/B test?", "Not yet. For now, you can send to one segment first, see how it does, and then send a second version to the rest."],
+      ["Can I run an A/B test?", "In an automation, yes. For a campaign, you can send to one segment first, see how it does, and then send a second version to the rest."],
     ],
     related: ["segments", "email-editor", "analytics"],
+  },
+  {
+    slug: "automations", name: "Automations", menu: "Emails that send themselves", group: "Email", icon: "loop",
+    title: "The right email, at the moment it helps.",
+    lead: "Someone signs up, a trial is about to end, or a card is declined. Set up the emails once, and each person gets them at their own pace while you get on with your day.",
+    seo: { title: "Email automations for apps and shops", description: "Send a welcome series, trial reminders or a nudge about a failed payment. Start it from a list, an event or a click, and see how each email did." },
+    demo: { id: "flow", title: "See where each person goes.", text: "An automation is a list of steps, from top to bottom. This one waits to see if someone clicks, then sends the email that fits. Pick a path to follow it." },
+    points: {
+      title: "Set it up without worrying.",
+      items: [
+        { title: "Start from a ready-made one", text: "There are 8 to pick from, including a welcome series, a trial that’s ending and a failed payment. The emails are written, so you add your links and the details only you know." },
+        { title: "Each step happens once", text: "Every step is saved together with the email it sends. If something restarts halfway, people carry on from where they were, without a second copy." },
+        { title: "People leave when it’s right", text: "Someone pays, so the reminders stop. Pick the event that ends an automation early, and anyone who unsubscribes is taken out as well." },
+        { title: "Change it while it runs", text: "Edit the steps whenever you like. People already inside finish the version they started, and everyone after them gets the new one." },
+      ],
+    },
+    more: { id: "event", title: "Your app says what happened.", text: "An event is a short message from your app, like “this trial has started.” One request is enough. What you send along, like the plan’s name, can go in the emails or decide which path someone takes." },
+    steps: {
+      title: "From an idea to live.",
+      items: [
+        { title: "Pick what starts it", text: "Someone joins a list, your app sends an event, or a person clicks a link in one of your emails." },
+        { title: "Add your steps", text: "Send an email, wait a few days, or split people into two paths. Each step tells you what it still needs, so nothing gets missed." },
+        { title: "Go live and watch", text: "See who’s inside, which step they’re on, and how many people opened and clicked each email." },
+      ],
+    },
+    facts: {
+      title: "Good to know before you start",
+      text: "Automations follow the same rules as campaigns, because they reach people over time and those people need a way out.",
+      rows: [["Plan", "Any paid plan. Building and testing is free"], ["Automations", "100"], ["Steps in one", "50"], ["Longest wait", "365 days"], ["What it uses", "1 email for each one sent"], ["Unsubscribe link", "In every email"], ["Events", "Up to 1,200 a minute for each key"]],
+    },
+    faq: [
+      ["What happens to people already on my list?", "They stay as they are. An automation starts for people who join after it goes live, so an old list won’t suddenly get a welcome email."],
+      ["Can someone get the same series twice?", "Only if you allow it. By default, a person goes through once. For things that can happen again, like a failed payment, you can let them back in after a number of days."],
+      ["Can I test two versions?", "Yes. An A/B split sends part of your people one way and the rest the other. Then you can compare how each email did and keep the one you like."],
+      ["Does it send texts or push messages?", "No, it’s for email. A webhook step can tell your own app when someone reaches a point, and your app can take it from there."],
+    ],
+    docs: "events",
+    related: ["segments", "campaigns", "email-api"],
   },
   {
     slug: "transactional-email", name: "Transactional email", menu: "Receipts, codes and alerts", group: "Email", icon: "send",

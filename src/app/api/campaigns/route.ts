@@ -10,7 +10,7 @@ import { isUuid } from "@/mail/lib/uuid";
 // Sending a campaign, from the app: the design is built here, then handed to the database, which checks the rest and
 // queues it (005_campaigns.sql).
 //   POST { workspaceId, id, action: "send", rev, at?: ISO time } → { status, people }
-//   POST { workspaceId, id, action: "test", to: [addresses] } → { sent: [{ id, to }] }
+//   POST { workspaceId, id, action: "test", to: [addresses] } → { sent: [{ id, to }] }, for an automation's email too
 
 type Row = { doc: unknown; subject: string; draft_rev: number; status: string; sample_data: Record<string, unknown> | null };
 const must = <T>(r: { data: T; error: { message: string; code?: string } | null }): T => {
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   const db = serviceClient();
   if (!db) return bad("The server is not set up for this.", 500);
   try {
-    const e = must(await db.from("emails").select("doc, subject, draft_rev, status, sample_data").eq("workspace_id", ws).eq("id", id).eq("kind", "broadcast").maybeSingle()) as Row | null;
+    const e = must(await db.from("emails").select("doc, subject, draft_rev, status, sample_data").eq("workspace_id", ws).eq("id", id).in("kind", b.action === "test" ? ["broadcast", "journey"] : ["broadcast"]).maybeSingle()) as Row | null;
     if (!e) return bad("Campaign not found.", 404);
     if (e.status !== "draft") return bad("This campaign is not a draft anymore.", 409);
     // What the person looked at is what goes: a change since, to who gets it or to the email, has to be seen first.

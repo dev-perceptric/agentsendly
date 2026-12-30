@@ -61,6 +61,58 @@ function Campaign() {
   );
 }
 
+const PATHS = {
+  Clicked: { note: "Opened your pricing page", mail: { subject: "Not sure which plan fits?", text: "Tell us how you’d use it, and we’ll say which one makes sense.", button: "Compare the plans" } },
+  "Didn’t click": { note: "Two days went by", mail: { subject: "Your trial is about to end", text: "One last reminder. Choosing a plan takes about a minute.", button: "Choose a plan" } },
+} satisfies Record<string, { note: string; mail: { subject: string; text: string; button: string } }>;
+type Way = keyof typeof PATHS;
+function FlowDemo() {
+  const [on, setOn] = useState<Way>("Clicked");
+  const w = PATHS[on];
+  return (
+    <Pan className="ft-pan">
+      <Picks label="Path" all={Object.keys(PATHS) as Way[]} on={on} pick={setOn} />
+      <div className="ft-two" aria-live="polite">
+        <div className="tl">
+          <Chip icon="code" tone="b">
+            trial_ending
+          </Chip>
+          <u className="on" />
+          <Chip icon="mail">Your trial ends in 3 days</Chip>
+          <u className="on" />
+          <Chip icon="cal">Wait for a click, up to 2 days</Chip>
+          <u className="on" />
+          <Chip icon={on === "Clicked" ? "check" : "x"}>{w.note}</Chip>
+          <u className="on" />
+          <Chip icon="mail" tone="g">
+            Sent
+          </Chip>
+        </div>
+        <Sample {...w.mail} />
+      </div>
+    </Pan>
+  );
+}
+
+const EventDemo = ({ app }: { app: string }) => (
+  <Pan className="ft-pan">
+    <div className="th">
+      <Json
+        code={`POST ${app.replace(/^https?:\/\//, "")}/api/v1/events
+{
+  "name": "trial_started",
+  "email": "ana@example.com",
+  "properties": {
+    "plan": "Pro",
+    "days_left": 14
+  }
+}`}
+      />
+      <Sample subject="Welcome to Pro, Ana" text="You have 14 days to look around. Here’s a good place to start." button="Set up your account" />
+    </div>
+  </Pan>
+);
+
 const MOMENTS = {
   "Order paid": { data: '{ "order": "1042", "total": "$18.00" }', icon: "check", mail: { subject: "Your receipt for order 1042", text: "Thanks, Ana. We’re packing it now.\n\nTotal: $18.00", button: "View your order" } },
   "Code asked for": { data: '{ "code": "482913" }', icon: "key", mail: { subject: "482913 is your code", text: "It works for 10 minutes. If you didn’t ask for it, you can ignore this email." } },
@@ -362,6 +414,8 @@ const Results = () => (
 export function Demo({ id, app, host }: { id: DemoId; app: string; host: string }) {
   switch (id) {
     case "campaign": return <Campaign />;
+    case "flow": return <FlowDemo />;
+    case "event": return <EventDemo app={app} />;
     case "moments": return <Moments />;
     case "editor": return <Editor />;
     case "reply": return <Reply />;

@@ -169,6 +169,28 @@ function sections(app: string): LegalSection[] {
       ),
     },
     {
+      id: "events",
+      title: "Events and automations",
+      body: (
+        <>
+          <p>
+            An event tells AgentSendly that something happened to a person, like a trial that started. Every live automation that waits for it starts for them. You need a key with <C>contacts:write</C>.
+          </p>
+          <CodeBlock name="POST /api/v1/events" code={json({ name: "trial_started", email: "ana@example.com", properties: { plan: "pro", days_left: 14 }, contact: { first_name: "Ana" } })} />
+          <p>
+            Pick your own names. What’s in <C>properties</C> stays with that run, so its emails can use <C>{"{{plan}}"}</C> and its conditions can read it. What’s in <C>contact</C> is kept on the person. Someone new is added to your contacts, so only send events for people who agreed to hear from you.
+          </p>
+          <p>
+            The answer’s <C>started</C> says how many automations began. It’s 0 when none are live for that event, when the person unsubscribed, or when they’ve been through it already. To retry safely, send an <C>Idempotency-Key</C> header: for 30 days, the same key gets the first answer back.
+          </p>
+          <p>A test key checks your request and starts nothing.</p>
+          <p>
+            A webhook step sends <C>automation.step</C> to the address you picked, signed like every other webhook. It has the automation, the step’s ID, and the contact with their fields.
+          </p>
+        </>
+      ),
+    },
+    {
       id: "mcp",
       title: "From your AI",
       body: (

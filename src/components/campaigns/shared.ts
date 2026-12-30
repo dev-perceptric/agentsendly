@@ -33,8 +33,8 @@ export function useCampaign(sb: SupabaseClient, ws: string, id: string) {
   return { data: q.data?.campaign ?? null, gone: !!q.data && !q.data.campaign, error: q.error, reload: q.reload };
 }
 export const usePreview = (sb: SupabaseClient, ws: string, a: Audience | undefined) => useQuery(a ? `campaign_preview:${ws}:${JSON.stringify(a)}` : null, async () => must(await sb.rpc("campaign_preview", { p_ws: ws, p_audience: a })) as Preview, { staleMs: 0 });
-/** After a campaign changes, every screen that shows one reads again. */
-export const campaignsChanged = () => invalidate((k) => k.startsWith("campaign"));
+/** After a campaign or an automation changes, every screen that shows one reads again. */
+export const campaignsChanged = () => invalidate((k) => k.startsWith("campaign") || k.startsWith("automation"));
 
 /** What the {{fields}} read in the editor's preview and in a test, for a campaign made here. */
 export const sampleOf = (fields: string[]) => ({ ...Object.fromEntries(fields.map((f) => [f, ""])), first_name: "Ana", last_name: "Ruiz", company: "Acme", title: "Founder", email: "ana@example.com" });

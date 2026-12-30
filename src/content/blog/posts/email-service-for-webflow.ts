@@ -131,7 +131,7 @@ export const post: PostFile = {
         "AgentSendly sends the one-to-one emails that a website triggers: “we’ve received your application”, “here’s your download”, “your visit is booked”. The design is made in a visual editor, which will feel familiar if you enjoy Webflow’s canvas.",
         "It has no Webflow app and no sign-up forms, and this is where a developer comes in. Webflow can notify a small program each time a form is sent, and that program passes the name and answers to AgentSendly by API. A confident Zapier user could try its webhook step on a paid plan, but having a developer do it once is the calmer route.",
         "Afterwards, the content is yours. You can change the wording, swap a picture or invite a colleague, and nobody has to touch the connection. If someone leaves the name field blank, the email is refused and flagged, so you’ll want a fallback such as “there” for optional fields.",
-        "For newsletters, look at the other names here. AgentSendly can email a list from its $15 plan, but it won’t collect subscribers or run a welcome series. The free 100 emails a month will do for a portfolio with a few enquiries, and little beyond that.",
+        "For newsletters, look at the other names here. AgentSendly can email a list from its $15 plan, and run a welcome series, but it won’t collect subscribers for you. The free 100 emails a month will do for a portfolio with a few enquiries, and little beyond that.",
       ],
       features: [
         ["Visual email editor", "Free"],

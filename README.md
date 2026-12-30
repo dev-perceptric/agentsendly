@@ -1,6 +1,6 @@
 # AgentSendly
 
-Email for apps. Design it on a canvas, send it with one API call or as a campaign to many people, see what happened to it.
+Email for apps. Design it on a canvas, send it with one API call as a campaign to many people, or in an automation, see what happened to it.
 
 - **Design:** an email editor with blocks, brand kits, templates, versions, comments and live editing.
 - **Send:** a REST API, SMTP and an MCP server for AI agents, with scheduling, attachments and idempotency keys.

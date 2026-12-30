@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DEMOS, featureBy, FEATURES, GROUPS, inGroup } from "../src/content/features";
+import { RECIPES } from "../src/mail/lib/automations/recipes";
 import { PLANS } from "../src/lib/plans";
 import { CAMPAIGN_TEMPLATES } from "../src/mail/lib/design/email/gallery/campaigns";
 import { EMAIL_TEMPLATES } from "../src/mail/lib/design/email/gallery/catalog";
@@ -36,6 +37,10 @@ test("the numbers are the app's own", () => {
   assert.ok(JSON.stringify(featureBy("email-editor")).includes(`There are ${templates} templates`));
   assert.ok(JSON.stringify(featureBy("campaigns")).includes(`one of ${CAMPAIGN_TEMPLATES.length} campaign templates`));
   assert.ok(JSON.stringify(featureBy("transactional-email")).includes(`Pick from ${EMAIL_TEMPLATES.length} templates`));
+  const automations = read("supabase/migrations/006_automations.sql");
+  assert.ok(automations.includes(`'Up to ${fact("automations", "Automations")} automations.`) && automations.includes(`'Up to ${fact("automations", "Steps in one")} steps'`) && automations.includes(`interval '${fact("automations", "Longest wait")}'`));
+  assert.ok(JSON.stringify(featureBy("automations")).includes(`There are ${RECIPES.length} to pick from`));
+  assert.ok(read("src/app/api/v1/events/route.ts").includes(`PER_MINUTE = ${fact("automations", "Events").replace(/\D/g, "")};`));
   assert.equal(fact("webhooks", "Events"), `${WEBHOOK_EVENTS.length}, from sent to replied`);
   assert.equal(fact("email-api", "Requests a second"), `${PLANS.free.perSecond} on Free, up to ${PLANS["1m"].perSecond} on the biggest plan`);
   assert.ok(read("src/mail/lib/ai/turns.ts").includes(`TURNS_A_DAY = ${Number.parseInt(fact("ai-email-design", "Requests a day"), 10)}`));

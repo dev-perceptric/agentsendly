@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { usePathname } from "next/navigation";
-import { Ban, Check, ChevronsUpDown, Globe, KeyRound, LogOut, Mail, Megaphone, PanelLeftClose, PanelLeftOpen, ScrollText, Settings, UsersRound, Webhook } from "lucide-react";
+import { Ban, Check, ChevronsUpDown, Globe, KeyRound, LogOut, Mail, Megaphone, PanelLeftClose, PanelLeftOpen, ScrollText, Settings, UsersRound, Webhook, Workflow } from "lucide-react";
 import { Avatar, IconButton, Input } from "./ui";
 import { Floating, HoverTip } from "./Floating";
 import { tell } from "./Dialogs";
@@ -14,6 +14,7 @@ import { switchWorkspace } from "@/app/(app)/actions";
 const ITEMS: { href: string; label: string; icon: React.ReactNode }[] = [
   { href: "/emails", label: "Emails", icon: <Mail /> },
   { href: "/campaigns", label: "Campaigns", icon: <Megaphone /> },
+  { href: "/automations", label: "Automations", icon: <Workflow /> },
   { href: "/audience", label: "Audience", icon: <UsersRound /> },
   { href: "/logs", label: "Logs", icon: <ScrollText /> },
   { href: "/domains", label: "Domains", icon: <Globe /> },

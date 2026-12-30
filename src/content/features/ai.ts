@@ -32,7 +32,7 @@ export const AI: Feature[] = [
     faq: [
       ["Will it send anything on its own?", "No. In the editor, the AI designs and edits. Sending is always a separate step that you or your app takes."],
       ["Does it cost extra?", "No. It’s part of each plan, with up to 100 requests a day for your workspace."],
-      ["Can it write a whole series of emails?", "It works on the emails you have open, so you can ask for them one by one. Sequences that send themselves over several days aren’t available yet."],
+      ["Can it write a whole series of emails?", "It works on the emails you have open, so you can ask for them one by one. To have them go out over several days, put them in an automation."],
     ],
     related: ["email-editor", "mcp", "campaigns"],
   },
@@ -62,12 +62,12 @@ export const AI: Feature[] = [
     facts: {
       title: "What agents can do today",
       text: "The tools come from the same list as our API, so your agent and your code can do the same things.",
-      rows: [["Emails", "List, send, schedule, batch and cancel"], ["Results", "Look up a send and its events"], ["Contacts", "List, add and delete"], ["Blocked addresses", "List, block and unblock"], ["Webhooks and requests", "Look up what went out"], ["Campaigns", "Sent by you, in the app"]],
+      rows: [["Emails", "List, send, schedule, batch and cancel"], ["Results", "Look up a send and its events"], ["Contacts", "List, add and delete"], ["Blocked addresses", "List, block and unblock"], ["Webhooks and requests", "Look up what went out"], ["Automations", "Send an event that starts one"], ["Campaigns", "Sent by you, in the app"]],
     },
     faq: [
       ["Can it send without asking me?", "That depends on your AI app and the access you give. Many apps ask before each action. If you’d like to be sure, start with a read-only key."],
       ["Which AI apps work?", "Claude, ChatGPT, Cursor, and others that can connect to a remote MCP server. Your plan with the AI app may decide if connectors are included."],
-      ["Can the agent send a campaign?", "No, campaigns are sent from the app by a person. An agent can help with single emails and with looking things up."],
+      ["Can the agent send a campaign?", "No, campaigns are sent from the app by a person. An agent can send single emails, look things up, and send an event that starts an automation you’ve set live."],
     ],
     docs: "mcp",
     related: ["ai-email-design", "email-api", "transactional-email"],

@@ -252,7 +252,7 @@ export const post: PostFile = {
             "**listmonk:** $76.80, plus a server.",
             "**Sendy:** $69 and $76.80, so $145.80 in the first year, plus hosting.",
             "**EmailOctopus Connect:** $402 and $76.80, so $478.80.",
-            "**AgentSendly:** $39 a month for up to 50,000 emails, so $468, without forms or automations.",
+            "**AgentSendly:** $39 a month for up to 50,000 emails, so $468, with automations but no forms.",
             "**EmailOctopus Pro:** $534.",
             "**Brevo Starter:** $56 a month, so $672, or $816 with its logo removed.",
             "**Buttondown:** $948, before add-ons.",

@@ -64,7 +64,7 @@ export const post: PostFile = {
         "AgentSendly covers the core of what a small product needs: templates on a visual canvas, an API and SMTP for sending, a searchable record of what happened and webhooks to tell your app. There’s very little menu to get lost in, which people coming from SendGrid’s console may enjoy.",
         "Its plans are unusually plain. The free plan and the $59 plan have the same editor, API, unlimited domains and unlimited teammates, so you never pay to add a colleague. Campaigns are the one exception, starting with the first paid plan. On SendGrid, a third person on the account means a jump from $19.95 to $89.95.",
         "For AI agents, it does something SendGrid’s own server doesn’t. An assistant in Claude, ChatGPT or Cursor can send a template or check whether an email arrived, using a key whose permissions you picked. A test key goes through the motions without emailing customers, so you can watch how an agent behaves first.",
-        "Its limits are clear as well. There’s no dedicated IP, no phone support, no automation and no code library. New workspaces start at 1,000 emails a day and double weekly, so it won’t absorb a 50,000-email launch in its first week. A newer company also can’t show you years of reliability, and you should weigh that for critical mail.",
+        "Its limits are clear as well. There’s no dedicated IP, no phone support and no code library. Automations are there, but they’re younger and simpler than SendGrid’s. New workspaces start at 1,000 emails a day and double weekly, so it won’t absorb a 50,000-email launch in its first week. A newer company also can’t show you years of reliability, and you should weigh that for critical mail.",
       ],
       features: [
         ["Visual editor, templates and custom HTML", "Free"],
@@ -151,7 +151,7 @@ export const post: PostFile = {
       blocks: [
         {
           steps: [
-            "**Check that you fit.** If you rely on a dedicated IP, EU storage, subusers or automations, stop here, since AgentSendly has none of them.",
+            "**Check that you fit.** If you rely on a dedicated IP, EU storage or subusers, stop here, since AgentSendly has none of them.",
             "**Export suppressions.** Take your bounces, spam reports and unsubscribes out of SendGrid so nobody hears from you by mistake.",
             "**Verify your domain** by adding the new DNS records beside the old ones.",
             "**Rebuild templates.** Copy the HTML or redraw them on the canvas. Loops and conditions need the most attention, so begin with your simplest email.",
@@ -168,7 +168,7 @@ export const post: PostFile = {
     ["Is AgentSendly cheaper than SendGrid?", "At 10,000 emails it is, at $15 against $19.95. At 50,000 and 100,000, SendGrid’s Essentials plan costs less. If you need more than two logins, AgentSendly becomes cheaper again."],
     ["Can both services send over SMTP?", "Yes. That makes a move simpler if your app or plugin already uses SMTP, because you’d mainly change the server details and password."],
     ["Does AgentSendly offer a dedicated IP?", "No. It sends through Amazon SES on shared addresses. That’s fine for most small senders. If you need your own IP, SendGrid includes one on Pro, and other services sell it as an add-on."],
-    ["Which one is better for marketing emails?", "SendGrid has a separate Marketing Campaigns product with its own price. AgentSendly includes contacts, segments and campaigns from its $15 plan, without automated sequences. For heavy marketing, a dedicated newsletter tool may suit you better than either."],
+    ["Which one is better for marketing emails?", "SendGrid has a separate Marketing Campaigns product with its own price. AgentSendly includes contacts, segments, campaigns and automations from its $15 plan. For heavy marketing, a dedicated newsletter tool may suit you better than either."],
   ],
   close: [
     "Try counting two things this afternoon: the people who’d use the account, and the emails you’ll send in your busiest month. With those, the price table above will usually point one way.",

@@ -239,7 +239,7 @@ export const post: PostFile = {
       best: "Product email with a simple newsletter, fully hosted",
       like: "Nothing to run, and AI assistants can help send",
       body: [
-        "AgentSendly is last on this list because it doesn’t fix the most common complaint. It has no automations and no sign-up forms, so if sequences are why you’re leaving listmonk, one of the tools above is the better answer.",
+        "AgentSendly is last on this list because it has no sign-up forms, so you’d keep collecting addresses some other way. It can run a welcome series from its $15 plan, though its automations are newer than those of the tools above. If sequences are the main reason you’re leaving listmonk, compare them side by side first.",
         "It fits a narrower case. Suppose your team runs a product, uses listmonk’s transactional messages for receipts and codes, and sends a newsletter once or twice a month. AgentSendly handles both from one hosted account. Templates are designed in a visual editor, your app fills in `{{variables}}` through an API or SMTP, and campaigns go to lists or segments with unsubscribe links in place.",
         "App emails are sent ahead of campaigns, which is useful on newsletter day. A person waiting for a sign-in code doesn’t queue behind 10,000 other messages. Bounced and complaining addresses are blocked automatically, a job that otherwise falls to whoever runs the server.",
         "The price depends on emails sent. 40,000 newsletter emails fit the 50,000 plan at $39 a month, next to about $6.40 for listmonk with Amazon SES plus your server. New workspaces also start at 1,000 emails a day and double each week, so a list of 10,000 can’t be mailed on day one.",

@@ -58,7 +58,7 @@ export const post: PostFile = {
         "AgentSendly handles the emails your software sends on its own: invitations, usage alerts, receipts and card-failure notices. Your app or billing webhook makes one API call with the details, and the design comes from a visual editor your team shares.",
         "In a SaaS company, that sharing is what pays off. Finance can reword the renewal notice before a price change. Support can search an admin’s address and see that the invitation was delivered on Tuesday and never opened. Neither needs a paid seat, since teammates are unlimited on every plan, and neither has to interrupt an engineer.",
         "Billing webhooks are known for arriving twice. Attach an idempotency key such as the invoice number, and a repeated event within 24 hours won’t send a second receipt. A missing `{{amount}}` stops the send with an error, which is far better than a customer being asked to pay nothing in particular.",
-        "The gap is lifecycle. AgentSendly has campaigns for product news from the $15 plan, and it has no automations, so a five-step trial series would have to be timed by your own code. Many teams will pair it with Loops or Customer.io for that part, or keep trial emails to two or three that a daily job can send.",
+        "For the trial itself, automations come with every paid plan, from $15. Your app sends an event like `trial_started`, and a series of emails follows, with waits and different paths along the way. They only send email, so if you also want in-app messages or texts in the same flow, Customer.io is the stronger choice.",
       ],
       features: [
         ["Shared visual editor and templates", "Free"],

@@ -278,7 +278,7 @@ export const post: PostFile = {
             "**You love SES and hate the server:** EmailOctopus Connect.",
             "**You like the server and want better software:** listmonk.",
             "**You want to stop thinking about any of it:** MailerLite for a small list, Brevo for a large one that you rarely write to.",
-            "**You have an app as well as a newsletter:** Plunk, or AgentSendly if you don’t need sequences.",
+            "**You have an app as well as a newsletter:** Plunk or AgentSendly.",
             "**You have a marketing team with big plans:** Mautic.",
             "**You run newsletters for clients:** think twice before leaving. Sendy’s brands, with client logins and their own limits, are one of its best parts.",
           ],

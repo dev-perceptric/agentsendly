@@ -74,6 +74,11 @@ export const WORKSPACE_TABLES: TableSpec[] = [
   { table: "list_members", schema: mail, columns: ["workspace_id", "list_id", "contact_id", "added_at"], order: ["list_id", "contact_id"], scope: ws() },
   { table: "segments", schema: mail, columns: ["id", "workspace_id", "name", "rule", "created_by", "created_at", "updated_at"], order: ["id"], scope: ws() },
   { table: "campaigns", schema: mail, columns: ["email_id", "workspace_id", "audience", "send_at", "paused", "paused_why", "recipients", "sent_by", "started_at", "finished_at", "stopped_at", "created_at"], order: ["email_id"], scope: ws() },
+  { table: "automations", schema: mail, columns: ["id", "workspace_id", "name", "status", "paused_why", "draft", "live_version", "again_days", "created_by", "created_at", "updated_at"], order: ["id"], scope: ws() },
+  { table: "automation_versions", schema: mail, columns: ["automation_id", "version", "workspace_id", "body", "created_by", "created_at"], order: ["automation_id", "version"], scope: ws() },
+  { table: "automation_runs", schema: mail, columns: ["id", "workspace_id", "automation_id", "version", "contact_id", "status", "at_step", "data", "why", "entered_at", "ended_at"], order: ["id"], scope: ws() },
+  { table: "automation_log", schema: mail, columns: ["run_id", "step_id", "automation_id", "workspace_id", "at", "result", "message_id"], order: ["run_id", "step_id"], scope: ws() },
+  { table: "app_events", schema: mail, columns: ["id", "workspace_id", "name", "email", "data", "started", "at"], order: ["id"], scope: ws() },
   { table: "suppressions", schema: mail, file: "blocked_addresses", columns: ["workspace_id", "email_clean", "reason", "source", "at"], order: ["email_clean"], scope: ws() },
   { table: "sending_domains", schema: mail, columns: ["id", "workspace_id", "domain", "mail_from", "tracking_host", "status", "records", "ses_records", "created_by", "created_at", "verified_at"], order: ["id"], scope: ws() },
   { table: "send_settings", schema: mail, columns: ["workspace_id", "from_name", "from_email", "reply_to", "address", "timezone", "utm_on", "utm_source", "utm_medium", "utm_scope", "updated_at"], order: ["workspace_id"], scope: ws() },
@@ -107,6 +112,7 @@ export const ACCOUNT_TABLES: TableSpec[] = [
 export const LEFT_OUT: Record<string, string> = {
   oauth_codes: "One-time app sign-in codes (hashes), valid for minutes.",
   data_exports: "The exports themselves.",
+  "mail.automation_emails": "Which automation an email belongs to. The emails and the steps that send them are in the export.",
   "mail.jobs": "The background queue.",
   "mail.api_requests": "The API request log, kept for days: Settings shows it.",
 };

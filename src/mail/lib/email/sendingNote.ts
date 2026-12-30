@@ -6,7 +6,7 @@ import type { MailParts } from "../mail/parts.ts";
 import { bigNumber, checks, label, recordList, steps, systemMail, type Panel } from "../mail/kit.ts";
 import type { DnsRecord } from "./domains.ts";
 
-export type SendingAbout = "domain_failing" | "domain_off" | "tx_paused" | "tx_limit" | "campaigns_paused" | "campaign_held";
+export type SendingAbout = "domain_failing" | "domain_off" | "tx_paused" | "tx_limit" | "campaigns_paused" | "campaign_held" | "automation_held";
 
 /** What sending_note_info answers (231, 232). */
 export type SendingInfo = {
@@ -21,6 +21,8 @@ export type SendingInfo = {
   cap?: number | null;
   /** The campaign that's waiting (005). */
   campaign?: { id: string; name: string } | null;
+  /** The automation that was paused (006). */
+  automation?: { id: string; name: string } | null;
 };
 
 const FULL = 100;
@@ -83,20 +85,20 @@ function words(about: SendingAbout, i: SendingInfo, share: number): Words {
       };
     case "campaigns_paused":
       return {
-        subject: "Your campaigns are paused",
+        subject: "Your campaigns and automations are paused",
         kicker: "Paused to protect your sending",
         title: "We paused these before they could hurt your name",
-        line: `${i.reason || "Too many of your campaign emails bounced or were marked as spam"}. Nobody else gets one until you resume. The emails your app sends aren't affected.`,
+        line: `${i.reason || "Too many of your campaign and automation emails bounced or were marked as spam"}. Nobody else gets one until you resume. The emails your app sends aren't affected.`,
         panel: "butter",
         visual: checks([
           { text: "Your app's emails are sending", ok: true },
           { text: "Everyone still waiting is kept", ok: true },
-          { text: "Campaigns are paused", ok: false },
+          { text: "Campaigns and automations are paused", ok: false },
         ]),
         next: [
           { title: "Open the campaign's results", line: "They show who bounced and who marked it as spam" },
           { title: "Take out people who didn't sign up", line: "Old lists are where most bounces come from" },
-          { title: "Resume campaigns", line: "The rest goes out from there" },
+          { title: "Resume sending", line: "The rest goes out from there" },
         ],
         button: "Open Campaigns",
         path: "/campaigns",
@@ -111,6 +113,17 @@ function words(about: SendingAbout, i: SendingInfo, share: number): Words {
         visual: checks([{ text: (i.reason || "Something needs a look").replace(/\.$/, ""), ok: false }]),
         button: "Open the campaign",
         path: i.campaign ? `/campaigns/${i.campaign.id}` : "/campaigns",
+      };
+    case "automation_held":
+      return {
+        subject: `${i.automation?.name ?? "Your automation"} is waiting for you`,
+        kicker: "Paused",
+        title: "One thing to fix before it goes on",
+        line: `${i.automation?.name ?? "Your automation"} couldn't go on. ${(i.reason || "Something needs a look").replace(/\.$/, "")}. Everyone inside keeps their place. Once that's fixed, press Resume and it carries on.`,
+        panel: "butter",
+        visual: checks([{ text: (i.reason || "Something needs a look").replace(/\.$/, ""), ok: false }]),
+        button: "Open the automation",
+        path: i.automation ? `/automations/${i.automation.id}` : "/automations",
       };
     case "tx_limit":
       return share >= FULL

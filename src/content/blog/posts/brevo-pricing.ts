@@ -74,7 +74,7 @@ export const post: PostFile = {
         "If the emails you care about are receipts, sign-in links and alerts, much of Brevo is furniture you walk around. AgentSendly covers the narrower job: a visual editor for templates, an API or SMTP to send them, and a record of what happened to each one.",
         "At 10,000 emails it’s $15 a month against $17 on Brevo Starter, or against $29 once you’ve paid to remove the Brevo logo. At 50,000 it’s $39 against $56, and at 100,000 it’s $59 against $82. Colleagues are free to add at every size, where Brevo’s Starter allows one person.",
         "You can also send campaigns to contacts, lists and segments from the $15 plan, with unsubscribe links included. App emails go first, so a big announcement won’t hold up someone’s password reset.",
-        "For marketing beyond that, Brevo is clearly stronger. AgentSendly has no automations, sign-up forms, landing pages, SMS or WhatsApp. If a welcome series is part of your plan, you’d miss those within the first week. Brevo’s free plan is also far bigger, at 300 emails a day against 100 a month.",
+        "For marketing beyond that, Brevo is clearly stronger. AgentSendly has no sign-up forms, landing pages, SMS or WhatsApp. It can run a welcome series from its $15 plan, though you’d need another way to collect sign-ups. Brevo’s free plan is also far bigger, at 300 emails a day against 100 a month.",
       ],
       features: [
         ["Visual email editor", "Free"],
