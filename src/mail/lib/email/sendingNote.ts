@@ -6,7 +6,7 @@ import type { MailParts } from "../mail/parts.ts";
 import { bigNumber, checks, label, recordList, steps, systemMail, type Panel } from "../mail/kit.ts";
 import type { DnsRecord } from "./domains.ts";
 
-export type SendingAbout = "domain_failing" | "domain_off" | "tx_paused" | "tx_limit";
+export type SendingAbout = "domain_failing" | "domain_off" | "tx_paused" | "tx_limit" | "campaigns_paused" | "campaign_held";
 
 /** What sending_note_info answers (231, 232). */
 export type SendingInfo = {
@@ -19,6 +19,8 @@ export type SendingInfo = {
   reason?: string | null;
   sends?: number | null;
   cap?: number | null;
+  /** The campaign that's waiting (005). */
+  campaign?: { id: string; name: string } | null;
 };
 
 const FULL = 100;
@@ -64,10 +66,10 @@ function words(about: SendingAbout, i: SendingInfo, share: number): Words {
         subject: "Transactional emails are paused",
         kicker: "Paused to protect your sending",
         title: "We paused these before they could hurt your name",
-        line: `${i.reason || "Too many of your transactional emails bounced or were marked as spam"}. New emails are rejected until you resume sending, and queued emails are kept. Your campaigns and workflows aren't affected.`,
+        line: `${i.reason || "Too many of your transactional emails bounced or were marked as spam"}. New emails are rejected until you resume sending, and queued emails are kept. Your campaigns aren't affected.`,
         panel: "butter",
         visual: checks([
-          { text: "Campaigns and workflows are sending", ok: true },
+          { text: "Campaigns are sending", ok: true },
           { text: "Queued emails are kept", ok: true },
           { text: "Transactional emails are paused", ok: false },
         ]),
@@ -79,25 +81,56 @@ function words(about: SendingAbout, i: SendingInfo, share: number): Words {
         button: "Open the log",
         path: "/emails/transactional/logs",
       };
+    case "campaigns_paused":
+      return {
+        subject: "Your campaigns are paused",
+        kicker: "Paused to protect your sending",
+        title: "We paused these before they could hurt your name",
+        line: `${i.reason || "Too many of your campaign emails bounced or were marked as spam"}. Nobody else gets one until you resume. The emails your app sends aren't affected.`,
+        panel: "butter",
+        visual: checks([
+          { text: "Your app's emails are sending", ok: true },
+          { text: "Everyone still waiting is kept", ok: true },
+          { text: "Campaigns are paused", ok: false },
+        ]),
+        next: [
+          { title: "Open the campaign's results", line: "They show who bounced and who marked it as spam" },
+          { title: "Take out people who didn't sign up", line: "Old lists are where most bounces come from" },
+          { title: "Resume campaigns", line: "The rest goes out from there" },
+        ],
+        button: "Open Campaigns",
+        path: "/campaigns",
+      };
+    case "campaign_held":
+      return {
+        subject: `${i.campaign?.name ?? "Your campaign"} is waiting for you`,
+        kicker: "Paused",
+        title: "One thing to fix before it goes on",
+        line: `${i.campaign?.name ?? "Your campaign"} couldn't go on. ${(i.reason || "Something needs a look").replace(/\.$/, "")}. Once that's fixed, press Resume and it carries on where it stopped.`,
+        panel: "butter",
+        visual: checks([{ text: (i.reason || "Something needs a look").replace(/\.$/, ""), ok: false }]),
+        button: "Open the campaign",
+        path: i.campaign ? `/campaigns/${i.campaign.id}` : "/campaigns",
+      };
     case "tx_limit":
       return share >= FULL
         ? {
-            subject: "You've reached this month's transactional email limit",
+            subject: "You've reached this month's email limit",
             kicker: "A full month",
             title: "You've filled this month's plan",
-            line: `${i.workspace} has sent ${n(i.sends)} transactional emails this month, the maximum for its plan. New emails are rejected until the 1st, or until you change your plan.`,
+            line: `${i.workspace} has sent ${n(i.sends)} emails this month, the maximum for its plan. New emails are rejected until the 1st, or until you change your plan.`,
             panel: "butter",
-            visual: bigNumber({ value: n(i.sends), label: "Transactional emails this month", share: 1, tone: "butter" }),
+            visual: bigNumber({ value: n(i.sends), label: "Emails this month", share: 1, tone: "butter" }),
             button: "View plans",
             path: "/settings/billing",
           }
         : {
-            subject: `${share}% of your transactional emails are used`,
+            subject: `${share}% of your emails are used`,
             kicker: "Growing fast",
             title: "Your app is keeping busy",
-            line: `${i.workspace} has sent ${n(i.sends)} of the ${n(i.cap)} transactional emails its plan includes each month. At ${n(i.cap)}, new emails are rejected until the 1st, so this is a good moment to add room.`,
+            line: `${i.workspace} has sent ${n(i.sends)} of the ${n(i.cap)} emails its plan includes each month. At ${n(i.cap)}, new emails are rejected until the 1st, so this is a good moment to add room.`,
             panel: "butter",
-            visual: bigNumber({ value: n(i.sends), label: `Of ${n(i.cap)} transactional emails this month`, share: share / FULL, tone: "butter" }),
+            visual: bigNumber({ value: n(i.sends), label: `Of ${n(i.cap)} emails this month`, share: share / FULL, tone: "butter" }),
             button: "View plans",
             path: "/settings/billing",
           };

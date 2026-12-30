@@ -3,6 +3,7 @@
 //         one, or to Resend in one batch call (src/mail/lib/email/senders.ts picks), then records each answer. Runs
 //         about 50 seconds, then queues the next round if more wait. A rate limit ends the round and the rest go back
 //         in line without using a try.
+//   campaign_send: the same for a workspace's campaigns, in the bulk lane, on its own so they never hold back a receipt.
 //   domain_check: makes the domain's SES identity and MAIL FROM and checks every DNS record; or does it on Resend, when
 //         the server has no SES keys.
 //   domain_remove: deletes a removed domain from SES and Resend, unless it was added again.
@@ -17,6 +18,8 @@ import { call, JobError, type Handler, type Rpc } from "../../src/mail/lib/jobs.
 import { isUuid } from "../../src/mail/lib/uuid.ts";
 import { setTimeout as sleepFor } from "node:timers/promises";
 
+/** How long a message waits when the provider said not now without saying how long. */
+const LATER_S = 60;
 const NOT_SET = "Sending isn't set up on the worker (AWS_ACCESS_KEY_ID, or RESEND_API_KEY).";
 
 export type { Sender };
@@ -80,6 +83,15 @@ export async function sendRound(sender: Sender, batch: Claimed[], render: (m: Cl
   return [...results, ...(await alone)];
 }
 
+/** One claimed round: sent, with every answer recorded. Answers the seconds to wait when the provider said not now. */
+async function sendClaimed(rpc: Rpc, sender: Sender, o: SendOpts, batch: Claimed[]): Promise<number | null> {
+  // A failure to record an answer leaves the message 'sending'; the next claim turns it 'unknown', never resent.
+  const results = await sendRound(sender, batch, (m) => renderMessage(m, { base: o.base, secret: o.secret }));
+  await call(rpc, "send_done_many", { p_rows: results.map((r) => ({ id: r.id, outcome: r.outcome, provider_id: r.providerId, error: r.error, delay_s: r.delayS ?? LATER_S })) });
+  const later = results.find((r) => r.outcome === "later");
+  return later ? (later.delayS ?? LATER_S) : null;
+}
+
 export const send =
   (rpc: Rpc, o: SendOpts): Handler =>
   async (job, signal) => {
@@ -101,16 +113,43 @@ export const send =
       const batch = await call<Claimed[]>(rpc, "send_claim", { p_ws: ws, p_limit: Math.min(limit, 100) });
       if (!batch?.length) return;
       limit = batch[0].per_second || limit;
-      // A failure to record an answer leaves the message 'sending'; send_claim turns it 'unknown', never resent.
-      const render = (m: Claimed) => renderMessage(m, { base: o.base, secret: o.secret });
-      const results = await sendRound(sender, batch, render);
-      await call(rpc, "send_done_many", { p_rows: results.map((r) => ({ id: r.id, outcome: r.outcome, provider_id: r.providerId, error: r.error, delay_s: r.delayS ?? 60 })) });
-      const later = results.find((r) => r.outcome === "later");
-      if (later) {
+      const later = await sendClaimed(rpc, sender, o, batch);
+      if (later !== null) {
         // Rate limited: stop, and come back when Resend said to.
-        await call(rpc, "enqueue_job", { p_workspace: ws, p_kind: "send", p_key: ws, p_payload: {}, p_delay_s: later.delayS ?? 60, p_max_attempts: 3 });
+        await call(rpc, "enqueue_job", { p_workspace: ws, p_kind: "send", p_key: ws, p_payload: {}, p_delay_s: later, p_max_attempts: 3 });
         return;
       }
+      const wait = 1000 - (Date.now() - started);
+      if (wait > 0) await sleep(wait);
+    }
+  };
+
+/**
+ * A workspace's campaigns (005_campaigns.sql), always in the bulk lane, so receipts go first. Each time round, one step
+ * (start what's due, queue the next few thousand people, finish) and one second's worth of emails.
+ */
+export const campaignSend =
+  (rpc: Rpc, o: SendOpts): Handler =>
+  async (job, signal) => {
+    const ws = job.workspace_id;
+    if (!ws) throw new JobError("campaign_send needs a workspace", { retry: false });
+    if (!o.sender) throw new JobError(NOT_SET, { retry: false });
+    const sleep = o.sleep ?? ((ms: number) => sleepFor(ms));
+    const until = Date.now() + (o.roundMs ?? 50_000);
+    const again = (s: number) => call(rpc, "enqueue_job", { p_workspace: ws, p_kind: "campaign_send", p_key: ws, p_payload: { lane: "bulk" }, p_delay_s: s, p_max_attempts: 3 });
+    let limit = 14;
+    while (!signal.aborted) {
+      if (Date.now() >= until) return void (await again(1));
+      const started = Date.now();
+      const more = await call<boolean>(rpc, "campaigns_step", { p_ws: ws });
+      const batch = await call<Claimed[]>(rpc, "campaign_claim", { p_ws: ws, p_limit: Math.min(limit, 100) });
+      if (!batch?.length) {
+        if (more) continue;
+        return;
+      }
+      limit = batch[0].per_second || limit;
+      const later = await sendClaimed(rpc, o.sender, o, batch);
+      if (later !== null) return void (await again(later));
       const wait = 1000 - (Date.now() - started);
       if (wait > 0) await sleep(wait);
     }

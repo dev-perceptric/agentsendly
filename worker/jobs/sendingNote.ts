@@ -10,7 +10,7 @@ import { isUuid } from "../../src/mail/lib/uuid.ts";
 import type { Mailer } from "./mailer.ts";
 
 const RETRY_S = 120;
-const ABOUT: readonly string[] = ["domain_failing", "domain_off", "tx_paused", "tx_limit"] satisfies SendingAbout[];
+const ABOUT: readonly string[] = ["domain_failing", "domain_off", "tx_paused", "tx_limit", "campaigns_paused", "campaign_held"] satisfies SendingAbout[];
 
 export const sendingNote =
   (rpc: Rpc, o: { mailer: Mailer | null; base: string; from: string }): Handler =>

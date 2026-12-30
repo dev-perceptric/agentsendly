@@ -10,7 +10,7 @@ import pg from "pg";
 import { startLoops, Wake } from "../src/mail/lib/jobs.ts";
 import { linkBase } from "../src/mail/lib/email/render.ts";
 import { routedMailer, sendersFromEnv, sesMoveOn } from "../src/mail/lib/email/senders.ts";
-import { domainCheck, domainRemove, send } from "./jobs/email.ts";
+import { campaignSend, domainCheck, domainRemove, send } from "./jobs/email.ts";
 import { mailerFromEnv, systemFrom } from "./jobs/mailer.ts";
 import { opsAlerts, opsEmails } from "./jobs/opsAlerts.ts";
 import { sendingNote } from "./jobs/sendingNote.ts";
@@ -37,6 +37,7 @@ const { resend, ses, onSes, sender } = sendersFromEnv();
 const mail = { mailer: routedMailer({ smtp: mailerFromEnv(), ses, onSes }), base: linkBase(), from: systemFrom() };
 const handlers = {
   send: send(rpc, { sender, base: linkBase() }),
+  campaign_send: campaignSend(rpc, { sender, base: linkBase() }),
   domain_check: domainCheck(rpc, resend, undefined, { ses, sesNew: sesMoveOn() }),
   domain_remove: domainRemove(pool, resend, { ses }),
   // A domain's records went missing or it was turned off, or sending was paused or used up: the owners hear about it.

@@ -75,8 +75,8 @@ export function renderMessage(m: Claimed, o: { base: string; secret?: string }):
   // Newsletters, and /p/<token> forwards to /u/<token>.
   html = html.replace(/\{\{preferences_url\}\}/g, unsub);
   text = text.replace(/\{\{unsubscribe_url\}\}/g, unsub).replace(/\{\{company_address\}\}/g, address);
-  // A transactional email's {{fields}} are the API call's data; every other email's are the contact's merge fields.
-  const fill = m.kind === "transactional" ? fillData : fillMerge;
+  // A transactional email's {{fields}} are the API call's data, a campaign's are the contact's own (custom ones too).
+  const fill = m.kind === "transactional" || m.kind === "broadcast" ? fillData : fillMerge;
   if (m.finished) [html, text] = [m.html, m.text];
   else {
     html = fill(html, htmlVars);
