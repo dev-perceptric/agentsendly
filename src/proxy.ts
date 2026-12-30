@@ -3,10 +3,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { publicUrl } from "./lib/publicUrl";
 import { sessionClaims } from "./lib/jwt";
 
-// Keeps the Supabase session fresh and sends signed-out people to /login. Invites, the docs, the blog, and the links in emails
+// Keeps the Supabase session fresh and sends signed-out people to /login. Invites, the docs, the blog, the feature pages, and the links in emails
 // (/u unsubscribes, /o counts an open, /c follows a link) open signed out. /mfa and /mfa/setup need a session at any level; getCtx (src/lib/session.ts)
 // decides who has to go there. The privacy policy and the terms open for everyone. The homepage is for people who are signed out; everyone else lands on their emails.
-const OPEN = ["/login", "/signup", "/reset", "/auth/", "/secure/", "/l/", "/invite/", "/docs", "/blog", "/u/", "/o/", "/c/", "/.well-known/"];
+const OPEN = ["/login", "/signup", "/reset", "/auth/", "/secure/", "/l/", "/invite/", "/docs", "/blog", "/features", "/u/", "/o/", "/c/", "/.well-known/"];
 
 const HOME = "/emails";
 const site = () => process.env.APP_URL || "http://localhost:3000";

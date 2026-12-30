@@ -6,17 +6,18 @@ import { CopyLine, Hero } from "@/components/home/Hero";
 import { LogsDemo } from "@/components/home/LogsDemo";
 import { Icon } from "@/components/home/parts";
 import { Blocked, Code, Features, Final, Plans, Records, Retry, UseCases } from "@/components/home/Sections";
+import { SiteFooter } from "@/components/home/SiteFooter";
+import { SiteHeader } from "@/components/home/SiteHeader";
 import "@/components/home/home.css";
-import { Logo } from "@/components/Logo";
+import "@/components/features/features.css";
 import { ToolLogo } from "@/components/ToolLogo";
-import { PixelField } from "@/components/PixelField";
 import { PLANS } from "@/lib/plans";
 
 // The homepage, for people who are signed out (src/proxy.ts sends everyone else to their emails). Plans and prices come
 // from plans.ts, the MCP and API addresses from APP_URL. Every claim here is something the app does today.
 
-const TITLE = "AgentSendly: transactional email for apps and AI agents";
-const ABOUT = "Design receipts, sign-in codes and alerts in a visual editor. Send them by API, SMTP or MCP, and see what happened to each one.";
+const TITLE = "AgentSendly: email for apps and AI agents";
+const ABOUT = "Design receipts, sign-in codes and campaigns in a visual editor. Send them by API, SMTP or MCP, and see what happened to each one.";
 export const metadata: Metadata = { title: TITLE, description: ABOUT, openGraph: { title: TITLE, description: ABOUT, type: "website", siteName: "AgentSendly" } };
 // APP_URL is read when the server runs, not when it's built.
 export const dynamic = "force-dynamic";
@@ -29,6 +30,7 @@ const WAYS: { figure: "plug" | "patch" | "laptop"; title: string; line: string; 
 
 const COUNTS = [
   ["An email to one person", "1"],
+  ["Each person in a campaign", "1"],
   ["Its cc and bcc copies", "0"],
   ["A repeat with the same key", "0"],
   ["A blocked address", "0"],
@@ -51,31 +53,7 @@ export default function Home() {
   const free = PLANS.free.emails;
   return (
     <div className="home">
-      <header className="top">
-        <div className="in px">
-          <a className="logo" href="#home" aria-label="AgentSendly">
-            <Logo title="" />
-          </a>
-          <nav aria-label="Site">
-            <a href="#how">How it works</a>
-            <a href="#agents">Agents</a>
-            <a href="#product">Logs</a>
-            <a href="#usecases">Use cases</a>
-            <a href="#developers">Developers</a>
-            <Link href="/docs">Docs</Link>
-            <a href="#pricing">Pricing</a>
-            <a href="#faq">FAQ</a>
-          </nav>
-          <div className="r">
-            <Link className="btn" href="/login">
-              Sign in
-            </Link>
-            <Link className="btn k" href="/signup">
-              Start free
-            </Link>
-          </div>
-        </div>
-      </header>
+      <SiteHeader home />
 
       <main>
         <Hero>
@@ -276,7 +254,7 @@ export default function Home() {
           <div className="in px">
             <div className="two">
               <h2>Pay for the emails you send.</h2>
-              <p>Every feature is on every plan. The price changes only with your volume, and we never bill you for going over.</p>
+              <p>Every paid plan has every feature, and Free has all but sending campaigns. The price changes only with your volume, and we never bill you for going over.</p>
             </div>
             <Plans />
             <div className="rate">
@@ -321,44 +299,7 @@ export default function Home() {
         <Final />
       </main>
 
-      <footer className="f">
-        <div className="fg">
-          <div>
-            <a className="logo" href="#home" aria-label="AgentSendly">
-              <Logo title="" />
-            </a>
-            <p className="mut">Transactional email for apps and AI agents.</p>
-          </div>
-          <div>
-            <h4>Product</h4>
-            <a href="#how">How it works</a>
-            <a href="#product">Logs</a>
-            <a href="#usecases">Use cases</a>
-            <a href="#pricing">Pricing</a>
-          </div>
-          <div>
-            <h4>Developers</h4>
-            <Link href="/docs">Docs</Link>
-            <a href="#developers">REST API and SMTP</a>
-            <a href="#agents">MCP server</a>
-          </div>
-          <div>
-            <h4>Account</h4>
-            <Link href="/signup">Create an account</Link>
-            <Link href="/login">Sign in</Link>
-          </div>
-          <div>
-            <h4>More</h4>
-            <Link href="/blog">Blog</Link>
-            <a href="#faq">FAQ</a>
-            <Link href="/terms">Terms</Link>
-            <Link href="/privacy">Privacy Policy</Link>
-          </div>
-        </div>
-        <div className="fw" data-field="">
-          <PixelField kind="word" />
-        </div>
-      </footer>
+      <SiteFooter home />
     </div>
   );
 }

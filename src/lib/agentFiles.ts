@@ -1,12 +1,13 @@
 // Files that tell AI agents what AgentSendly is and how to use it: /llms.txt and the MCP server card
 // (/.well-known/mcp/server-card.json). Pure: the routes pass the public address, and tests check the output. The tool
 // list comes from the MCP server's own definitions, so the card can't drift from what the server runs.
+import { featurePath, FEATURES } from "../content/features/index.ts";
 import { API_ROUTES } from "../mail/lib/api/spec.ts";
 import { SERVER, VERSIONS } from "./api/mcp.ts";
 import { shownTool, TOOLS } from "./api/mcpTools.ts";
 import { SCOPE, mcpUrlOf, resourceMetadataUrl } from "./oauth/rules.ts";
 
-export const DESCRIPTION = "Transactional email for apps and AI agents: design it, send it with one API call, and see what happened to it.";
+export const DESCRIPTION = "Email for apps and AI agents: design it, send it with one API call, and see what happened to it.";
 
 const docsUrl = (origin: string) => `${origin}/docs`;
 const serverCardUrl = (origin: string) => `${origin}/.well-known/mcp/server-card.json`;
@@ -24,6 +25,10 @@ export function llmsTxt(origin: string): string {
     `- [API guide](${docsUrl(origin)}): sending, statuses, webhooks and errors`,
     `- [OpenAPI](${origin}/api/v1/openapi.json): every route, field and answer`,
     "",
+    "## Features",
+    "",
+    ...FEATURES.map((f) => `- [${f.name}](${origin}${featurePath(f.slug)}): ${f.seo.description}`),
+    "",
     "## Connect",
     "",
     `- REST API base: ${origin}/api/v1`,
@@ -37,7 +42,7 @@ export function llmsTxt(origin: string): string {
     "",
     "## Rules",
     "",
-    "- Send only to people who expect the email: receipts, sign-in codes, alerts. Not cold email or newsletters.",
+    "- Send only to people who expect the email: receipts, sign-in codes, alerts, or news they asked for. Cold email and bought lists aren't allowed.",
     "- Give each send its own idempotency_key and reuse it when you retry, so nothing goes out twice.",
     "- Verify the signature of every webhook before you trust it.",
     "",

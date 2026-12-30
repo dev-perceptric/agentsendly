@@ -80,7 +80,7 @@ export function Hero({ children }: { children: React.ReactNode }) {
       <PixelField kind="rise" onReady={(f) => { sky.current = f; }} />
       <div className="in px">
         <div className="hh">
-          <h1 ref={title}>Transactional email for apps and AI agents.</h1>
+          <h1 ref={title}>Email for apps and AI agents.</h1>
           <div className="late">{children}</div>
         </div>
         <Scene ring={(x, y) => sky.current?.pulse(x, y)} />

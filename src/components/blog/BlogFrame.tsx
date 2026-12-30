@@ -18,6 +18,7 @@ export function BlogFrame({ children }: { children: React.ReactNode }) {
             <Logo title="" className="h-6 w-auto" />
           </Link>
           <nav aria-label="Site" className="hidden gap-6 text-[14px] text-muted md:flex">
+            <Link href="/features" className="hover:text-ink">Features</Link>
             <Link href="/blog" className="text-ink">Blog</Link>
             <Link href="/docs" className="hover:text-ink">Docs</Link>
             <Link href="/#pricing" className="hover:text-ink">Pricing</Link>
@@ -31,8 +32,8 @@ export function BlogFrame({ children }: { children: React.ReactNode }) {
       {children}
       <footer className="border-t border-line">
         <div className={`${COL} flex flex-wrap items-center gap-x-6 gap-y-3 pt-8 pb-[calc(32px+var(--consent-space,0px))] text-[14px] text-muted`}>
-          <span className="mr-auto">Transactional email for apps and AI agents.</span>
-          {[["/blog", "Blog"], ["/docs", "Docs"], ["/terms", "Terms"], ["/privacy", "Privacy Policy"]].map(([href, name]) => (
+          <span className="mr-auto">Email for apps and AI agents.</span>
+          {[["/features", "Features"], ["/blog", "Blog"], ["/docs", "Docs"], ["/terms", "Terms"], ["/privacy", "Privacy Policy"]].map(([href, name]) => (
             <Link key={href} href={href} className="hover:text-ink max-sm:py-2">{name}</Link>
           ))}
         </div>
