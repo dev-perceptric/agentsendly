@@ -40,6 +40,3 @@ export function BlogFrame({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
-
-/** "December 30, 2026" */
-export const dateOf = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });

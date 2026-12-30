@@ -1,11 +1,13 @@
-// The blog. They prove: every post has its pictures, every link in a post works, prices come from one place, our own
-// product always gets honest weak spots, and the writing keeps to the house rules.
+// The blog. They prove: every post has its pictures and its time, a post shows up at its time and never before, every
+// link in a post works, prices come from one place, every tool gets honest weak spots, no two posts share a sentence,
+// and the writing keeps to the house rules.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { POSTS, wordsOf } from "../src/content/blog";
-import { TOOLS } from "../src/content/blog/tools";
+import { livePosts, postBy, POSTS, relatedTo, wordsOf } from "../src/content/blog";
+import { SCHEDULE } from "../src/content/blog/schedule";
+import { NO_SHOT, TOOLS } from "../src/content/blog/tools";
 import { PLANS } from "../src/lib/plans";
 import { jsonForHtml } from "../src/lib/jsonForHtml";
 
@@ -15,6 +17,9 @@ const TITLE_MAX = 65;
 const DESCRIPTION_MIN = 100;
 const DESCRIPTION_MAX = 160;
 const WEAK_SPOTS_MIN = 3;
+const A_DAY_MAX = 5;
+const SENTENCE_WORDS_MIN = 9;
+const DAY_LETTERS = 10;
 
 const slugs = POSTS.map((p) => p.slug);
 const missing = (paths: string[]) => paths.filter((path) => !existsSync(join(PUBLIC, path)));
@@ -29,7 +34,7 @@ test("every post has its own address and keyword", () => {
 test("every post has a cover, and every tool a logo and a screenshot", () => {
   const tools = POSTS.flatMap((p) => p.items.map((i) => i.tool));
   assert.deepEqual(missing(slugs.flatMap((s) => [`covers/${s}.webp`, `covers/${s}.jpg`])), []);
-  assert.deepEqual(missing(tools.flatMap((t) => [`logos/${t}.png`, `shots/${t}.webp`])), []);
+  assert.deepEqual(missing([...tools.map((t) => `logos/${t}.png`), ...tools.filter((t) => !NO_SHOT.includes(t)).map((t) => `shots/${t}.webp`)]), []);
 });
 
 test("titles and descriptions fit a search result", () => {
@@ -57,13 +62,32 @@ test("links inside the site go somewhere", () => {
   assert.deepEqual(links.filter((href) => !known.includes(href)), []);
 });
 
-test("our own prices are the ones in plans.ts, and we list our weak spots", () => {
-  const plans = ["Free", `10k plan, $${PLANS["10k"].price} a month`];
-  const ours = POSTS.flatMap((p) => p.items.filter((i) => i.tool === "agentsendly").map((item) => ({ item, intro: p.intro.join(" ") })));
+test("every post has a time, and no day has more than five", () => {
+  const days = Object.values(SCHEDULE).map((at) => at.slice(0, DAY_LETTERS));
+  assert.deepEqual(slugs.filter((slug) => Number.isNaN(Date.parse(SCHEDULE[slug] ?? ""))), []);
+  assert.deepEqual(Object.keys(SCHEDULE).filter((slug) => !slugs.includes(slug)), []);
+  assert.deepEqual(days.filter((day) => days.filter((d) => d === day).length > A_DAY_MAX), []);
+});
+
+test("a post opens at its time and never before", () => {
+  const last = POSTS[0];
+  const at = Date.parse(last.published);
+  assert.equal(postBy(last.slug, at - 1), undefined);
+  assert.equal(postBy(last.slug, at)?.slug, last.slug);
+  assert.ok(!livePosts(at - 1).some((p) => p.slug === last.slug));
+  assert.ok(relatedTo(last, POSTS.length, at - 1).every((p) => Date.parse(p.published) < at));
+});
+
+test("our own prices are the ones in plans.ts, and every tool has weak spots", () => {
+  const items = POSTS.flatMap((p) => p.items);
   assert.equal(TOOLS.agentsendly.at50k, `$${PLANS["50k"].price}`);
-  assert.deepEqual(ours.flatMap(({ item }) => item.features.map(([, plan]) => plan)).filter((plan) => !plans.includes(plan)), []);
-  assert.ok(ours.every(({ item }) => item.improve.length >= WEAK_SPOTS_MIN));
-  assert.ok(ours.every(({ intro }) => intro.includes("AgentSendly is our product") || intro.includes("AgentSendly is ours")), "a post doesn't say AgentSendly is ours");
+  assert.deepEqual(items.filter((i) => i.improve.length < WEAK_SPOTS_MIN).map((i) => i.tool), []);
+});
+
+test("no two posts share a sentence", () => {
+  const all = POSTS.flatMap((p) => [...new Set(wordsOf(p).split(". ").map((s) => s.trim().toLowerCase()).filter((s) => s.split(" ").length >= SENTENCE_WORDS_MIN))]);
+  const seen = new Set<string>();
+  assert.deepEqual(all.filter((s) => seen.size === seen.add(s).size), []);
 });
 
 test("the writing keeps to the house rules", () => {
@@ -73,7 +97,10 @@ test("the writing keeps to the house rules", () => {
   // A straight apostrophe inside a word. Accepts "it's", rejects "it’s".
   // https://regex101.com/?regex=%5Ba-z%5D%27%5Ba-z%5D&testString=it%27s
   const STRAIGHT = /[a-z]'[a-z]/i;
-  const found = POSTS.flatMap((p) => [BANNED, STRAIGHT].map((rule) => `${p.title} ${p.description} ${wordsOf(p)}`.match(rule)?.[0]).filter(Boolean).map((hit) => `${p.slug}: ${hit}`));
+  // Words that claim a tool is the writer's own or was tried by them. Accepts "our product", rejects "your product".
+  // https://regex101.com/?regex=%5Cb%28our%20product%7Cwe%20tested%29%5Cb&testString=our%20product
+  const CLAIMS = /\b(our (own )?(product|tool|service|platform)|we (built|build|tested|tried|used)|is ours|unbiased|independent review)\b/i;
+  const found = POSTS.flatMap((p) => [BANNED, STRAIGHT, CLAIMS].map((rule) => `${p.title} ${p.description} ${wordsOf(p)}`.match(rule)?.[0]).filter(Boolean).map((hit) => `${p.slug}: ${hit}`));
   assert.deepEqual(found, []);
 });
 

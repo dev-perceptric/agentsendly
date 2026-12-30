@@ -2,20 +2,21 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BlogFrame, COL, dateOf, PLAIN, PRIMARY } from "@/components/blog/BlogFrame";
+import { BlogFrame, COL, PLAIN, PRIMARY } from "@/components/blog/BlogFrame";
 import { Contents, type Entry } from "@/components/blog/Contents";
+import { dateOf } from "@/components/blog/date";
 import { PostCard } from "@/components/blog/PostCard";
 import { plain, Rich } from "@/components/blog/Rich";
-import { minutesOf, postBy, POSTS } from "@/content/blog";
-import { CHECKED, TOOLS, type Tool, type ToolId } from "@/content/blog/tools";
-import type { Item, Post, Section } from "@/content/blog/types";
+import { cardOf, minutesOf, postBy, relatedTo } from "@/content/blog";
+import { CHECKED, NO_SHOT, TOOLS, type Tool, type ToolId } from "@/content/blog/tools";
+import type { Item, Post, Section, Table } from "@/content/blog/types";
 import { jsonForHtml } from "@/lib/jsonForHtml";
 
 // One post: the title and cover, a list of its sections, the tools with their prices, a table, and the questions.
 
 type Props = { params: Promise<{ slug: string }> };
-export const dynamicParams = false;
-export const generateStaticParams = () => POSTS.map(({ slug }) => ({ slug }));
+// Drawn on each visit, so a post opens the minute its time comes and is a 404 before that.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = postBy((await params).slug);
@@ -34,12 +35,33 @@ const RELATED = 3;
 const toolOf = (id: ToolId): Tool => TOOLS[id];
 const host = (site: string) => (site.startsWith("/") ? "agentsendly.com" : new URL(site).hostname.replace(/^www\./, ""));
 
+function Grid({ table }: { table: Table }) {
+  return (
+    <div className="relative -mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+      <table className="w-full min-w-[560px] border-collapse text-left text-[14px]">
+        <thead>
+          <tr className="border-b border-line-strong text-ink">{table.head.map((h) => <th key={h} scope="col" className="py-3 pr-4 font-medium">{h}</th>)}</tr>
+        </thead>
+        <tbody>
+          {table.rows.map(([name, ...cells]) => (
+            <tr key={name} className="border-b border-line align-top">
+              <th scope="row" className="py-3 pr-4 font-medium text-ink">{name}</th>
+              {cells.map((c, i) => <td key={i} className="py-3 pr-4"><Rich>{c}</Rich></td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function Part({ section }: { section: Section }) {
   return (
     <section className="space-y-5">
       <h2 id={section.id} className={H2}>{section.title}</h2>
       {section.blocks.map((b, i) =>
         "p" in b ? <p key={i}><Rich>{b.p}</Rich></p>
+        : "table" in b ? <Grid key={i} table={b.table} />
         : "steps" in b ? <ol key={i} className="list-decimal space-y-3 pl-6 marker:font-mono marker:text-signal-ink">{b.steps.map((t) => <li key={t} className="pl-1.5"><Rich>{t}</Rich></li>)}</ol>
         : <ul key={i} className={LIST}>{b.list.map((t) => <li key={t}><Rich>{t}</Rich></li>)}</ul>,
       )}
@@ -65,20 +87,22 @@ function Marks({ title, items, mark, tone }: { title: string; items: string[]; m
 
 function ToolPart({ item, n }: { item: Item; n: number }) {
   const t = toolOf(item.tool);
-  const ours = item.tool === "agentsendly";
+  const here = item.tool === "agentsendly";
   return (
     <section className="space-y-5 border-t border-line pt-10">
       <h3 id={item.tool} className="flex scroll-mt-24 items-center gap-3 font-title text-[24px] font-normal text-ink">
         <Image src={`/blog/logos/${item.tool}.png`} alt="" width={36} height={36} className="size-9 rounded-md shadow-[0_0_0_1px_var(--border-medium)]" />
         {n}. {t.name}
       </h3>
-      <figure className="overflow-hidden rounded-lg bg-panel shadow-[0_0_0_1px_var(--border-medium)]">
-        <div className="flex h-9 items-center gap-1.5 border-b border-line px-3">
-          <i className="size-2 bg-line-strong" /><i className="size-2 bg-line-strong" /><i className="size-2 bg-line-strong" />
-          <span className="ml-2 font-mono text-[12px] text-muted">{host(t.site)}</span>
-        </div>
-        <Image src={`/blog/shots/${item.tool}.webp`} alt={`The ${t.name} homepage in ${CHECKED}`} width={1440} height={900} sizes="(min-width: 1024px) 720px, 100vw" className="w-full" />
-      </figure>
+      {NO_SHOT.includes(item.tool) ? null : (
+        <figure className="overflow-hidden rounded-lg bg-panel shadow-[0_0_0_1px_var(--border-medium)]">
+          <div className="flex h-9 items-center gap-1.5 border-b border-line px-3">
+            <i className="size-2 bg-line-strong" /><i className="size-2 bg-line-strong" /><i className="size-2 bg-line-strong" />
+            <span className="ml-2 font-mono text-[12px] text-muted">{host(t.site)}</span>
+          </div>
+          <Image src={`/blog/shots/${item.tool}.webp`} alt={`The ${t.name} homepage in ${CHECKED}`} width={1440} height={900} sizes="(min-width: 1024px) 720px, 100vw" className="w-full" />
+        </figure>
+      )}
       <dl className="grid gap-x-6 gap-y-1 border-y border-line py-4 sm:grid-cols-[130px_1fr] sm:gap-y-2.5">
         {[["Best for", item.best], ["Pricing", t.price], ["Free plan", t.free], ["What we like", item.like]].map(([k, v]) => (
           <div key={k} className="contents">
@@ -107,42 +131,28 @@ function ToolPart({ item, n }: { item: Item; n: number }) {
         <h4 className="font-medium text-ink">{t.name} pricing</h4>
         <ul className={`mt-2.5 ${LIST}`}>{t.plans.map((p) => <li key={p}>{p}</li>)}</ul>
       </div>
+      <dl className="grid gap-4 border-y border-line py-5 sm:grid-cols-2 sm:gap-6">
+        <div><dt className="font-medium text-ink">Pick {t.name} if</dt><dd className="mt-1.5"><Rich>{item.pick}</Rich></dd></div>
+        <div><dt className="font-medium text-ink">Look elsewhere if</dt><dd className="mt-1.5"><Rich>{item.skip}</Rich></dd></div>
+      </dl>
       <p><Rich>{item.wrap}</Rich></p>
       <p>
-        {ours ? <Link href="/signup" className={PRIMARY}>Start free</Link> : <a href={t.site} rel="noopener nofollow" target="_blank" className={PLAIN}>Visit {t.name}</a>}
+        {here ? <Link href="/signup" className={PRIMARY}>Try AgentSendly</Link> : <a href={t.site} rel="noopener nofollow" target="_blank" className={PLAIN}>Visit {t.name}</a>}
       </p>
     </section>
   );
 }
 
+const PRICED_MIN = 0.5;
 function Compare({ items }: { items: Item[] }) {
+  const tools = items.map(({ tool }) => ({ id: tool, ...toolOf(tool) }));
+  const volume = tools.filter((t) => t.at50k).length / tools.length > PRICED_MIN;
   return (
     <section className="space-y-5">
       <h2 id="compare" className={H2}>Prices side by side</h2>
-      <p>Free plans look similar until you put them next to each other. The last column is what each company asks for 50,000 emails a month, so you can see how prices hold up as you grow.</p>
-      <div className="relative -mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
-        <table className="w-full min-w-[620px] border-collapse text-left text-[14px]">
-          <thead>
-            <tr className="border-b border-line-strong text-ink">
-              {["Tool", "Free", "Paid plans", "50,000 emails a month"].map((h) => <th key={h} scope="col" className="py-3 pr-4 font-medium">{h}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {items.map(({ tool }) => {
-              const t = toolOf(tool);
-              return (
-                <tr key={tool} className="border-b border-line align-top">
-                  <th scope="row" className="py-3 pr-4 font-medium whitespace-nowrap text-ink"><a href={`#${tool}`} className="hover:text-signal-ink">{t.name}</a></th>
-                  <td className="py-3 pr-4">{t.free}</td>
-                  <td className="py-3 pr-4">{t.price}</td>
-                  <td className="py-3">{t.at50k}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <p className="text-[14px] text-muted">Prices are in US dollars, from each company’s pricing page in {CHECKED}. Taxes and extra emails can add to them.</p>
+      <p>{volume ? "Free plans look similar until you put them next to each other. The last column is what each company asks for 50,000 emails a month, so you can see how prices hold up as you grow." : "Here’s every tool in this guide in one place, so you can compare what’s free and where paid plans begin."}</p>
+      <Grid table={{ head: ["Tool", "Free", "Paid plans", ...(volume ? ["50,000 emails a month"] : [])], rows: tools.map((t) => [t.name, t.free, t.price, ...(volume ? [t.at50k ?? "Priced another way"] : [])]) }} />
+      <p className="text-[14px] text-muted">Prices are in US dollars unless marked, from each company’s own site in {CHECKED}. Taxes and extra usage can add to them.</p>
     </section>
   );
 }
@@ -167,7 +177,7 @@ export default async function BlogPost({ params }: Props) {
     ...post.afterList,
     { id: "faq", title: "Questions people ask" },
   ].map(({ id, title, ...rest }) => ({ id, title, sub: "sub" in rest }));
-  const more = POSTS.filter((p) => p.slug !== post.slug).slice(0, RELATED);
+  const more = relatedTo(post, RELATED);
   return (
     <BlogFrame>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForHtml(dataOf(post)) }} />
@@ -216,7 +226,7 @@ export default async function BlogPost({ params }: Props) {
         {more.length ? (
           <section className="mt-20 border-t border-line pt-10">
             <h2 className="font-title text-[28px] font-normal text-ink">Keep reading</h2>
-            <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{more.map((p) => <PostCard key={p.slug} post={p} />)}</div>
+            <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{more.map((p) => <PostCard key={p.slug} post={cardOf(p)} />)}</div>
           </section>
         ) : null}
       </main>

@@ -40,12 +40,12 @@ export function topic(spec, not = []) {
 // Each type has a few that tell its story: a sieve for a sales funnel, a vault for settings, a dish for reach.
 
 const HERO = {
-  channel: ["laptop-a", "dish-a", "capy-a", "dish-c", "laptop-a", "phone-a"], time: ["month-a", "turntable-a", "month-b", "dish-b"], calendar: ["month-a", "month-b", "month-c", "turntable-a"],
+  channel: ["laptop-a", "dish-a", "dish-c", "laptop-a", "phone-a"], time: ["month-a", "turntable-a", "month-b", "dish-b"], calendar: ["month-a", "month-b", "month-c", "turntable-a"],
   agent: ["hub-b", "settle-b", "terminal-a", "relay-b", "terminal-b"], inbox: ["bubbles-a", "bell-a", "bubbles-b", "doors-b", "bell-a"], analytics: ["terrain-a", "terrain-b", "tokens-b", "terrain-a", "dish-a"],
-  review: ["loupe-a", "sieve-b", "exploded-a", "loupe-b", "capy-b"], price: ["tokens-a", "vault-a", "basket-a", "tokens-b", "tokens-c"], template: ["drawer-b", "stack-a", "riffle-b", "keyboard-a", "laptop-a"], thread: ["domino-a", "stack-a", "keyboard-a"],
-  team: ["lockers-b", "doors-b", "relay-a", "elevator-a", "capy-a"], funnel: ["sieve-a", "sieve-b", "basket-b", "doors-b", "basket-a"], growth: ["terrain-a", "elevator-a", "router-b", "domino-b", "dish-a", "capy-b"], search: ["loupe-b", "terrain-b", "query-a", "dish-c", "loupe-a"],
+  review: ["loupe-a", "sieve-b", "exploded-a", "loupe-b"], price: ["tokens-a", "vault-a", "basket-a", "tokens-b", "tokens-c"], template: ["drawer-b", "stack-a", "riffle-b", "keyboard-a", "laptop-a"], thread: ["domino-a", "stack-a", "keyboard-a"],
+  team: ["lockers-b", "doors-b", "relay-a", "elevator-a"], funnel: ["sieve-a", "sieve-b", "basket-b", "doors-b", "basket-a"], growth: ["terrain-a", "elevator-a", "router-b", "domino-b", "dish-a"], search: ["loupe-b", "terrain-b", "query-a", "dish-c", "loupe-a"],
   library: ["cabinet-a", "drawer-a", "lockers-a", "stack-a"], flow: ["branches-b", "relay-b", "router-a", "slow-b"], repurpose: ["slow-b", "slow-a", "turntable-a"], steps: ["bricks-a", "domino-a", "keyboard-a", "bricks-b", "terminal-b"],
-  settings: ["padlock-b", "vault-a", "phone-a", "exploded-a", "keyboard-a"], define: ["query-a", "loupe-a", "capy-b", "query-a"],
+  settings: ["padlock-b", "vault-a", "phone-a", "exploded-a", "keyboard-a"], define: ["query-a", "loupe-a", "query-a"],
 };
 const WIDE = /^(hub|relay|settle|slow|branches|keyboard|domino|terrain|loupe|month|laptop|turntable|capy|doors|tokens|bricks|exploded|bell|dish|basket)/;
 function hero(S, spec, logos, not) {
@@ -69,7 +69,7 @@ function prop(S, name, sx, sy, px, o = {}) {
   S.put(name, sx, sy, tall(name, px), o);
 }
 /** The logo a template or how-to post is about: its network or tool, else the AI app its slug names. */
-const markOf = (spec) => spec.network || spec.tool || (spec.networks || [])[0] || spec.ai || (/chatgpt/.test(spec.slug) ? "chatgpt" : /claude/.test(spec.slug) ? "claude" : /canva/.test(spec.slug) ? "canva.com" : /capybaroar/.test(spec.slug) ? "capybaroar" : "");
+const markOf = (spec) => spec.network || spec.tool || (spec.networks || [])[0] || spec.ai || (/chatgpt/.test(spec.slug) ? "chatgpt" : /claude/.test(spec.slug) ? "claude" : /canva/.test(spec.slug) ? "canva" : /agentsendly/.test(spec.slug) ? "agentsendly" : "");
 const viewFor = (spec) => { const s = spec.slug; return /reel|short|video|tiktok|clip|live/.test(s) ? "reel" : /dm|message|comment|chat|inbox/.test(s) ? "chat" : /profile|bio|account|page|follow/.test(s) ? "profile" : /\blinks?\b|link-in-bio/.test(s) ? "links" : /grid|feed|aesthetic|carousel|photo|highlight/.test(s) ? "grid" : /like|engage|viral|story|stories/.test(s) ? "like" : /analytic|insight|metric|view|reach/.test(s) ? "chart" : "post"; };
 
 // ─── The scenes ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -109,7 +109,7 @@ export const SCENES = {
     } else { S.put("screen", 600, 505, 1.65, { view: "prompt" }); S.logo(a, 305, 545, 165); S.logo(N[0], 885, 585, 128); S.logo(N[1], 965, 480, 116); }
   },
   versus(S, spec) {
-    S.put("scales", 600, 555, 1.45, { a: spec.subject || "capybaroar", b: spec.vs, tilt: 13 });
+    S.put("scales", 600, 555, 1.45, { a: spec.subject || "agentsendly", b: spec.vs, tilt: 13 });
   },
   list(S, spec) {
     const T = (spec.tools || []).slice(0, 5), t = topic(spec), v = S.rnd(), n = T.length;
@@ -156,20 +156,20 @@ export const SCENES = {
     else if (v < 0.75) { S.put("screen", 600, 500, 1.68, { view: "trend" }); S.logo(N[0], 300, 540, 160); if (N[1]) S.logo(N[1], 960, 440, 122); prop(S, t === "coins" ? "lens" : t, 900, 590, 215); }
     else { S.put("monitor", 590, 530, 1.5, { view: "chart" }); S.logo(N[0], 290, 545, 145); prop(S, t, 905, 580, 220); if (N[1]) S.logo(N[1], 960, 420, 112); if (N[2]) S.logo(N[2], 225, 425, 108); }
   },
-  news(S, spec) { S.flip = false; S.face = "x"; const n = nets(spec, 1)[0]; S.put("megaphone", 520, 500, 1.8); S.logo(spec.network ? n : "capybaroar", 900, 560, 190); S.put("calendar", 900, 300, 0.7, { nx: 4, ny: 3, hi: 5 }); },
+  news(S, spec) { S.flip = false; S.face = "x"; const n = nets(spec, 1)[0]; S.put("megaphone", 520, 500, 1.8); S.logo(spec.network ? n : "agentsendly", 900, 560, 190); S.put("calendar", 900, 300, 0.7, { nx: 4, ny: 3, hi: 5 }); },
   alternatives(S, spec) {
     const L = (spec.others || []).slice(0, 4);
     onPlinth(S, spec.subject, 285, 460, 168, 18);
     L.forEach((k, i) => { const [x, y] = [[590, 500], [800, 420], [830, 580], [1000, 500]][i]; i ? onPlinth(S, k, x, y, 112, 16) : onPlinth(S, k, x, y, 158, 64, "hi"); });
   },
   review(S, spec) {
-    const k = spec.tool || "capybaroar", v = S.rnd(), t = topic(spec, ["stars", "pencil"]);
+    const k = spec.tool || "agentsendly", v = S.rnd(), t = topic(spec, ["stars", "pencil"]);
     if (v < 0.35) { onPlinth(S, k, 600, 470, 210, 56, "hi", { kind: "logo" }); S.put("stars", 850, 545, 0.92, { full: 4 }); S.put("lens", 330, 520, 1.25); }
     else if (v < 0.7) { S.logo(k, 335, 505, 210); S.put("clipboard", 625, 540, 1.6); S.put("lens", 895, 555, 1.05); }
     else { S.put("screen", 610, 490, 1.6, { view: "rows" }); S.logo(k, 330, 555, 190); S.put("bubble", 905, 580, 1.12, { art: "star" }); prop(S, t === "lens" ? "trophy" : t, 965, 420, 180); }
   },
   price(S, spec) {
-    const k = spec.tool || "capybaroar", v = S.rnd();
+    const k = spec.tool || "agentsendly", v = S.rnd();
     if (v < 0.4) { S.logo(k, 315, 480, 200); S.put("tag", 630, 520, 1.75); S.put("coins", 915, 560, 1.12, { n: [3, 6] }); }
     else if (v < 0.75) { onPlinth(S, k, 340, 470, 200, 20, "", { kind: "logo" }); S.put("coins", 740, 520, 1.55, { n: [3, 5, 9] }); }
     else { S.put("credit", 640, 500, 1.7); S.logo(k, 325, 540, 195); S.put("coins", 915, 580, 1.15, { n: [2, 5] }); }
@@ -214,7 +214,7 @@ export const SCENES = {
     else { S.put("frame", 560, 440, 1.5); S.put("frame", 720, 545, 1.35); S.logo(N[0], 330, 550, 170); prop(S, t === "frame" ? "camera" : t, 960, 560, 215); }
   },
   flow(S, spec) {
-    const A = (spec.from || ["claude"]).slice(0, 3), B = (spec.to || nets(spec, 3)).slice(0, 3), via = spec.via || "capybaroar", v = S.rnd();
+    const A = (spec.from || ["claude"]).slice(0, 3), B = (spec.to || nets(spec, 3)).slice(0, 3), via = spec.via || "agentsendly", v = S.rnd();
     if (v < 0.7) { S.saw.push("wired"); S.logos.push(via); }
     const Y = { 1: [420], 2: [345, 500], 3: [300, 420, 540] }, sh = (i, n) => (n === 3 && i === 1 ? -70 : 0);
     if (v < 0.7) {
@@ -282,7 +282,7 @@ function compose(spec) {
   const f = SCENES[spec.type];
   if (!f) throw new Error(`${spec.slug}: unknown type "${spec.type}" (one of ${Object.keys(SCENES).join(", ")})`);
   const S = new Scene(spec);
-  if (HERO[spec.type] && S.rnd() < 0.36) hero(S, spec, spec.type === "agent" ? [spec.ai || "claude", nets(spec, 1)[0]] : spec.type === "flow" ? [(spec.from || ["claude"])[0], (spec.to || nets(spec, 1))[0]] : spec.type === "library" && spec.app ? [spec.app] : spec.tool || spec.type === "review" || spec.type === "price" ? [spec.tool || "capybaroar"] : spec.type === "define" ? [spec.subject || nets(spec, 1)[0]] : ["template", "steps"].includes(spec.type) ? [markOf(spec) || "capybaroar"] : nets(spec, 2), ["pencil"].filter(() => spec.type !== "thread"));
+  if (HERO[spec.type] && S.rnd() < 0.36) hero(S, spec, spec.type === "agent" ? [spec.ai || "claude", nets(spec, 1)[0]] : spec.type === "flow" ? [(spec.from || ["claude"])[0], (spec.to || nets(spec, 1))[0]] : spec.type === "library" && spec.app ? [spec.app] : spec.tool || spec.type === "review" || spec.type === "price" ? [spec.tool || "agentsendly"] : spec.type === "define" ? [spec.subject || nets(spec, 1)[0]] : ["template", "steps"].includes(spec.type) ? [markOf(spec) || "agentsendly"] : nets(spec, 2), ["pencil"].filter(() => spec.type !== "thread"));
   else f(S, spec);
   return S;
 }
