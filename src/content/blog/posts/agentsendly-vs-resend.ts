@@ -16,7 +16,7 @@ export const post: PostFile = {
       id: "choose-by-team",
       title: "Choose by who owns the email",
       blocks: [
-        { p: "**Resend is the better choice for most teams made up of developers.** It costs $20 for 50,000 emails where AgentSendly costs $39. Its free plan covers 3,000 emails a month against 100, and it has official libraries and hosted inboxes that AgentSendly doesn’t offer." },
+        { p: "**Resend is the better choice for most teams made up of developers.** It costs $20 for 50,000 emails where AgentSendly costs $39. Its free plan covers 3,000 emails a month against 100, and it has official libraries and inboxes an AI agent can work in, which AgentSendly doesn’t offer." },
         { p: "**AgentSendly is worth its higher price when non-developers look after the words.** A changed sentence doesn’t need a release, and a send is refused if a value like the customer’s name is missing, so nobody receives “Hi {{first_name}}”. Every plan has unlimited domains and teammates, which helps agencies and studios." },
         { p: "Price and people are the two levers here. If yours point in different directions, the sections on editing and cost should help you weigh them." },
       ],
@@ -132,7 +132,7 @@ export const post: PostFile = {
       blocks: [
         { p: "Both have an MCP server, so an assistant can send an email or check on one without custom code. The difference is in what surrounds the agent." },
         { p: "Resend gives it more to do. An agent can work from its own hosted inbox, read a conversation and answer, or manage domains and broadcasts. If you’re building a support agent that handles whole threads, that’s a strong reason to choose it." },
-        { p: "AgentSendly is more about limits. You pick the scopes for each key or app, templates hold the wording, and a send with missing data is refused. For an agent that should send approved receipts and reminders and never improvise, that’s a comfortable set of rails. Replies can still reach your app as webhooks, though you’d build the inbox around them." },
+        { p: "AgentSendly is more about limits. You pick the scopes for each key or app, templates hold the wording, and a send with missing data is refused. For an agent that should send approved receipts and reminders and never improvise, that’s a comfortable set of rails. Replies reach your app as webhooks, and your team can read and answer them in a shared Inbox. An agent can’t work in that Inbox by itself yet." },
       ],
     },
     {

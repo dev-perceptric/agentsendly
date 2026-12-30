@@ -240,8 +240,26 @@ function sections(app: string): LegalSection[] {
       title: "Replies",
       body: (
         <p>
-          Send with <C>replies: true</C> and listen for <C>email.replied</C>. It has the send, its tags and the reply: who it’s from, the subject, the text and the HTML. <C>verified</C> is true when the sender’s address checked out, and <C>auto</C> marks out-of-office answers. Attachments are listed by name only.
+          Send with <C>replies: true</C> and listen for <C>email.replied</C>. It has the send, its tags and the reply: who it’s from, the subject, the text and the HTML. <C>verified</C> is true when the sender’s address checked out, and <C>auto</C> marks out-of-office answers. Attachments are listed by name only. With the <Out href="#inbox">Inbox</Out> on, the same reply lands there as well, files included.
         </p>
+      ),
+    },
+    {
+      id: "inbox",
+      title: "Inbox",
+      body: (
+        <>
+          <p>
+            Turn on the <Out href="/inbox">Inbox</Out> and your team can read and answer replies together. It takes the answers to new campaigns and automations, and to anything your app sends with <C>replies: true</C>. An email with a reply address of its own keeps using that address.
+          </p>
+          <p>
+            Each conversation starts from the email someone answered. Give it to a teammate, leave a note that only your team sees, or mark it done. It opens again when they write back. Out-of-office notes don’t open anything, and likely spam waits in its own tab.
+          </p>
+          <p>
+            Your answer goes out from the address of the first email, stays in the same thread and counts as one email. It shows in <Out href="/logs">Logs</Out> as “Inbox answer.” An address in <Out href="/blocked">Blocked</Out> because it bounced or complained can’t be written to, while someone who unsubscribed still gets your answer.
+          </p>
+          <p>Deleting a contact in Audience keeps their conversations. To remove those too, open each one and choose Delete, which also removes its files.</p>
+        </>
       ),
     },
     {

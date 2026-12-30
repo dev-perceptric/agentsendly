@@ -33,11 +33,12 @@ const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: loop
 pool.on("error", (e) => log("pool error", { error: e.message }));
 const rpc = pgRpc(pool);
 const { resend, ses, onSes, sender } = sendersFromEnv();
+const replyDomain = process.env.REPLY_DOMAIN?.trim().toLowerCase();
 // The app's own emails to workspace owners.
 const mail = { mailer: routedMailer({ smtp: mailerFromEnv(), ses, onSes }), base: linkBase(), from: systemFrom() };
 const handlers = {
-  send: send(rpc, { sender, base: linkBase() }),
-  campaign_send: campaignSend(rpc, { sender, base: linkBase() }),
+  send: send(rpc, { sender, base: linkBase(), replyDomain }),
+  campaign_send: campaignSend(rpc, { sender, base: linkBase(), replyDomain }),
   domain_check: domainCheck(rpc, resend, undefined, { ses, sesNew: sesMoveOn() }),
   domain_remove: domainRemove(pool, resend, { ses }),
   // A domain's records went missing or it was turned off, or sending was paused or used up: the owners hear about it.

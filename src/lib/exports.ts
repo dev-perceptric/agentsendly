@@ -41,7 +41,8 @@ export type { ExportView } from "./exportRules";
 // the ZIP, uploads it to the private "exports" bucket and emails a link to /api/exports/<id>, which works for 24 hours.
 
 const BUCKET = "exports";
-const PICTURES = "assets";
+/** Where the files of each part are. */
+const FILES: Record<string, string> = { pictures: "assets", inbox_files: "inbox" };
 const COLS = "id, user_id, workspace_id, kind, status, path, size, error, created_at, expires_at";
 const db = () => adminClient();
 
@@ -109,10 +110,10 @@ function partsOf(row: ExportRow): Part[] {
   return [{ name: "profile", rows: () => profile(userId) }, { name: "memberships", rows: () => memberships(userId) }, ...tables];
 }
 
-/** A stored picture as a stream, or null when storage no longer has it. */
-async function openMedia(path: string): Promise<Readable | null> {
+/** A stored picture or Inbox file as a stream, or null when storage no longer has it. */
+async function openMedia(path: string, part: string): Promise<Readable | null> {
   return withRetry(async () => {
-    const { data, error } = await db().storage.from(PICTURES).createSignedUrl(path, 3600);
+    const { data, error } = await db().storage.from(FILES[part]!).createSignedUrl(path, 3600);
     if (error || !data) {
       if (/not.?found|404/i.test(error?.message ?? "")) return null;
       throw new Error(`file: ${error?.message ?? "no link"}`);
@@ -128,14 +129,15 @@ async function openMedia(path: string): Promise<Readable | null> {
   });
 }
 
-/** Bytes of pictures in a workspace, to check there's room before building. */
+/** Bytes of a workspace's pictures and Inbox files, to check there's room before building. */
 async function mediaBytes(workspaceId: string) {
   let n = 0;
-  for (let from = 0; ; from += EXPORT_RULES.page) {
-    const rows = await read({ table: "design_assets", schema: "mail", columns: ["id", "bytes", "workspace_id"], filter: { col: "workspace_id", eq: workspaceId }, order: ["id"], from, to: from + EXPORT_RULES.page - 1 });
-    for (const r of rows) n += Number(r.bytes) || 0;
-    if (rows.length < EXPORT_RULES.page) break;
-  }
+  for (const [table, size] of [["design_assets", "bytes"], ["inbox_files", "size"]] as const)
+    for (let from = 0; ; from += EXPORT_RULES.page) {
+      const rows = await read({ table, schema: "mail", columns: ["id", size, "workspace_id"], filter: { col: "workspace_id", eq: workspaceId }, order: ["id"], from, to: from + EXPORT_RULES.page - 1 });
+      for (const r of rows) n += Number(r[size]) || 0;
+      if (rows.length < EXPORT_RULES.page) break;
+    }
   return n;
 }
 

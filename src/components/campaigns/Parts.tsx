@@ -6,6 +6,7 @@ import { Button, ErrorNote, Field, Input, Loading, Segmented, TextArea } from ".
 import { errorText, must, useDebounced, type ViewProps } from "@/mail/components/app/ui";
 import { people, type Audience, type Part, type PartKey, type Setup } from "@/mail/lib/campaigns/ready";
 import { useSendingDomains } from "@/mail/components/app/emails/tx/shared";
+import { useInboxOn } from "../inbox/shared";
 import { Select } from "../Select";
 import type { Overview } from "../audience/shared";
 import { campaignsChanged, usePreview, type Campaign } from "./shared";
@@ -165,6 +166,7 @@ export function SubjectForm(p: EmailForm) {
 
 export function FromForm(p: EmailForm) {
   const domains = useSendingDomains(p.sb, p.ws.id);
+  const inbox = useInboxOn(p.sb, p.ws.id);
   const now = p.c.from_email || p.setup.from_email || "";
   const [name, setName] = useState(p.c.from_name || p.setup.from_name || p.ws.name);
   const [box, setBox] = useState(now.split("@")[0] || "hello");
@@ -203,7 +205,7 @@ export function FromForm(p: EmailForm) {
         </div>
       </Field>
       <Field label="Replies go to">
-        <Input type="email" value={reply} onChange={(e) => setReply(e.target.value)} placeholder={p.setup.reply_to || `${box || "hello"}@${at}`} autoCapitalize="none" spellCheck={false} aria-label="Replies go to" />
+        <Input type="email" value={reply} onChange={(e) => setReply(e.target.value)} placeholder={inbox.data?.on ? "Your Inbox" : p.setup.reply_to || `${box || "hello"}@${at}`} autoCapitalize="none" spellCheck={false} aria-label="Replies go to" />
       </Field>
       <Foot {...s} disabled={!box.trim()} onSave={go} close={p.close} />
     </form>

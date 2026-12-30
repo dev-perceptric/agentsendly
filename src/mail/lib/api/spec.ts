@@ -65,7 +65,7 @@ export const API_ROUTES: ApiRoute[] = [
       { name: "html", type: "string", description: "A finished email, sent exactly as given: no design, no {{name}} values and no tracked links. Needs a subject. An ID you don't have yet is created." },
       { name: "text", type: "string", description: "The plain text that goes with html. Defaults to the text in it." },
       { name: "reply_to", type: "string", description: "The reply-to address for this send." },
-      { name: "replies", type: "boolean", description: "Receive replies as the email.replied webhook, in place of reply_to. Default false." },
+      { name: "replies", type: "boolean", description: "Receive replies as the email.replied webhook, and in the Inbox when it's on, in place of reply_to. Default false." },
       { name: "retry_unclear", type: "boolean", description: "Try again when the mail service never confirms the send, up to 3 tries. The email may arrive twice, so use it for sign-in codes. Default false." },
       { name: "optional", type: "boolean", description: "For emails people can do without, such as tips and digests. A spam complaint about one unsubscribes the address from optional emails only, so sign-in codes still arrive." },
       { name: "cc", type: "array", description: "Up to 5 addresses." },

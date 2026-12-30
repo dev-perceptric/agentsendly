@@ -1,14 +1,15 @@
+import { rawMail } from "@/mail/lib/email/s3";
+import { takeReply } from "@/mail/lib/inbox/take";
 import { parseReply } from "@/mail/lib/email/replies";
 import { checkSns, SUBSCRIBE_HOST, type SnsMessage } from "@/mail/lib/email/sns";
 import { serviceClient } from "@/mail/lib/serviceClient";
-import { dbError } from "@/mail/lib/errors";
 import { publicMessage } from "@/mail/lib/http";
 
 const MAX = 1_000_000;
 
-// Replies to transactional emails, from Amazon SES through SNS (docs/transactional-build.md, "Replies"). Checked like
-// SES's other events (/api/email/ses), against its own topic. Each reply goes once to the workspace's email.replied
-// webhooks (tx_reply, 253); the SNS message id tells a repeat from a new one.
+// Replies to our emails, from Amazon SES through SNS. Checked like SES's other events (/api/email/ses), against its own
+// topic. Each reply goes once to the workspace's email.replied webhooks and to its Inbox (takeReply); the SNS message id
+// tells a repeat from a new one.
 export async function POST(request: Request) {
   const topic = process.env.SES_REPLY_TOPIC_ARN?.trim();
   const domain = process.env.REPLY_DOMAIN?.trim();
@@ -30,11 +31,16 @@ export async function POST(request: Request) {
     return res?.ok ? Response.json({ ok: true }) : Response.json({ error: "Couldn't confirm." }, { status: 502 });
   }
   if (m.Type !== "Notification") return Response.json({ ok: true });
-  const r = await parseReply(m, domain);
-  if (!r) return Response.json({ ok: true, ignored: true });
-  const done = await Promise.all(r.sends.map((id) => db.rpc("tx_reply", { p_message: id, p_ref: m.MessageId, p_reply: r.reply })));
-  const failed = done.find((d) => d.error);
-  // A 500, so SNS sends it again.
-  if (failed?.error) return Response.json({ error: publicMessage(dbError(failed.error)) }, { status: 500 });
-  return Response.json({ ok: true, told: done.reduce((n, d) => n + Number(d.data ?? 0), 0) });
+  try {
+    const raw = rawMail();
+    const r = await parseReply(m, domain, raw);
+    if (!r) return Response.json({ ok: true, ignored: true });
+    const told = await Promise.all(r.sends.map((id) => takeReply(db, id, m.MessageId, r)));
+    // Everything we keep is kept, so Amazon's copy can go. Left behind, it goes by itself.
+    if (r.at) await raw?.remove(r.at).catch(() => {});
+    return Response.json({ ok: true, told: told.reduce((n, d) => n + d, 0) });
+  } catch (e) {
+    // A 500, so SNS sends it again.
+    return Response.json({ error: publicMessage(e) }, { status: 500 });
+  }
 }

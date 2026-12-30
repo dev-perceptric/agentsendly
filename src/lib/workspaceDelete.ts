@@ -7,8 +7,8 @@ import { accountPlan, deleteWorkspaceWith, type AccountWorkspace } from "./reten
 // Deleting a workspace or an account (rules and order in retention.ts). The request removes everyone's access at
 // once; a "workspace_delete" job does the rest, so a slow network or Stripe never holds up the person.
 
-/** Pictures people put in their emails (src/app/api/assets), one folder for each workspace. */
-const BUCKET = "assets";
+/** Pictures people put in their emails (src/app/api/assets) and files in the Inbox, one folder for each workspace in both. */
+const BUCKETS = ["assets", "inbox"];
 
 /** Cancels every live subscription of the workspace's Stripe customer. An already cancelled one counts as done. */
 async function cancelBilling(workspaceId: string) {
@@ -34,15 +34,19 @@ async function cancelBilling(workspaceId: string) {
   }
 }
 
-/** Every file under the workspace's folder in Storage. */
+/** Every file under the workspace's folders in Storage, as "bucket/path". */
 async function filesOf(workspaceId: string) {
+  return (await Promise.all(BUCKETS.map(async (b) => (await filesIn(b, workspaceId)).map((p) => `${b}/${p}`)))).flat();
+}
+
+async function filesIn(bucket: string, workspaceId: string) {
   const db = adminClient();
   const out: string[] = [];
   const dirs = [workspaceId];
   while (dirs.length) {
     const dir = dirs.pop()!;
     for (let offset = 0; ; offset += 1000) {
-      const { data, error } = await db.storage.from(BUCKET).list(dir, { limit: 1000, offset });
+      const { data, error } = await db.storage.from(bucket).list(dir, { limit: 1000, offset });
       if (error) throw new Error(error.message);
       // A folder has no id.
       for (const f of data ?? []) (f.id ? out : dirs).push(`${dir}/${f.name}`);
@@ -71,8 +75,12 @@ export async function runWorkspaceDelete(payload: Record<string, string>) {
     },
     files: () => filesOf(id),
     removeFiles: async (paths) => {
-      const { error } = await db.storage.from(BUCKET).remove(paths);
-      if (error) throw new Error(error.message);
+      for (const b of BUCKETS) {
+        const mine = paths.filter((p) => p.startsWith(`${b}/`)).map((p) => p.slice(b.length + 1));
+        if (!mine.length) continue;
+        const { error } = await db.storage.from(b).remove(mine);
+        if (error) throw new Error(error.message);
+      }
     },
     deleteRows: async () => {
       const { error } = await db.from("workspaces").delete().eq("id", id);

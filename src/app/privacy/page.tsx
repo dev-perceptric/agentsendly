@@ -73,6 +73,7 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>When you send an email through AgentSendly, you decide who gets it and why, and we handle their data for you and only on your instructions. If you got an email sent with AgentSendly and have a question about your data, ask the company that sent it.</p>
         <p>To show opens and clicks, emails designed in AgentSendly carry a tiny picture and links that pass through our server. Finished HTML you send us is left as it is.</p>
+        <p>If you answer an email sent with AgentSendly, the company that sent it may read your answer and its files in AgentSendly. They’re kept until that company deletes them.</p>
         <p>An address that bounces or marks an email as spam goes on that workspace’s blocked list, so it gets no more email from there.</p>
       </>
     ),

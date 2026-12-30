@@ -26,7 +26,7 @@ export interface ExportSteps {
   checkRoom?(dir: string): Promise<void>;
   parts(row: ExportRow): Part[];
   /** A stored picture as a stream, or null when it's no longer in storage. Throws to fail the export. */
-  open(path: string): Promise<Readable | null>;
+  open(path: string, part: string): Promise<Readable | null>;
   upload(file: string, size: number): Promise<void>;
   /** Deletes the uploaded ZIP. */
   remove(): Promise<void>;
@@ -71,7 +71,9 @@ async function writeJson(path: string, rows: AsyncIterable<Row>, map: (r: Row) =
   }
 }
 
-type Media = { path: string; file: string };
+/** The parts whose rows have a file. */
+const WITH_FILES = ["pictures", "inbox_files"];
+type Media = { path: string; file: string; part: string };
 
 /** Streams the ZIP to `file`. Returns the pictures no longer in storage. */
 async function zipUp(file: string, json: { path: string; name: string }[], media: Media[], open: ExportSteps["open"], text: (missing: string[]) => string) {
@@ -85,7 +87,7 @@ async function zipUp(file: string, json: { path: string; name: string }[], media
     for (const j of json) zip.addFile(j.path, j.name, { compress: true });
     const missing: string[] = [];
     for (const m of media) {
-      const src = await b.guard(open(m.path));
+      const src = await b.guard(open(m.path, m.part));
       if (!src) {
         missing.push(m.file);
         continue;
@@ -128,18 +130,18 @@ export async function runExportWith(s: ExportSteps, opts: { now?: () => Date; tm
     const media: Media[] = [];
     for (const p of s.parts(row)) {
       const path = join(dir, `${p.name}.json`);
-      const isMedia = row.kind === "workspace" && p.name === "pictures";
+      const isMedia = row.kind === "workspace" && WITH_FILES.includes(p.name);
       const rows = await writeJson(path, p.rows(), (r) => {
         if (!isMedia) return r;
         const f = zipPathOf(r);
-        if (typeof r.path === "string") media.push({ path: r.path, file: f });
+        if (typeof r.path === "string") media.push({ path: r.path, file: f, part: p.name });
         return { ...r, file: f };
       });
       json.push({ path, name: `${p.name}.json`, rows });
     }
     const zipFile = join(dir, "export.zip");
     const at = now();
-    await zipUp(zipFile, json, media, (p) => s.open(p), (missing) => readme(row.kind, { at, files: json.map((j) => ({ name: j.name, rows: j.rows })), media: media.length - missing.length, missing }));
+    await zipUp(zipFile, json, media, (p, part) => s.open(p, part), (missing) => readme(row.kind, { at, files: json.map((j) => ({ name: j.name, rows: j.rows })), media: media.length - missing.length, missing }));
     const { size } = await stat(zipFile);
     if (size > EXPORT_RULES.maxBytes) throw new Error(`The export is ${Math.ceil(size / 1024 ** 3)} GB, over the 20 GB limit`);
     uploading = true;

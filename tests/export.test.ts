@@ -374,6 +374,18 @@ test("a media file failing mid-stream fails the export; one no longer stored is 
   await rm(tmp, { recursive: true });
 });
 
+test("an Inbox file comes from the Inbox's own storage, next to the pictures", async () => {
+  const tmp = await tempBase();
+  const part = (name: string, id: string): Part => ({ name, rows: async function* () { yield { id, path: `ws/${id}`, name: "a.png" }; } });
+  const asked: string[] = [];
+  const { f, steps } = fake({ parts: [part("pictures", "m1"), part("inbox_files", "f1")], open: async (p: string, from?: string) => (asked.push(`${from} ${p}`), Readable.from([Buffer.from("x")])) });
+  assert.equal(await runExportWith(steps, { tmp }), "done");
+  assert.deepEqual(asked, ["pictures ws/m1", "inbox_files ws/f1"]);
+  const zip = unzip(f.stored!);
+  assert.equal(JSON.parse(zip.get("inbox_files.json")!.toString())[0].file, "files/f1-a.png");
+  await rm(tmp, { recursive: true });
+});
+
 test("run twice, one after the other or at once: one ready export, one email", async () => {
   const tmp = await tempBase();
   const { f, steps } = fake();

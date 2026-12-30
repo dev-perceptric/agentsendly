@@ -23,7 +23,7 @@ const LATER_S = 60;
 const NOT_SET = "Sending isn't set up on the worker (AWS_ACCESS_KEY_ID, or RESEND_API_KEY).";
 
 export type { Sender };
-export type SendOpts = { sender: Sender | null; base: string; secret?: string; roundMs?: number; sleep?: (ms: number) => Promise<void> };
+export type SendOpts = { sender: Sender | null; base: string; secret?: string; /** Where answers come in (REPLY_DOMAIN). */ replyDomain?: string; roundMs?: number; sleep?: (ms: number) => Promise<void> };
 
 type Result = { id: string; outcome: Outcome; providerId: string | null; error: string | null; delayS?: number };
 
@@ -86,7 +86,7 @@ export async function sendRound(sender: Sender, batch: Claimed[], render: (m: Cl
 /** One claimed round: sent, with every answer recorded. Answers the seconds to wait when the provider said not now. */
 async function sendClaimed(rpc: Rpc, sender: Sender, o: SendOpts, batch: Claimed[]): Promise<number | null> {
   // A failure to record an answer leaves the message 'sending'; the next claim turns it 'unknown', never resent.
-  const results = await sendRound(sender, batch, (m) => renderMessage(m, { base: o.base, secret: o.secret }));
+  const results = await sendRound(sender, batch, (m) => renderMessage(m, { base: o.base, secret: o.secret, replyDomain: o.replyDomain }));
   await call(rpc, "send_done_many", { p_rows: results.map((r) => ({ id: r.id, outcome: r.outcome, provider_id: r.providerId, error: r.error, delay_s: r.delayS ?? LATER_S })) });
   const later = results.find((r) => r.outcome === "later");
   return later ? (later.delayS ?? LATER_S) : null;

@@ -79,9 +79,13 @@ export const WORKSPACE_TABLES: TableSpec[] = [
   { table: "automation_runs", schema: mail, columns: ["id", "workspace_id", "automation_id", "version", "contact_id", "status", "at_step", "data", "why", "entered_at", "ended_at"], order: ["id"], scope: ws() },
   { table: "automation_log", schema: mail, columns: ["run_id", "step_id", "automation_id", "workspace_id", "at", "result", "message_id"], order: ["run_id", "step_id"], scope: ws() },
   { table: "app_events", schema: mail, columns: ["id", "workspace_id", "name", "email", "data", "started", "at"], order: ["id"], scope: ws() },
+  { table: "inbox_conversations", schema: mail, columns: ["id", "workspace_id", "message_id", "to_email", "from_email", "from_name", "email", "name", "subject", "state", "assignee", "last_at", "created_at"], order: ["id"], scope: ws() },
+  { table: "inbox_messages", schema: mail, columns: ["id", "workspace_id", "conversation_id", "kind", "message_id", "author", "from_email", "from_name", "to_email", "subject", "text", "html", "verified", "spam", "auto", "created_at"], order: ["id"], scope: ws() },
+  // Each row also says where its file is in the ZIP (`file`), like the pictures.
+  { table: "inbox_files", schema: mail, columns: ["id", "workspace_id", "item_id", "name", "type", "size", "path", "created_at"], order: ["id"], scope: ws() },
   { table: "suppressions", schema: mail, file: "blocked_addresses", columns: ["workspace_id", "email_clean", "reason", "source", "at"], order: ["email_clean"], scope: ws() },
   { table: "sending_domains", schema: mail, columns: ["id", "workspace_id", "domain", "mail_from", "tracking_host", "status", "records", "ses_records", "created_by", "created_at", "verified_at"], order: ["id"], scope: ws() },
-  { table: "send_settings", schema: mail, columns: ["workspace_id", "from_name", "from_email", "reply_to", "address", "timezone", "utm_on", "utm_source", "utm_medium", "utm_scope", "updated_at"], order: ["workspace_id"], scope: ws() },
+  { table: "send_settings", schema: mail, columns: ["workspace_id", "from_name", "from_email", "reply_to", "address", "timezone", "utm_on", "utm_source", "utm_medium", "utm_scope", "inbox_on", "updated_at"], order: ["workspace_id"], scope: ws() },
   { table: "snippets", schema: mail, columns: ["id", "workspace_id", "name", "kind", "doc", "text", "created_by", "created_at", "updated_at"], order: ["id"], scope: ws() },
   { table: "brand_kits", schema: mail, columns: ["id", "workspace_id", "name", "source_url", "logo_url", "address", "social", "tokens", "design", "created_at", "updated_at"], order: ["id"], scope: ws() },
   // Each row also says where its file is in the ZIP (`file`).
@@ -322,15 +326,16 @@ export function readme(kind: ExportKind, o: { at: Date; files: { name: string; r
       "sending_domains.json, send_settings.json  Your domains with their DNS records, and your sender details.",
       "snippets.json, brand_kits.json  Saved blocks and your brand.",
       "pictures.json       Every picture, with `file`: where it is in files/.",
+      "inbox_conversations.json, inbox_messages.json, inbox_files.json  Your Inbox: answers, your replies and notes, and the files sent to you.",
       "webhooks.json, webhook_deliveries.json  Webhooks and their events (never the secret), and what was sent.",
       "api_keys.json, connected_apps.json  API key names and apps connected.",
       "sends_by_day.json, sends_by_month.json  How many emails went out.",
       "audit_events.json, sending_changes.json  The activity log.",
-      "files/              The pictures themselves.",
+      "files/              The pictures and the Inbox's files.",
     );
   lines.push("", "Rows in each file:");
   for (const f of o.files) lines.push(`  ${f.name}: ${f.rows}`);
   if (kind === "workspace") lines.push(`  files/: ${o.media}`);
-  if (o.missing.length) lines.push("", "Files no longer in storage (their records are in pictures.json):", ...o.missing.map((m) => `  ${m}`));
+  if (o.missing.length) lines.push("", "Files no longer in storage (their records are in pictures.json and inbox_files.json):", ...o.missing.map((m) => `  ${m}`));
   return lines.join("\r\n") + "\r\n";
 }

@@ -44,6 +44,8 @@ export type Claimed = {
   finished?: boolean | null;
   /** The app would rather have it twice than not at all (253): an unclear answer is tried again. */
   retry_unclear?: boolean | null;
+  /** Answers go to the workspace's Inbox (007_inbox.sql): a Reply-To of this message's own. */
+  inbox?: boolean | null;
 };
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -51,7 +53,7 @@ const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").trim();
 
 export const linkBase = (env: NodeJS.ProcessEnv = process.env) => appBase(env);
 
-export function renderMessage(m: Claimed, o: { base: string; secret?: string }): Outgoing {
+export function renderMessage(m: Claimed, o: { base: string; secret?: string; replyDomain?: string }): Outgoing {
   const unsubToken = makeToken({ kind: "unsub", message: m.id, link: 0 }, o.secret);
   const unsub = `${o.base}/u/${unsubToken}`;
   // Merge values: as typed in the subject and text, escaped in the html.
@@ -115,7 +117,7 @@ export function renderMessage(m: Claimed, o: { base: string; secret?: string }):
   return {
     from: fromHeader(m.from_name, m.from_email),
     to: m.to,
-    replyTo: m.reply_to,
+    replyTo: m.inbox && o.replyDomain ? `r-${m.id}@${o.replyDomain}` : m.reply_to,
     subject: oneLine(m.subject),
     html,
     text,

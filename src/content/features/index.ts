@@ -7,7 +7,7 @@ import { PLATFORM } from "./platform.ts";
 import type { Feature, Group } from "./types.ts";
 
 /** The drawings of the product, in src/components/features/Demos.tsx. */
-export const DEMOS = ["campaign", "flow", "event", "moments", "editor", "reply", "segment", "import", "ai", "chat", "code", "webhook", "smtp", "logs", "results", "records", "blocked", "retry"] as const;
+export const DEMOS = ["campaign", "flow", "event", "moments", "editor", "inbox", "reply", "segment", "import", "ai", "chat", "code", "webhook", "smtp", "logs", "results", "records", "blocked", "retry"] as const;
 
 export const GROUPS: { name: Group; line: string }[] = [
   { name: "Email", line: "Design it, send it and hear back" },

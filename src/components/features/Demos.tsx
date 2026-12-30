@@ -214,6 +214,50 @@ const Reply = () => (
   </Pan>
 );
 
+type Said = { kind: "answer" | "note"; text: string };
+const WAYS = ["Answer", "Note"] as const;
+/** What a click adds, so there's something to see without typing. */
+const WORDS: Record<(typeof WAYS)[number], Said> = {
+  Answer: { kind: "answer", text: "So sorry about that, Ana! A new mug leaves tomorrow." },
+  Note: { kind: "note", text: "That’s the third one from this batch. I’ll ask the workshop." },
+};
+function InboxDemo() {
+  const [way, setWay] = useState<(typeof WAYS)[number]>("Note");
+  const [said, setSaid] = useState<Said[]>([]);
+  const next = WORDS[way];
+  const used = said.some((s) => s.kind === next.kind);
+  return (
+    <Pan className="ft-pan">
+      <div className="ft-two">
+        <div className="th">
+          <Sample subject="Your order is on its way" text="It should reach you on Friday. Reply to this email if anything’s wrong." />
+          <Sample from="Ana" address="ana@example.com" subject="Re: Your order is on its way" text="One mug arrived cracked. Could you send me a new one?" />
+        </div>
+        <div className="flex min-w-0 flex-col gap-3" aria-live="polite">
+          {said.map((s) => (
+            <div key={s.kind} className={`border border-line p-4 text-[14px] leading-relaxed text-ink ${s.kind === "note" ? "bg-yellow-soft" : "bg-panel"}`}>
+              <span className="mb-1 block font-mono text-[12px] text-muted">{s.kind === "note" ? "Note for your team" : "You, to ana@example.com"}</span>
+              {s.text}
+            </div>
+          ))}
+          <Picks label="Write" all={WAYS} on={way} pick={setWay} />
+          <div className="border border-line bg-panel p-4 text-[14px] leading-relaxed text-body">{used ? (said.length === WAYS.length ? "All answered." : "Now try the other one.") : next.text}</div>
+          <div className="pk">
+            <button type="button" aria-pressed={false} disabled={used} onClick={() => setSaid([...said, next])}>
+              {way === "Note" ? "Add note" : "Send"}
+            </button>
+            {said.length ? (
+              <button type="button" aria-pressed={false} onClick={() => setSaid([])}>
+                Start again
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </Pan>
+  );
+}
+
 type Person = { name: string; plan: string; opened: number | null; city: string };
 const PEOPLE: Person[] = [
   { name: "Ana Ruiz", plan: "Pro", opened: 3, city: "Lisbon" }, { name: "Sam Cole", plan: "Free", opened: 12, city: "Austin" }, { name: "Mia Berg", plan: "Pro", opened: 21, city: "Oslo" },
@@ -418,6 +462,7 @@ export function Demo({ id, app, host }: { id: DemoId; app: string; host: string 
     case "event": return <EventDemo app={app} />;
     case "moments": return <Moments />;
     case "editor": return <Editor />;
+    case "inbox": return <InboxDemo />;
     case "reply": return <Reply />;
     case "segment": return <Segment />;
     case "import": return <Import />;

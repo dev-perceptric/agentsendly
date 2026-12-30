@@ -148,6 +148,43 @@ export const EMAIL: Feature[] = [
     related: ["ai-email-design", "campaigns", "transactional-email"],
   },
   {
+    slug: "inbox", name: "Inbox", menu: "Answers your team can share", group: "Email", icon: "mail",
+    title: "People write back. Your team answers together.",
+    lead: "When someone answers one of your emails, it lands in one shared place with the whole story beside it. You’ll see what they answered, who they are and what your team already said, so writing back is easy.",
+    seo: { title: "Shared inbox for replies to your emails", description: "Read and answer replies to your campaigns, automations and app emails as a team. Share the work, leave private notes and see who is waiting." },
+    demo: { id: "inbox", title: "One conversation, one place.", text: "Ana wrote back about a cracked mug. Write a note for your team or send her an answer, and watch how each one looks. A note stays with your team." },
+    points: {
+      title: "Made for sharing the work.",
+      items: [
+        { title: "You see what they answered", text: "The email you sent sits above the conversation, along with the lists that person is on. That saves you from asking what an answer is about." },
+        { title: "One person looks after it", text: "Give a conversation to a teammate, or take it yourself. It shows in the list, so two people are less likely to answer the same customer." },
+        { title: "Notes stay private", text: "Leave a note when you need a second opinion. It has its own color, which makes it hard to mix up with an answer." },
+        { title: "Unchecked senders are marked", text: "It’s easy to fake the name on an email. When we can’t check where one came from, you’ll see a warning before you share anything private." },
+      ],
+    },
+    steps: {
+      title: "Ready in a few minutes.",
+      items: [
+        { title: "Turn it on", text: "One button covers new emails from your campaigns and automations. If you’d like some answers to go to a mailbox you already have, pick that address on the email." },
+        { title: "Let your app join in", text: "For emails your app sends, add replies: true to the request. Your webhooks keep getting those answers too." },
+        { title: "Answer and mark it done", text: "Your answer comes from the address they wrote to and stays in the same thread. If they write again, the conversation opens again." },
+      ],
+    },
+    facts: {
+      title: "What it does today",
+      text: "The Inbox is for answers to emails you send with AgentSendly. New emails that people write to your own address still go to the mailbox you have now.",
+      rows: [["Plan", "Every plan"], ["What it uses", "1 email for each answer you send"], ["Files they send", "Yes, up to 40 MB an email"], ["Files you send", "Not yet, so share a link"], ["Replies in one conversation", "Up to 500"], ["Out-of-office notes", "Never open a conversation"], ["Live chat", "No, it’s for email"]],
+    },
+    faq: [
+      ["Do people see that we use a shared inbox?", "They see an answer from the address your first email came from. If they look closely at where their reply goes, they’ll find an address on our domain, which is how it gets back to you."],
+      ["What happens if I turn it off?", "Your conversations stay. New campaigns and automations send answers to your reply address again, and answers to emails that already went out still come in."],
+      ["Can I connect Gmail or Outlook?", "Not today. If your team is happy in a mailbox you already have, set it as the reply address and answers will go straight there."],
+      ["Does it write answers for me?", "No, the words are yours. That can feel slower on a busy day, and it helps people feel that someone read what they wrote."],
+    ],
+    docs: "inbox",
+    related: ["reply-tracking", "campaigns", "contact-lists"],
+  },
+  {
     slug: "reply-tracking", name: "Reply tracking", menu: "Answers reach your app", group: "Email", icon: "reply",
     title: "When a customer writes back, your app knows.",
     lead: "People answer receipts and reminders all the time. Reply tracking hands each answer to your app, tied to the email it’s about, so it doesn’t vanish into a no-reply address.",
@@ -172,15 +209,15 @@ export const EMAIL: Feature[] = [
     },
     facts: {
       title: "What it does today",
-      text: "Reply tracking is a tool for your app. There isn’t a shared inbox on screen, so you’ll want somewhere for the replies to go.",
-      rows: [["Where replies arrive", "Your webhook address"], ["What you get", "Sender, subject, text and HTML"], ["Attachments", "Listed by name only"], ["Works with", "Emails sent by API or your agent"], ["Turned on", "For each send"]],
+      text: "Reply tracking is a tool for your app. If people should read and answer the replies too, turn on the Inbox and they’ll show up in both places.",
+      rows: [["Where replies arrive", "Your webhook address, and the Inbox when it’s on"], ["What you get", "Sender, subject, text and HTML"], ["Attachments", "Listed by name. The files are in the Inbox"], ["Works with", "Emails sent by API or your agent"], ["Turned on", "For each send"]],
     },
     faq: [
-      ["Can I read replies inside AgentSendly?", "Not as an inbox. They go to your webhook, and Webhooks shows each delivery. If you’d like replies to land in a mailbox you already use, set a reply-to address on the email."],
+      ["Can I read replies inside AgentSendly?", "Yes. Turn on the Inbox and your team can read and answer them there, while your webhook still gets each one. If you’d rather have replies land in a mailbox you already use, set a reply-to address on the email."],
       ["Can I use reply tracking and a reply-to address together?", "One send uses one or the other, because both decide where the answer goes."],
       ["What if my server is down when a reply comes in?", "We try again 8 more times over about two hours. After that, you can send it again by hand from Webhooks."],
     ],
     docs: "replies",
-    related: ["webhooks", "transactional-email", "mcp"],
+    related: ["inbox", "webhooks", "transactional-email"],
   },
 ];

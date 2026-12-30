@@ -73,7 +73,8 @@ Amazon SES sends everything. Use an AWS region where nothing else sends, because
      "Version": "2012-10-17",
      "Statement": [
        { "Effect": "Allow", "Action": "ses:*", "Resource": "*", "Condition": { "StringEquals": { "aws:RequestedRegion": "us-east-1" } } },
-       { "Effect": "Allow", "Action": ["sns:CreateTopic", "sns:SetTopicAttributes", "sns:Subscribe", "sns:ListSubscriptionsByTopic"], "Resource": "arn:aws:sns:us-east-1:*:agentsendly-*" }
+       { "Effect": "Allow", "Action": ["sns:CreateTopic", "sns:SetTopicAttributes", "sns:Subscribe", "sns:ListSubscriptionsByTopic"], "Resource": "arn:aws:sns:us-east-1:*:agentsendly-*" },
+       { "Effect": "Allow", "Action": ["s3:CreateBucket", "s3:PutBucketPolicy", "s3:PutBucketPublicAccessBlock", "s3:PutLifecycleConfiguration", "s3:GetObject", "s3:DeleteObject"], "Resource": ["arn:aws:s3:::agentsendly-*", "arn:aws:s3:::agentsendly-*/*"] }
      ]
    }
    ```

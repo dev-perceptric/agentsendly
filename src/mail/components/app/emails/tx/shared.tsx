@@ -55,6 +55,11 @@ export function Mail({ row, kits, data, title }: { row: Pick<TxRow, "doc" | "sta
     const sample = JSON.parse(words) as Record<string, string>;
     return shownParts(previewHtml({ doc: row.doc, status: row.status, html: row.html, sample_data: sample }, kits), sample);
   }, [row.doc, row.status, row.html, kits, words]);
+  return <MailFrame html={html} title={title} />;
+}
+
+/** An email's html, as tall as it is. No scripts run in it and nothing in it can be clicked. */
+export function MailFrame({ html, title }: { html: string; title: string }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(FIRST_HEIGHT);
   useEffect(() => {

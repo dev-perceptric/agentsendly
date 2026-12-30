@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Connects Amazon SES, which sends every email. You need an AWS region used only for AgentSendly, and a key for it
-# (README, Sending). It makes the rest there: the topic Amazon reports deliveries and bounces to, and the sending domain
-# for the app's own emails. It lists the DNS records to add, waits until they're found, restarts the app, has sign-in
-# send through it, and sends you one email. Safe to stop and run again: it goes on where it was.
+# (README, Sending). It makes the rest there: the topic Amazon reports deliveries and bounces to, the bucket replies
+# wait in, and the sending domain for the app's own emails. It lists the DNS records to add, waits until they're found,
+# restarts the app, has sign-in send through it, and sends you one email. Safe to stop and run again: it goes on where it was.
 #   sudo bash /docker/agentsendly/src/ops/emails.sh
 #   sudo bash /docker/agentsendly/src/ops/emails.sh new-key     asks for another key
 set -euo pipefail
@@ -67,6 +67,7 @@ main() {
   to=$(ask "Send a test to")
   if [ -n "$to" ]; then amazon test "hello@$domain" "$to" > /dev/null || stop "emails are on, but the test didn't go. The line above says why."; echo "Sent. If it isn't in your inbox within a minute, look in spam."; fi
   say "Emails are on."
+  [ "$(one files)" != no ] || say "Replies over about 150 KB, so most with a photo or a file, are sent back for now: the AWS key may not use S3. Add the S3 line from the README (Sending) to its policy and run this again."
   [ "$(one sandbox)" != yes ] || say "Amazon still limits this account to addresses you've verified there. Ask for production access: AWS console, Amazon SES, Account dashboard. Until they agree, customers can't send."
 }
 

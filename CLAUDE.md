@@ -50,6 +50,12 @@ Email for apps: design it on a canvas, send it with one API call as a campaign t
 - Its emails are `mail.emails` rows of kind `journey`, and they follow the campaign rules: paid plan, address, unsubscribe link, day limit, pause.
 - A new kind of step goes in `mail.automation_flow`, `automation_check` and `automation_advance`, in `src/mail/lib/automations` (`steps.ts`, `ready.ts`), in `Flow.tsx` and `StepPanel.tsx`, and in `tests/pg/automations.pg.ts`.
 
+## Inbox
+- An answer to an email of ours comes to `r-<message>@<REPLY_DOMAIN>`, through SES and SNS, to `src/app/api/email/replies/route.ts`. SNS carries emails up to about 150 KB. With S3 set up (`worker/setupSes.ts`) the email waits in a bucket and any size works. Keep both ways working.
+- `mail.inbox_take` (`007_inbox.sql`) decides who hears about it: webhooks for an API send, the Inbox when it's on. It takes the same message once.
+- One conversation per email of ours, one row per message, answer or note. Our answers are transactional sends of the hidden "Inbox answer" email, with the key `inbox:<draft>`, so pressing Send twice sends once.
+- What people send us is not to be trusted. Show it as text. The original goes through `src/mail/lib/inbox/original.ts` only, which fetches nothing. Files are always downloads, from a private bucket.
+
 ## API and MCP
 - The REST API is described once, in `src/mail/lib/api/spec.ts`. The MCP tools, the OpenAPI file and the guide at `/docs` are made from it. A new action is a new route there, then a line in `src/lib/api/mcpTools.ts`.
 - SMTP (`relay/smtp.mjs`) turns each message into the same API call.

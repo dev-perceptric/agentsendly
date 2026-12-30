@@ -82,7 +82,7 @@ export const post: PostFile = {
       body: [
         "AgentSendly is for the sending side. An agent connects over MCP, from Claude, ChatGPT, Cursor or another client, or your code calls the API. It picks a template that your team designed in a visual editor and fills in the details. The words your customers read stay under your control, even when a model decides when to send them.",
         "The guardrails suit agents well. Every key has scopes you select. A test key goes through the whole process and emails nobody outside your workspace, so you can watch an agent work before it reaches anyone. If it forgets a value like `{{amount}}`, the send is refused with a reason it can act on. Idempotency keys last 24 hours, and sending stops at your plan’s limit.",
-        "It doesn’t provide inboxes. Replies can reach your app as webhooks, and what happens next is up to you, but there are no threads, labels or mailboxes for an agent to browse. For a support agent that talks back and forth all day, AgentMail or Nylas is the right kind of tool.",
+        "It doesn’t give an agent an inbox. Replies can reach your app as webhooks, and your team can answer them in a shared Inbox, but there are no threads, labels or mailboxes for an agent to browse. For a support agent that talks back and forth all day, AgentMail or Nylas is the right kind of tool.",
         "At 10,000 emails it costs $15 a month against AgentMail’s $20, and at 50,000 it’s $39 against about $100. AgentMail is far more generous for free, with 3,000 emails to 100 here. New workspaces start at 1,000 emails a day, which doubles each week.",
       ],
       features: [
@@ -94,7 +94,7 @@ export const post: PostFile = {
         ["10,000 emails a month", "10k plan, $15 a month"],
       ],
       good: ["The agent fills in a design that people approved", "Hard stops on scope and volume", "Any mail an agent sends can be searched by address"],
-      improve: ["No inboxes or threads", "A free plan of only 100 emails a month", "A recent arrival, without a security certificate to show"],
+      improve: ["No inbox an agent can work in", "A free plan of only 100 emails a month", "A recent arrival, without a security certificate to show"],
       pick: "you have an agent that sends receipts, reports or alerts, and you want people to own the wording.",
       skip: "you need the agent to read and answer mail on its own. Nylas gives it a proper mailbox.",
       wrap: "Good for agents that speak and seldom listen. If that’s yours, you can [try it free](/signup).",
