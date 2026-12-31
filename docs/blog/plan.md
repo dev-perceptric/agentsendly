@@ -1,8 +1,8 @@
 # Blog plan
 
-200 posts for `/blog/<slug>`, all for readers who are about to choose a tool: 115 best tools, 55 alternatives, 18 comparisons, 12 pricing.
+250 posts for `/blog/<slug>`. 200 are for readers who are about to choose a tool: 115 best tools, 55 alternatives, 18 comparisons, 12 pricing. The other 50 are how-to guides for readers with a job to do, at the end of this page.
 
-- Every post is written. Each one shows up on the site by itself at its time below (UTC), 3 to 5 a day. The times are in `src/content/blog/schedule.ts`.
+- Every post is written. Each one shows up on the site by itself at its time below (UTC), 3 to 6 a day. The times are in `src/content/blog/schedule.ts`.
 - Each keyword has one post, so two posts never compete for the same search.
 - Read `README.md` here before writing or changing one.
 
@@ -465,3 +465,60 @@
 | Time | Title | Keyword | Address |
 |---|---|---|---|
 | 06:50 | 8 best WordPress SMTP plugins in 2027 | wordpress smtp plugin | `wordpress-smtp-plugin` |
+
+## How-to guides, one a day from 4 January 2027
+
+Picked by search volume and difficulty in the US, December 2026. Facts and their sources are in `facts/guides.md`.
+
+| Day and time | Guide | Keyword | Address |
+|---|---|---|---|
+| 4 January 15:10 | How to send bulk email without landing in spam | how to send bulk email | `how-to-send-bulk-email` |
+| 5 January 17:42 | How to use an idempotency key so no email goes out twice | idempotency key | `idempotency-key` |
+| 6 January 06:05 | How to plan a month of newsletter ideas | newsletter ideas | `newsletter-ideas` |
+| 7 January 22:07 | How to write an invoice email, with templates | invoice email template | `invoice-email-template` |
+| 8 January 16:38 | How to replace your no-reply email address | no reply email address | `no-reply-email-address` |
+| 9 January 06:59 | How to create a newsletter, step by step | how to create a newsletter | `how-to-create-a-newsletter` |
+| 10 January 21:14 | How to handle hard and soft bounces | hard bounce vs soft bounce | `hard-bounce-vs-soft-bounce` |
+| 11 January 06:06 | How to write an overdue invoice email | overdue invoice email | `overdue-invoice-email` |
+| 12 January 18:27 | How to write a password reset email, with templates | password reset email template | `password-reset-email-template` |
+| 13 January 07:16 | How to send email verification codes | email verification code | `email-verification-code` |
+| 14 January 07:36 | How to stop your emails going to spam | how to stop emails going to spam | `how-to-stop-emails-going-to-spam` |
+| 15 January 18:04 | How to plan email marketing for an online store | email marketing for ecommerce | `email-marketing-for-ecommerce` |
+| 16 January 08:15 | How to set up a subdomain for email | email subdomain | `email-subdomain` |
+| 17 January 06:37 | How to win back failed payments with dunning emails | dunning emails | `dunning-emails` |
+| 18 January 17:04 | How to write an abandoned cart email | abandoned cart email | `abandoned-cart-email` |
+| 19 January 12:03 | How to clean your email list | email list cleaning | `email-list-cleaning` |
+| 20 January 22:55 | How to build a drip campaign | drip campaign | `drip-campaign` |
+| 21 January 09:19 | How to find the best time to send marketing emails | best time to send marketing emails | `best-time-to-send-marketing-emails` |
+| 22 January 18:10 | How to set up triggered emails | triggered emails | `triggered-emails` |
+| 23 January 22:08 | How to set up BIMI and show your logo | bimi record | `bimi-record` |
+| 24 January 14:36 | How to warm up a domain or IP | ip warming | `ip-warming` |
+| 25 January 10:07 | How to build an email list from zero | how to build an email list | `how-to-build-an-email-list` |
+| 26 January 11:24 | How to write an order confirmation email | order confirmation email template | `order-confirmation-email-template` |
+| 27 January 08:36 | How to size images for email | email image size | `email-image-size` |
+| 28 January 07:37 | How to send automated emails | how to send automated emails | `how-to-send-automated-emails` |
+| 29 January 06:40 | How to set up a return path | return path | `return-path` |
+| 30 January 11:32 | How to segment your email list | email segmentation | `email-segmentation` |
+| 31 January 22:28 | How to add magic link sign-in | magic link authentication | `magic-link-authentication` |
+| 1 February 15:30 | How to write a survey email people answer | survey email | `survey-email` |
+| 2 February 19:24 | How to set up SPF, DKIM and DMARC | how to set up spf dkim and dmarc | `how-to-set-up-spf-dkim-and-dmarc` |
+| 3 February 14:16 | How to write appointment reminders | appointment reminder email template | `appointment-reminder-email-template` |
+| 4 February 10:45 | How to set up an SMTP server for sending | how to set up smtp server | `how-to-set-up-smtp-server` |
+| 5 February 12:06 | How to build a welcome email series | welcome email series | `welcome-email-series` |
+| 6 February 14:34 | How to add one-click unsubscribe | list unsubscribe header | `list-unsubscribe-header` |
+| 7 February 20:57 | How to announce a product launch by email | product launch email | `product-launch-email` |
+| 8 February 15:47 | How to write better subject lines | email subject line best practices | `email-subject-line-best-practices` |
+| 9 February 19:19 | How to split transactional and marketing email | transactional vs marketing email | `transactional-vs-marketing-email` |
+| 10 February 07:08 | How to plan email marketing for a SaaS | saas email marketing | `saas-email-marketing` |
+| 11 February 21:27 | How to write event reminder emails | event reminder email | `event-reminder-email` |
+| 12 February 10:49 | How to let an AI agent send email safely | ai agent email | `ai-agent-email` |
+| 13 February 15:10 | How to choose your email cadence | email cadence | `email-cadence` |
+| 14 February 20:27 | How to connect Supabase to your own SMTP | supabase smtp | `supabase-smtp` |
+| 15 February 06:43 | How to run a shared inbox as a team | shared inbox best practices | `shared-inbox-best-practices` |
+| 16 February 07:49 | How to write an upgrade email | upgrade email | `upgrade-email` |
+| 17 February 22:37 | How to win back quiet subscribers | re-engagement email campaign | `re-engagement-email-campaign` |
+| 18 February 15:22 | How to create an HTML email | how to create an html email | `how-to-create-an-html-email` |
+| 19 February 16:39 | How to write an apology email to customers | apology email to customer | `apology-email-to-customer` |
+| 20 February 20:38 | How to write an onboarding sequence | onboarding email sequence | `onboarding-email-sequence` |
+| 21 February 19:05 | How to ask for a review by email | review request email | `review-request-email` |
+| 22 February 07:18 | How to send email with Python | how to send email with python | `how-to-send-email-with-python` |

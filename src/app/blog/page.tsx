@@ -3,7 +3,7 @@ import { BlogFrame, COL } from "@/components/blog/BlogFrame";
 import { PostList } from "@/components/blog/PostList";
 import { cardOf, livePosts } from "@/content/blog";
 
-const ABOUT = "Detailed guides to email tools, with real prices and weak spots, so you can pick the right one for your app.";
+const ABOUT = "How-to guides for better email, and detailed reviews of email tools with real prices and weak spots.";
 export const metadata: Metadata = { title: "Blog · AgentSendly", description: ABOUT, alternates: { canonical: "/blog" } };
 // Drawn on each visit, so a post shows up the minute its time comes.
 export const dynamic = "force-dynamic";

@@ -10,6 +10,10 @@ One post is one file in `src/content/blog/posts`. The page, the price table, the
 4. Add its line to `scripts/blog/covers.json` and run `node scripts/blog/covers.mjs <slug>`. The covers need Playwright, which isn't a dependency of the app.
 5. Run `npm test`. `tests/blog.test.ts` checks the pictures, links, lengths, repeats and house rules.
 
+## Adding a how-to guide
+
+A guide is a post with sections in place of tools: `guide({ ... })` from `types.ts`, with `hard-bounce-vs-soft-bounce.ts` as the model. It needs no tools, logos or prices, and it names three posts to read next. It must be useful with any tool, and one section near the end shows how AgentSendly does it. Checked facts and their sources are in `facts/guides.md`. Guides are written in a professional, even tone: full sentences, few jokes and nothing punchy. Steps 1, 3, 4 and 5 above apply.
+
 ## The voice
 
 A senior reviewer who knows email well and respects the reader. Professional, precise and warm, in words a 9th grader can read.

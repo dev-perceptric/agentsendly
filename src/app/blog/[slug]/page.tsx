@@ -9,10 +9,13 @@ import { PostCard } from "@/components/blog/PostCard";
 import { plain, Rich } from "@/components/blog/Rich";
 import { cardOf, minutesOf, postBy, relatedTo } from "@/content/blog";
 import { CHECKED, NO_SHOT, TOOLS, type Tool, type ToolId } from "@/content/blog/tools";
-import type { Item, Post, Section, Table } from "@/content/blog/types";
+import type { Item, Post, Sample, Section, Table } from "@/content/blog/types";
+import { CodeBlock } from "@/components/CodeBlock";
+import { CopyButton } from "@/components/ui";
 import { jsonForHtml } from "@/lib/jsonForHtml";
 
-// One post: the title and cover, a list of its sections, the tools with their prices, a table, and the questions.
+// One post: the title and cover, a list of its sections, the tools with their prices, a table, and the questions. A
+// how-to guide has no tools, so it's the sections and the questions.
 
 type Props = { params: Promise<{ slug: string }> };
 // Drawn on each visit, so a post opens the minute its time comes and is a 404 before that.
@@ -55,6 +58,20 @@ function Grid({ table }: { table: Table }) {
   );
 }
 
+/** An email to copy, drawn like one. */
+const Letter = ({ email }: { email: Sample }) => (
+  <figure className="overflow-hidden rounded-lg bg-panel shadow-[0_0_0_1px_var(--border-medium)]">
+    <figcaption className="flex min-h-12 items-center justify-between gap-3 border-b border-line py-1.5 pr-2 pl-5 font-mono text-[13px] text-muted">
+      <span>{email.name}</span>
+      <CopyButton text={[`Subject: ${email.subject}`, ...email.text].join("\n\n")} label="Copy this email" />
+    </figcaption>
+    <div className="px-5 py-5">
+      <p className="border-b border-line pb-3 text-[15px]"><span className="text-muted">Subject:</span> <span className="font-medium text-ink">{email.subject}</span></p>
+      <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-ink">{email.text.map((t) => <p key={t} className="whitespace-pre-line wrap-anywhere">{t}</p>)}</div>
+    </div>
+  </figure>
+);
+
 function Part({ section }: { section: Section }) {
   return (
     <section className="space-y-5">
@@ -62,6 +79,8 @@ function Part({ section }: { section: Section }) {
       {section.blocks.map((b, i) =>
         "p" in b ? <p key={i}><Rich>{b.p}</Rich></p>
         : "table" in b ? <Grid key={i} table={b.table} />
+        : "code" in b ? <CodeBlock key={i} name={b.name} code={b.code} />
+        : "email" in b ? <Letter key={i} email={b.email} />
         : "steps" in b ? <ol key={i} className="list-decimal space-y-3 pl-6 marker:font-mono marker:text-signal-ink">{b.steps.map((t) => <li key={t} className="pl-1.5"><Rich>{t}</Rich></li>)}</ol>
         : <ul key={i} className={LIST}>{b.list.map((t) => <li key={t}><Rich>{t}</Rich></li>)}</ul>,
       )}
@@ -143,6 +162,21 @@ function ToolPart({ item, n }: { item: Item; n: number }) {
   );
 }
 
+const Tools = ({ post }: { post: Post }) => (
+  <section className="space-y-10">
+    <div className="space-y-5">
+      <h2 id="tools" className={H2}>{post.listTitle}</h2>
+      <p><Rich>{post.listIntro}</Rich></p>
+      <ol className="list-decimal space-y-1.5 pl-9 marker:font-mono marker:text-signal-ink">
+        {post.items.map((i) => (
+          <li key={i.tool} className="pl-1.5"><a href={`#${i.tool}`} className="font-medium text-ink underline decoration-signal-line decoration-2 underline-offset-4 hover:decoration-signal">{toolOf(i.tool).name}</a>: {i.best}</li>
+        ))}
+      </ol>
+    </div>
+    {post.items.map((i, n) => <ToolPart key={i.tool} item={i} n={n + 1} />)}
+  </section>
+);
+
 const PRICED_MIN = 0.5;
 function Compare({ items }: { items: Item[] }) {
   const tools = items.map(({ tool }) => ({ id: tool, ...toolOf(tool) }));
@@ -161,7 +195,7 @@ const dataOf = (post: Post) => ({
   "@context": "https://schema.org",
   "@graph": [
     { "@type": "BlogPosting", headline: post.title, description: post.description, datePublished: post.published, dateModified: post.updated, author: { "@type": "Organization", name: "AgentSendly" }, publisher: { "@type": "Organization", name: "AgentSendly" } },
-    { "@type": "ItemList", itemListElement: post.items.map((i, n) => ({ "@type": "ListItem", position: n + 1, name: toolOf(i.tool).name })) },
+    ...(post.items.length ? [{ "@type": "ItemList", itemListElement: post.items.map((i, n) => ({ "@type": "ListItem", position: n + 1, name: toolOf(i.tool).name })) }] : []),
     { "@type": "FAQPage", mainEntity: post.faq.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text: plain(text) } })) },
   ],
 });
@@ -171,9 +205,13 @@ export default async function BlogPost({ params }: Props) {
   if (!post) notFound();
   const entries: Entry[] = [
     ...post.before,
-    { id: "tools", title: post.listTitle },
-    ...post.items.map((i, n) => ({ id: i.tool, title: `${n + 1}. ${toolOf(i.tool).name}`, sub: true })),
-    { id: "compare", title: "Prices side by side" },
+    ...(post.items.length
+      ? [
+          { id: "tools", title: post.listTitle },
+          ...post.items.map((i, n) => ({ id: i.tool, title: `${n + 1}. ${toolOf(i.tool).name}`, sub: true })),
+          { id: "compare", title: "Prices side by side" },
+        ]
+      : []),
     ...post.afterList,
     { id: "faq", title: "Questions people ask" },
   ].map(({ id, title, ...rest }) => ({ id, title, sub: "sub" in rest }));
@@ -195,19 +233,8 @@ export default async function BlogPost({ params }: Props) {
           <article className="min-w-0 space-y-14 text-[16px] leading-[1.7] text-body">
             <div className="space-y-5">{post.intro.map((p) => <p key={p}><Rich>{p}</Rich></p>)}</div>
             {post.before.map((s) => <Part key={s.id} section={s} />)}
-            <section className="space-y-10">
-              <div className="space-y-5">
-                <h2 id="tools" className={H2}>{post.listTitle}</h2>
-                <p><Rich>{post.listIntro}</Rich></p>
-                <ol className="list-decimal space-y-1.5 pl-9 marker:font-mono marker:text-signal-ink">
-                  {post.items.map((i) => (
-                    <li key={i.tool} className="pl-1.5"><a href={`#${i.tool}`} className="font-medium text-ink underline decoration-signal-line decoration-2 underline-offset-4 hover:decoration-signal">{toolOf(i.tool).name}</a>: {i.best}</li>
-                  ))}
-                </ol>
-              </div>
-              {post.items.map((i, n) => <ToolPart key={i.tool} item={i} n={n + 1} />)}
-            </section>
-            <Compare items={post.items} />
+            {post.items.length ? <Tools post={post} /> : null}
+            {post.items.length ? <Compare items={post.items} /> : null}
             {post.afterList.map((s) => <Part key={s.id} section={s} />)}
             <section className="space-y-5">
               <h2 id="faq" className={H2}>Questions people ask</h2>

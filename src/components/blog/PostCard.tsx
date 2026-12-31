@@ -14,7 +14,7 @@ export function PostCard({ post, wide = false }: { post: Card; wide?: boolean })
           <Link href={`/blog/${post.slug}`} className="after:absolute after:inset-0">{post.title}</Link>
         </h2>
         <p className="mt-3 text-[15px] leading-relaxed text-muted">{post.description}</p>
-        <span className="mt-4 bg-chip px-2 py-1 font-mono text-[13px] text-ink">{post.tools} tools</span>
+        <span className="mt-4 bg-chip px-2 py-1 font-mono text-[13px] text-ink">{post.tools ? `${post.tools} tools` : post.category}</span>
       </div>
     </article>
   );

@@ -8,16 +8,17 @@ import { join } from "node:path";
 import { livePosts, postBy, POSTS, relatedTo, wordsOf } from "../src/content/blog";
 import { SCHEDULE } from "../src/content/blog/schedule";
 import { NO_SHOT, TOOLS } from "../src/content/blog/tools";
+import { FEATURES } from "../src/content/features";
 import { PLANS } from "../src/lib/plans";
 import { jsonForHtml } from "../src/lib/jsonForHtml";
 
 const PUBLIC = join(import.meta.dirname, "../public/blog");
-const PAGES = ["/", "/signup", "/docs", "/blog", "/#pricing"];
+const PAGES = ["/", "/signup", "/docs", "/blog", "/#pricing", ...FEATURES.map((f) => `/features/${f.slug}`)];
 const TITLE_MAX = 65;
 const DESCRIPTION_MIN = 100;
 const DESCRIPTION_MAX = 160;
 const WEAK_SPOTS_MIN = 3;
-const A_DAY_MAX = 5;
+const A_DAY_MAX = 6;
 const SENTENCE_WORDS_MIN = 9;
 const DAY_LETTERS = 10;
 
@@ -62,7 +63,7 @@ test("links inside the site go somewhere", () => {
   assert.deepEqual(links.filter((href) => !known.includes(href)), []);
 });
 
-test("every post has a time, and no day has more than five", () => {
+test("every post has a time, and no day has more than six", () => {
   const days = Object.values(SCHEDULE).map((at) => at.slice(0, DAY_LETTERS));
   assert.deepEqual(slugs.filter((slug) => Number.isNaN(Date.parse(SCHEDULE[slug] ?? ""))), []);
   assert.deepEqual(Object.keys(SCHEDULE).filter((slug) => !slugs.includes(slug)), []);

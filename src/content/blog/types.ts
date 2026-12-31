@@ -2,9 +2,11 @@
 import type { ToolId } from "./tools.ts";
 
 export type Table = { head: string[]; rows: string[][] };
-export type Block = { p: string } | { list: string[] } | { steps: string[] } | { table: Table };
+/** An email to copy: its subject line and its paragraphs. */
+export type Sample = { name: string; subject: string; text: string[] };
+export type Block = { p: string } | { list: string[] } | { steps: string[] } | { table: Table } | { code: string; name: string } | { email: Sample };
 export type Section = { id: string; title: string; blocks: Block[] };
-export type Category = "Alternatives" | "Best tools" | "Comparisons" | "Pricing";
+export type Category = "Alternatives" | "Best tools" | "Comparisons" | "Pricing" | "How-to";
 
 /** One tool in a list. What it costs comes from tools.ts, so a price is written down once. */
 export type Item = {
@@ -39,7 +41,25 @@ export type PostFile = {
   afterList: Section[];
   faq: [question: string, answer: string][];
   close: string[];
+  related?: string[];
 };
+
+/** A how-to guide as its file holds it: sections in place of a list of tools. */
+export type GuideFile = {
+  slug: string;
+  keyword: string;
+  title: string;
+  description: string;
+  updated?: string;
+  intro: string[];
+  sections: Section[];
+  faq: [question: string, answer: string][];
+  close: string[];
+  /** Three posts to read next. */
+  related: [string, string, string];
+};
+/** A guide in a post's shape, so the list, the page and the tests treat both alike. */
+export const guide = ({ sections, related, ...g }: GuideFile): PostFile => ({ ...g, category: "How-to", before: sections, listTitle: "", listIntro: "", items: [], afterList: [], related });
 
 export type Post = PostFile & { published: string; updated: string };
 

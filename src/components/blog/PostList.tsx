@@ -6,7 +6,7 @@ import { PostCard } from "./PostCard";
 
 // The blog's posts, with a search box and one filter for each kind. The newest one leads until you search or filter.
 
-const KINDS: Category[] = ["Best tools", "Alternatives", "Comparisons", "Pricing"];
+const KINDS: Category[] = ["How-to", "Best tools", "Alternatives", "Comparisons", "Pricing"];
 const PAGE = 24;
 
 export function PostList({ posts }: { posts: Card[] }) {
@@ -37,7 +37,7 @@ export function PostList({ posts }: { posts: Card[] }) {
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {grid.slice(0, shown).map((p) => <PostCard key={p.slug} post={p} />)}
         </div>
-        {found.length ? null : <p className="py-10 text-[16px] text-muted">Nothing matches that yet. Try the name of one tool.</p>}
+        {found.length ? null : <p className="py-10 text-[16px] text-muted">Nothing matches that yet. Try the name of one tool, or a shorter word.</p>}
         {grid.length > shown ? (
           <button type="button" onClick={() => setShown(shown + PAGE)} className="mx-auto flex h-11 items-center rounded-full bg-panel px-6 text-[14px] text-ink shadow-[0_0_0_1px_var(--border-medium)] hover:shadow-[0_0_0_1px_var(--text-primary)]">Show more</button>
         ) : null}
