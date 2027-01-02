@@ -139,7 +139,7 @@ export const post: PostFile = {
         ["API, SMTP and MCP server", "Free"],
         ["Signed webhooks for opens, clicks and bounces", "Free"],
         ["Replies to notifications sent to your app", "Free"],
-        ["Unlimited teammates and domains", "Free"],
+        ["Unlimited teammates, up to 20 domains", "Free"],
         ["Campaigns with unsubscribe links", "10k plan, $15 a month"],
       ],
       good: ["One tool and one bill", "The whole team can improve the emails", "Reply-by-email is possible through webhooks"],

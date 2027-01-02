@@ -233,7 +233,7 @@ export const post: PostFile = {
         "AgentSendly sends the emails behind an app: codes, receipts, alerts and the odd announcement. If you tried Moosend’s SMTP for those and weren’t sure it was allowed, this service exists for exactly that purpose.",
         "Transactional sending is on every plan, Free included. A teammate edits the email in a visual editor, your code sends the values, and a missing one stops the message. You can look up a customer’s address and see whether their email was delivered, opened or bounced. AI assistants can send through it as well, with keys limited to what you allow.",
         "Prices follow volume: $15 a month for 10,000 emails, $39 for 50,000 and $59 for 100,000. Campaigns to your contacts come in at the $15 plan. When you reach the limit, sending stops until you upgrade or the month ends, and there’s no charge for going over.",
-        "Where Moosend shines, this has nothing to show. There’s no automation, no forms or landing pages, and no unlimited sending. A newsletter to 5,000 people every week would use nearly 22,000 emails and need the $39 plan, close to Moosend’s $48, with far fewer marketing tools.",
+        "Where Moosend shines, this has much less to show. Its automations are younger and plainer, there are no forms or landing pages, and sending isn’t unlimited. A newsletter to 5,000 people every week would use nearly 22,000 emails and need the $39 plan, close to Moosend’s $48, with far fewer marketing tools.",
       ],
       features: [
         ["Transactional email by API or SMTP", "Free"],
@@ -244,7 +244,7 @@ export const post: PostFile = {
         ["Campaigns and segments", "10k plan, $15 a month"],
       ],
       good: ["No uncertainty about whether receipts are allowed", "Anyone on the team can correct an email", "Costs stop at the plan you chose"],
-      improve: ["None of Moosend’s automation", "The free plan, at 100 emails a month, is only for trying it out", "No code library, so a developer writes the call"],
+      improve: ["Fewer automation options than Moosend", "The free plan, at 100 emails a month, is only for trying it out", "No code library, so a developer writes the call"],
       pick: "you have a product to run and Moosend was always a slightly odd shape for it.",
       skip: "you’re a marketer first. MailerLite or Moosend itself will do far more for you.",
       wrap: "Right for the emails your software sends, and best paired with something else for marketing.",

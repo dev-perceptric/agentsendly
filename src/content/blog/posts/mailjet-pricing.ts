@@ -97,7 +97,7 @@ export const post: PostFile = {
         "Many developers end up on Mailjet for its API and ignore the rest. If that’s you, AgentSendly is closer to what you use: templates in a visual editor, sends by API or SMTP, and a clear record of each email.",
         "Compared with Premium, it’s $39 against $59 at 50,000 emails and $59 against $112 at 100,000. For Essential at 50,000 the difference all but disappears, since Mailjet’s pages show $40 to $42. At 10,000 emails it’s $15 against $19.",
         "For a developer, a few details are better. Webhooks are signed, which Mailjet’s aren’t. Customer replies can reach your app from the first plan, where Mailjet asks for Premium at 50,000. And you can keep looking up an email by address after Mailjet’s 48-hour content window would have closed.",
-        "For a marketing team it’s a step down. Campaigns, lists and segments are included from $15, but there are no automations, sign-up forms or landing pages, and no several-people-at-once editing is offered. Data location is another difference, as Mailjet hosts in the EU as standard.",
+        "For a marketing team it’s a step down. Campaigns and automations are included from $15, but there are no sign-up forms or landing pages. Data location is another difference, as Mailjet hosts in the EU as standard.",
       ],
       features: [
         ["Visual editor with `{{variables}}`", "Free"],
@@ -108,9 +108,9 @@ export const post: PostFile = {
         ["50,000 emails", "$39 a month"],
       ],
       good: ["$20 to $53 a month under Premium", "Receives replies without a large plan", "Unlimited teammates included"],
-      improve: ["A free plan sixty times smaller than Mailjet’s", "No automations or forms", "Less established, with no published certificates"],
+      improve: ["A free plan sixty times smaller than Mailjet’s", "No forms or landing pages", "Less established, with no published certificates"],
       pick: "you send app emails and a plain newsletter, and nobody on the team uses Mailjet’s automations.",
-      skip: "you design campaigns as a group or need EU hosting. Mailjet or Brevo will suit you more.",
+      skip: "you need landing pages or EU hosting. Mailjet or Brevo will suit you more.",
       wrap: "A trimmer bill for teams whose email mostly comes from their product.",
     },
     {

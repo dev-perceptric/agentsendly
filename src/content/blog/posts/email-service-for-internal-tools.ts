@@ -67,7 +67,7 @@ export const post: PostFile = {
         ["Visual editor for alerts and reports", "Free"],
         ["Sends refused when a value is missing", "Free"],
         ["Scheduling up to 7 days ahead", "Free"],
-        ["Unlimited teammates and domains", "Free"],
+        ["Unlimited teammates, up to 20 domains", "Free"],
         ["Search by address, with opens and bounces", "Free"],
         ["10,000 emails a month", "10k plan, $15 a month"],
       ],

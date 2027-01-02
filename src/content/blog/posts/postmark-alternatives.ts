@@ -57,7 +57,7 @@ export const post: PostFile = {
       like: "Campaigns wait in line behind receipts and codes",
       body: [
         "AgentSendly is an email service for apps with a visual editor, an API, SMTP and a connection for AI assistants. It shares one of Postmark’s main ideas: email that someone is waiting for goes first. If you send a campaign, your transactional email moves ahead of it.",
-        "Where it goes further is editing. Postmark has templates with an editor, and Basic allows 4 users. AgentSendly gives you a canvas made for people who don’t code, with unlimited teammates and domains on every plan, and it refuses to send when a value like `{{order_id}}` is missing.",
+        "Where it goes further is editing. Postmark has templates with an editor, and Basic allows 4 users. AgentSendly gives you a canvas made for people who don’t code, with unlimited teammates and 20 domains on every plan, and it refuses to send when a value like `{{order_id}}` is missing.",
         "The savings are moderate. 50,000 emails cost $39 against $55, and 100,000 cost $59 against $115. Webhooks are signed too, which Postmark’s aren’t, so your app can check that a bounce notice is real.",
         "You’d be giving up some reassurance. Postmark has been running since 2010 and AgentSendly is much newer, with no published uptime promise and no chat hours to point to. Free is the same size at both, 100 emails a month. A new workspace also starts at 1,000 emails a day and grows from there, so a busy sender should move over in stages.",
       ],
@@ -65,7 +65,7 @@ export const post: PostFile = {
         ["Visual editor and templates", "Free"],
         ["Signed webhooks", "Free"],
         ["Refuses to send when a value is missing", "Free"],
-        ["Unlimited teammates and domains", "Free"],
+        ["Unlimited teammates, up to 20 domains", "Free"],
         ["MCP server for Claude, ChatGPT and Cursor", "Free"],
         ["Campaigns that give way to transactional email", "10k plan, $15 a month"],
       ],

@@ -181,7 +181,7 @@ export const post: PostFile = {
         "AgentSendly doesn’t make invoices. It belongs here for the other half of the job. If your software already produces an invoice, through your own code, Stripe or an accounting system, it can send the email around it: your design, your domain, the PDF attached and a button to pay.",
         "You design that email in a visual editor with fields like `{{invoice_number}}`, `{{due_date}}` and `{{amount_due}}`, and your app calls the API with the values. Attachments can be up to 5 files and 10 MB in all, enough for an invoice and a timesheet. A missing amount stops the send, and an idempotency key keeps a retry from billing the same client twice by email.",
         "After that you can look up the client’s address and see whether the invoice was delivered, opened or bounced. If Diane’s old address no longer works, you can find out the same day and ask for a new one.",
-        "Reminders need some work from you. There are no automations, so your app decides when one is due and sends it, or schedules it up to 7 days ahead. You also bring your own tax logic, numbering and PDF. The free plan sends 100 emails a month, and $15 covers 10,000.",
+        "Reminders need some work from you. On Free, your app decides when one is due and sends it, or schedules it up to 7 days ahead. From $15 an automation can space them out, though it skips clients who’ve unsubscribed. You also bring your own tax logic, numbering and PDF. The free plan sends 100 emails a month, and $15 covers 10,000.",
       ],
       features: [
         ["Visual editor for the invoice email", "Free"],
@@ -192,7 +192,7 @@ export const post: PostFile = {
         ["10,000 emails a month", "10k plan, $15 a month"],
       ],
       good: ["The email looks like your company sent it", "You find out about bounces quickly", "Works with invoices from any source"],
-      improve: ["It won’t create, number or tax an invoice", "No reminder sequences, so your app must run them", "A new workspace can send 1,000 emails on its first day, and more each week"],
+      improve: ["It won’t create, number or tax an invoice", "Reminder sequences need a paid plan and events from your app", "A new workspace can send 1,000 emails on its first day, and more each week"],
       pick: "you build software that bills people and want the email to be as good as the invoice.",
       skip: "you need something to write the invoice too. Zoho Invoice is free and Stripe has an API for it.",
       wrap: "It’s for the delivery half only, and for a developer it handles that half with care. For everyone else on this page, a full invoicing tool is simpler.",

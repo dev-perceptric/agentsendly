@@ -109,7 +109,7 @@ export const post: PostFile = {
         ["REST API that takes an ID and data", "Free"],
         ["Your own HTML", "Free"],
         ["Test key", "Free"],
-        ["Teammates and domains without limit", "Free"],
+        ["Unlimited teammates, up to 20 domains", "Free"],
         ["10,000 emails a month", "10k, $15 a month"],
       ],
       good: ["Email changes don’t appear in your release notes", "Data works like props, so it’s quick to grasp", "Mixing designed emails and your own HTML is fine"],

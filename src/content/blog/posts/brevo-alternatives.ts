@@ -115,7 +115,7 @@ export const post: PostFile = {
         "AgentSendly handles email for apps and AI agents, and little else. It’s the option here for people who chose Brevo for its transactional API and have been stepping around the CRM, WhatsApp and phone menus ever since.",
         "It charges per email as Brevo does, and costs less at each level: $15 against $17 for 10,000 a month, $39 against $56 for 50,000, and $59 against $82 for 100,000. All your teammates can log in as well, where Brevo’s Starter has room for one person.",
         "Two details help with app email in particular. Webhooks are signed, so your server can check that an event is real, and Brevo doesn’t describe a signature. Idempotency keys, which stop the same email going out twice, last 24 hours compared with Brevo’s 30 minutes. That covers a job that fails overnight and is run again after breakfast.",
-        "Please weigh what isn’t there. Brevo gives you 300 free emails a day, and this gives you 100 a month. There are no automations, forms, texts or CRM, no code libraries, and no dedicated IP. New workspaces start at 1,000 emails a day and double weekly, so a big first campaign needs a little patience.",
+        "Please weigh what isn’t there. Brevo gives you 300 free emails a day, and this gives you 100 a month. Automations come with paid plans and send email only. There are no forms, texts or CRM, no code libraries, and no dedicated IP. New workspaces start at 1,000 emails a day and double weekly, so a big first campaign needs a little patience.",
       ],
       features: [
         ["REST API and SMTP", "Free"],
@@ -128,7 +128,7 @@ export const post: PostFile = {
       good: ["Cheaper than Brevo Starter from 10,000 emails up", "Teammates are never counted", "A missing value stops the send before a customer sees the gap"],
       improve: ["The free allowance is far smaller than Brevo’s", "You’ll write your own API calls, as there’s no SDK", "Sending stops at the plan limit until you upgrade"],
       pick: "you run an app, send mostly receipts, codes and alerts, and only use Brevo’s campaigns for the occasional update.",
-      skip: "you rely on Brevo’s automation or sign-up forms. MailerLite is a better place for those.",
+      skip: "you rely on Brevo’s sign-up forms, or want free automations. MailerLite is a better place for both.",
       wrap: "It keeps the part of Brevo a developer uses and leaves out the rest, for better and for worse.",
     },
     {

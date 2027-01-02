@@ -61,7 +61,7 @@ export const post: PostFile = {
         "AgentSendly is an email service for apps, with a visual editor for the design. To send later, you add a time to the same API call you’d use for sending now, up to 7 days ahead. It answers with an ID, and that ID is how you cancel the email if plans change.",
         "Seven days covers a good many everyday cases: tomorrow’s appointment, Friday’s class, a nudge three days after sign-up. AI agents can do it as well. Through the MCP server, an assistant such as Claude can schedule a message or stop one that hasn’t left yet, within the permissions you’ve given it.",
         "Safety checks run when you make the call. If a value such as `{{date}}` is missing, you find out now and not at 8 am tomorrow. An idempotency key makes sure that a repeated request doesn’t schedule the same reminder twice, for 24 hours. For newsletters, campaigns can go out to a list or segment from the $15 plan.",
-        "The times are exact moments, so working out what 9 am means in each reader’s city is a job for your code. For anything further away than a week, you’ll need a daily job that schedules the next few days. There are no automations, and new workspaces start at 1,000 emails a day, which could hold up a large batch planned for one morning.",
+        "The times are exact moments, so working out what 9 am means in each reader’s city is a job for your code. For anything further away than a week, you’ll need a daily job that schedules the next few days. An automation on a paid plan can wait up to 365 days, counted from an event and not to a date. New workspaces start at 1,000 emails a day, which could hold up a large batch planned for one morning.",
       ],
       features: [
         ["Scheduling up to 7 days ahead by API", "Free"],
@@ -72,7 +72,7 @@ export const post: PostFile = {
         ["50,000 emails a month", "50k plan, $39 a month"],
       ],
       good: ["One call to schedule and one to cancel", "Missing values are caught at booking time", "Agents can use it with limited permissions"],
-      improve: ["A week is the furthest it goes", "No time zone sending or automatic series", "100 emails a month on Free"],
+      improve: ["A week is the furthest it goes", "No sending by each reader’s time zone", "100 emails a month on Free"],
       pick: "you have an app or an AI agent that sends short-range reminders, and want your team to edit them visually.",
       skip: "you need to schedule a month ahead in one step. Resend allows 30 days.",
       wrap: "A clear, simple scheduler for the week in front of you.",

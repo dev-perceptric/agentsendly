@@ -54,7 +54,7 @@ export const post: PostFile = {
       body: [
         "AgentSendly is an email service for apps and agents where most of the thought has gone into the message before it leaves. Templates live on a visual canvas, with `{{variables}}` for the parts that change. If your app forgets one, the send is refused and you get an error to fix, so a customer never opens a receipt with a gap where the total should be.",
         "Agents get the same caution. You create a key with only the scopes it needs, perhaps sending from templates and nothing else. A test key lets you rehearse without a single real email going out. Postmark has a very capable MCP server of its own, with 24 tools, though it runs on your computer and needs setting up there.",
-        "Growing costs less here. 50,000 emails are $39 and 100,000 are $59, where Postmark asks $55 and then $115 for its 125,000 tier. Every plan has unlimited teammates and domains, so a small agency can put all its clients in one place without counting.",
+        "Growing costs less here. 50,000 emails are $39 and 100,000 are $59, where Postmark asks $55 and then $115 for its 125,000 tier. Every plan has unlimited teammates and up to 20 domains, so a small agency can put its clients in one place.",
         "On proof and patience, though, Postmark leads. AgentSendly has no published uptime promise, no long public record and no phone line. It also starts new workspaces at 1,000 emails a day. If you’re moving a busy app over, you’ll need a few weeks to reach full speed.",
       ],
       features: [

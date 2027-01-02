@@ -203,7 +203,7 @@ export const post: PostFile = {
         "AgentSendly sends the emails your software triggers. If your company has its own website or portal, that could be a viewing confirmation, a saved-search alert, a document request or a rent receipt. Your developer connects it, and your office looks after the wording.",
         "Saved-search alerts are a good example of the split. Your site knows which new homes match which buyers, and AgentSendly turns each match into a designed email. If the price or address is missing, the email is refused, so a buyer never sees an empty box. The code can schedule emails up to 7 days ahead, such as a reminder the day before a viewing.",
         "When a client says “I never got the papers”, anyone on the team can search their address and see if the email arrived. Logins are unlimited, which suits an office where agents come and go. For sensitive documents, send a link to your portal in place of the file itself.",
-        "It isn’t a home for slow leads. Simple campaigns are possible from $15 a month, but there are no automated series, no sign-up forms, no texts and no CRM. The free 100 emails are for testing. New workspaces start at 1,000 emails a day, so raise your alerts gradually.",
+        "It’s a modest home for slow leads. Simple campaigns are possible from $15 a month, and so are automated series of up to 50 steps, but there are no sign-up forms, no texts and no CRM. The free 100 emails are for testing. New workspaces start at 1,000 emails a day, so raise your alerts gradually.",
       ],
       features: [
         ["Visual editor for the office", "Free"],
@@ -214,7 +214,7 @@ export const post: PostFile = {
         ["100,000 emails a month", "100k plan, $59 a month"],
       ],
       good: ["The office can edit alerts and confirmations", "Emails with missing property details are stopped", "Unlimited logins at one price"],
-      improve: ["A developer has to connect it to your site", "No long follow-up series or CRM", "Sending stops at the plan’s limit, so watch busy months"],
+      improve: ["A developer has to connect it to your site", "No CRM or sign-up forms for new leads", "Sending stops at the plan’s limit, so watch busy months"],
       pick: "you’ve built, or are building, a site or portal that needs to email clients by itself.",
       skip: "you use a ready-made real estate website, which likely sends its own alerts. Choose a marketing tool above.",
       wrap: "The right piece for a company that runs its own technology.",

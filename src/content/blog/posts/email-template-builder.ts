@@ -121,7 +121,7 @@ export const post: PostFile = {
         ["Campaigns to lists and segments", "10k plan, $15 a month"],
       ],
       good: ["One live version of each email", "Teammates can edit without a developer, on every plan", "Accepts designs made elsewhere as HTML"],
-      improve: ["No export into marketing platforms", "The free plan sends only 100 emails a month", "It doesn’t offer automations, so a welcome series has to be run from your app"],
+      improve: ["No export into marketing platforms", "The free plan sends only 100 emails a month", "A welcome series needs a paid plan to go live"],
       pick: "you have a product that sends emails and people who’d like to improve them without a release.",
       skip: "you send newsletters and nothing else. MailerLite is made for that and includes sign-up forms.",
       wrap: "For app emails it takes the template idea to its natural end. For anything headed to another platform, choose a design tool.",

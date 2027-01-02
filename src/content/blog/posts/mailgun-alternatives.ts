@@ -48,7 +48,7 @@ export const post: PostFile = {
             head: ["Tool", "Sending domains", "Incoming email starts on"],
             rows: [
               ["Mailgun", "1, then 1,000 on Foundation", "Free, with 1 route"],
-              ["AgentSendly", "Unlimited on every plan", "Free, for replies to your emails"],
+              ["AgentSendly", "20 on every plan", "Free, for replies to your emails"],
               ["Postmark", "10 on Free, 5 on Basic, 10 on Pro", "Free, and then Pro"],
               ["Resend", "3 on Free, 10 on Pro", "Free"],
               ["Mailtrap", "1 on Free, 5 on Basic", "Free"],
@@ -66,15 +66,15 @@ export const post: PostFile = {
     {
       tool: "agentsendly",
       best: "Small teams with several products and emails that change often",
-      like: "Unlimited domains, even on the free plan",
+      like: "Up to 20 domains, even on the free plan",
       body: [
         "AgentSendly is a transactional email service with a visual editor, an API, SMTP and an MCP server for AI assistants. It’s aimed at product teams and people building with agents, who want emails they can change without opening the codebase.",
-        "It takes a different view from Mailgun on what should cost more. Domains and teammates are unlimited on every plan, and the editor is included from the start, where Mailgun holds its builder back until Foundation. You pay for volume and for nothing else until you want campaigns, which begin on the $15 plan.",
+        "It takes a different view from Mailgun on what should cost more. Every plan has unlimited teammates and 20 domains, and the editor is included from the start, where Mailgun holds its builder back until Foundation. You pay for volume and for nothing else until you want campaigns or automations, which begin on the $15 plan.",
         "For support questions, you search by the customer’s address and see whether the email was delivered, opened, clicked or bounced. Webhooks are signed, as they are at Mailgun, so your app can trust them.",
         "Incoming email is where Mailgun stays ahead. AgentSendly can pass replies to your app as webhooks, which covers “answer this email to add a comment.” It has nothing like Mailgun’s routes for filtering a whole domain’s mail. At 50,000 emails it costs $39, four dollars more than Foundation, and there’s no address validation or dedicated IP to add later.",
       ],
       features: [
-        ["Unlimited sending domains and teammates", "Free"],
+        ["20 sending domains, unlimited teammates", "Free"],
         ["Visual editor with `{{variables}}`", "Free"],
         ["API, SMTP and MCP server", "Free"],
         ["Replies delivered to your app by webhook", "Free"],
@@ -306,7 +306,7 @@ export const post: PostFile = {
         {
           list: [
             "**Logs that vanish too soon:** Postmark for 45 days with full content, or Resend for 30 days at a lower price.",
-            "**Too few domains:** AgentSendly if you want no limit at all, or Resend for 10 on its $20 plan.",
+            "**Too few domains:** AgentSendly for 20 on any plan, or Resend for 10 on its $20 plan.",
             "**Complicated incoming email:** Amazon SES if you’re on AWS. Otherwise, staying on Mailgun Foundation is a perfectly good answer.",
             "**A growing bill:** SendGrid, Mailtrap or Elastic Email, all at about $20 for 50,000.",
             "**EU storage:** MailerSend, or an EU region at SES or Mailtrap.",

@@ -73,13 +73,13 @@ export const post: PostFile = {
       like: "No request limit hiding behind the email limit",
       body: [
         "AgentSendly and MailerSend appeal to the same kind of team, one where a developer sets things up and someone else writes the emails. Both have a visual editor, and both let an AI assistant send and check messages.",
-        "Up to 10,000 emails they cost nearly the same. Hobby with 5,000 extra comes to $14.50, and AgentSendly is $15. What’s different is the room around it. Hobby allows one domain, five users, ten templates and one webhook, with a day of history. AgentSendly has no limit on domains or teammates, and you can look up a customer’s address to see what was delivered or bounced.",
+        "Up to 10,000 emails they cost nearly the same. Hobby with 5,000 extra comes to $14.50, and AgentSendly is $15. What’s different is the room around it. Hobby allows one domain, five users, ten templates and one webhook, with a day of history. AgentSendly has no limit on teammates and allows 20 domains, and you can look up a customer’s address to see what was delivered or bounced.",
         "At 50,000 emails MailerSend is $35 and AgentSendly $39. At 100,000 the order reverses, $68 against $59. Neither gap is wide enough to decide the matter alone.",
         "Pick by what else you need. MailerSend brings text messages, WhatsApp, address checks, seven official code libraries and data storage in Belgium. AgentSendly has none of those. It does include newsletters to your contacts from $15, a job MailerSend leaves to its sister product MailerLite.",
       ],
       features: [
         ["Visual editor and unlimited teammates", "Free"],
-        ["Unlimited domains", "Free"],
+        ["Up to 20 domains", "Free"],
         ["API, SMTP and MCP server", "Free"],
         ["Sends refused when a value is missing", "Free"],
         ["Contacts and campaigns", "10k plan, $15 a month"],

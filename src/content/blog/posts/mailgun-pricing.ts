@@ -72,13 +72,13 @@ export const post: PostFile = {
       like: "The email editor is there on the first plan",
       body: [
         "AgentSendly and Mailgun Basic cost the same: $15 a month for 10,000 emails. What you get for it differs, and that’s where the comparison gets interesting.",
-        "Mailgun saves its template builder and extra domains for Foundation at $35. AgentSendly includes a visual editor, templates and unlimited domains at every level, so a small product with two or three domains can stay at $15. You’d fill in data fields such as `{{order_total}}` from your code, and a send is refused if a value is missing, so nobody receives a receipt with a blank where the price should be.",
+        "Mailgun saves its template builder and extra domains for Foundation at $35. AgentSendly includes a visual editor, templates and 20 domains at every level, so a small product with two or three domains can stay at $15. You’d fill in data fields such as `{{order_total}}` from your code, and a send is refused if a value is missing, so nobody receives a receipt with a blank where the price should be.",
         "Further up, the numbers cross over. 50,000 emails are $39 against Mailgun’s $35, and 100,000 are $59 against $75 on Foundation. The first of those favors Mailgun slightly, the second AgentSendly by $16 a month.",
         "Incoming mail is the clearest reason to stay with Mailgun. AgentSendly can pass replies to your app as webhooks, but it doesn’t have Mailgun’s routing rules. It has no published security certificates either, where Mailgun lists many. Going over works differently as well: Mailgun bills $1.80 per 1,000 on Basic, and AgentSendly stops sending until you upgrade or the month ends.",
       ],
       features: [
         ["Visual editor and templates", "Free"],
-        ["Unlimited sending domains", "Free"],
+        ["Up to 20 sending domains", "Free"],
         ["Replies delivered to your app as webhooks", "Free"],
         ["Keys with scopes you choose", "Free"],
         ["Test key that can’t reach customers", "Free"],

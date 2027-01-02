@@ -94,7 +94,7 @@ export const post: PostFile = {
         ["Idempotency keys that last 24 hours", "Free"],
         ["Signed webhooks", "Free"],
         ["Replies passed to your app", "Free"],
-        ["Unlimited users and domains", "Free"],
+        ["Unlimited users, up to 20 domains", "Free"],
         ["Newsletter campaigns", "10k plan, $15 a month"],
       ],
       good: ["$16 less at 50,000 emails and $56 less at 100,000", "Unlimited users without a higher plan", "Webhooks you can verify"],

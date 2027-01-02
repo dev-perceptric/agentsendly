@@ -66,7 +66,7 @@ export const post: PostFile = {
         ["Search by address to see what happened to an email", "Free"],
         ["Signed webhooks for deliveries, opens, clicks and bounces", "Free"],
         ["Replies sent to your app as webhooks", "Free"],
-        ["Unlimited domains and teammates", "Free"],
+        ["Unlimited teammates, up to 20 domains", "Free"],
         ["Campaigns to your contacts, with an unsubscribe link", "10k plan, $15 a month"],
       ],
       good: ["Every plan has the same API and editor, so you only pay for volume", "Keys have scopes, which lets you decide what an AI agent may do", "You’re never charged extra for going over your plan"],

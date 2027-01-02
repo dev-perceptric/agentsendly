@@ -58,9 +58,9 @@ export const post: PostFile = {
         ["10,000 emails and campaigns", "10k, $15 a month"],
       ],
       good: ["The shortest function for Bolt to write and for you to read", "No bill can grow while you sleep", "A send with a blank value is stopped and explained"],
-      improve: ["The free allowance suits building more than running an app", "Bolt won’t know the API by heart and needs the docs page", "No built-in drip sequences for new users"],
+      improve: ["The free allowance suits building more than running an app", "Bolt won’t know the API by heart and needs the docs page", "Drip sequences for new users need a paid plan"],
       pick: "you’d like to look after your emails in an editor and let Bolt look after the app.",
-      skip: "you need a few thousand free emails a month, where Mailtrap and Resend are kinder. Loops is the better home for automated follow-ups.",
+      skip: "you need a few thousand free emails a month, where Mailtrap and Resend are kinder. Loops includes automated follow-ups on its free plan.",
       wrap: "It keeps the email part of a Bolt project small, and small parts are easier to fix.",
     },
     {

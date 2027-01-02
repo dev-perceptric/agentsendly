@@ -160,7 +160,7 @@ export const post: PostFile = {
         ["Refuses a send when a value is missing", "Free"],
         ["API keys with scopes you choose", "Free"],
         ["Attachments, 5 files and 10 MB in all", "Free"],
-        ["Unlimited domains and teammates", "Free"],
+        ["Unlimited teammates, up to 20 domains", "Free"],
         ["Audience and campaigns", "10k plan, $15 a month"],
       ],
       good: ["Business users can own the wording", "Redelivered broker messages don’t become second emails", "No charge per seat or per domain"],

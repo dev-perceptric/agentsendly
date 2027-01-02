@@ -154,8 +154,8 @@ export const post: PostFile = {
       body: [
         "AgentSendly sends email for apps, from a visual editor and an API. If your answer to “one or a series?” was “one”, it’s a tidy fit. Your app makes a single call when somebody signs up, with their name and first link, and the welcome goes out.",
         "That one email can still be personal. Values such as `{{first_name}}` and `{{workspace_link}}` come from your app, and if one is missing the send is refused, so nobody is greeted with “Hi ,”. Anyone on the team can open the canvas and improve the wording. Your password resets and receipts live next to it, so the whole set can share one look.",
-        "For a second message, you can schedule a send up to 7 days ahead and have your app cancel it if the person finishes setup first. That covers a simple “need a hand?” on day three. Anything longer is outside its range: there are no automations or multi-step flows, and no sign-up forms for a website.",
-        "The free plan’s 100 emails a month means 100 new users. After that it’s $15 for 10,000 emails, which also opens contacts, segments and campaigns, so you could write to everyone who joined this month. New workspaces begin at 1,000 emails a day, which a big launch should plan for.",
+        "For a second message, you can schedule a send up to 7 days ahead and have your app cancel it if the person finishes setup first. That covers a simple “need a hand?” on day three. For a full series, paid plans include automations, with a ready-made welcome series to start from. There are no sign-up forms for a website.",
+        "The free plan’s 100 emails a month means 100 new users. After that it’s $15 for 10,000 emails, which also opens campaigns and automations, so you could write to everyone who joined this month. New workspaces begin at 1,000 emails a day, which a big launch should plan for.",
       ],
       features: [
         ["Visual editor and API", "Free"],
@@ -165,10 +165,10 @@ export const post: PostFile = {
         ["Contacts, segments and campaigns", "10k plan, $15 a month"],
       ],
       good: ["Quick to set up when one email is enough", "Welcome, receipts and resets share a home", "An AI assistant such as Claude can help write and send, within limits you set"],
-      improve: ["No automatic series", "No sign-up forms or landing pages", "100 free emails are soon used by a growing app"],
+      improve: ["A welcome series needs a paid plan", "No sign-up forms or landing pages", "100 free emails are soon used by a growing app"],
       pick: "you have an app, you want one lovely welcome, and your developer can add an API call.",
-      skip: "you’re planning a five-part series. Loops or Userlist will manage the timing and the exits for you.",
-      wrap: "A neat choice for a single email done well, with clear limits beyond it.",
+      skip: "you want a five-part series at no cost. Loops will manage the timing and the exits for you.",
+      wrap: "A neat choice for a single email done well, with room for a series once you’re paying.",
     },
     {
       tool: "brevo",
@@ -250,7 +250,7 @@ export const post: PostFile = {
           list: [
             "**No budget, a website and a small audience:** MailerLite Free.",
             "**A large free audience and one welcome note:** Kit Free.",
-            "**An app, and one email is enough:** AgentSendly, or whichever service already sends your password resets.",
+            "**An app, and one email is enough to begin with:** AgentSendly, or whichever service already sends your password resets.",
             "**An app that takes some learning:** Loops first, Customer.io once you have a person to run it.",
             "**Selling software to teams:** Userlist.",
             "**A sales team waiting for leads:** ActiveCampaign.",

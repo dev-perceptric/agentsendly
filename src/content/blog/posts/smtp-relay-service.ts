@@ -210,7 +210,7 @@ export const post: PostFile = {
         ["Search by address, with delivery status", "Free"],
         ["Keys limited to the actions you choose", "Free"],
         ["Automatic blocking of bounced addresses", "Free"],
-        ["Unlimited domains", "Free"],
+        ["Up to 20 domains", "Free"],
         ["10,000 emails", "10k plan, $15 a month"],
       ],
       good: ["Labels keep systems apart", "Clear history for each address", "One service for SMTP, API and AI agents", "No bill for going over"],

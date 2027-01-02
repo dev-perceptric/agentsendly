@@ -187,7 +187,7 @@ export const post: PostFile = {
         ["Campaigns to your contacts", "10k plan, $15 a month"],
       ],
       good: ["No export step between the design and the customer", "Every plan has the same editor", "The bill follows emails sent, so seats and designs don’t add to it"],
-      improve: ["100 free emails a month is enough for testing and little else", "It isn’t meant for designing emails that another platform sends", "No automations or multi-step flows"],
+      improve: ["100 free emails a month is enough for testing and little else", "It isn’t meant for designing emails that another platform sends", "Automations come only with paid plans"],
       pick: "you design receipts, codes or welcome emails for a product and are tired of moving HTML around.",
       skip: "you need a template library for campaigns in another platform. Stripo, RGE Studio and Topol all do that better.",
       wrap: "For app emails, joining the design and the sending removes a whole step. For marketing design alone, one of the builders above is the better home.",

@@ -178,7 +178,7 @@ export const post: PostFile = {
         "AgentSendly takes the access and renewal emails your membership site produces and gives them a proper home. It works by API or by SMTP, so many membership plugins and site builders can use it by filling in a server name and password. After that, the welcome email is yours to design in a visual editor.",
         "For support, the search is the handy part. Put in a member’s address and you’ll see their welcome email, whether it was delivered and whether it was opened. Volunteers and moderators can have logins without extra cost. Often the answer is a typing error in the address, and now you’ll spot it in a moment.",
         "Renewal notices benefit from the missing-value check. If `{{renewal_date}}` or `{{amount}}` isn’t supplied, the email is refused, so nobody hears about a charge without being told how much. If a payment system repeats an event, an idempotency key keeps it to one message.",
-        "It won’t replace Kit or ActiveCampaign. You can send members a campaign from the $15 plan, with lists and segments, but there are no automated series and no sign-up forms. The free 100 emails a month suits a very small community; 10,000 a month should serve several thousand members’ access mail.",
+        "It won’t replace Kit or ActiveCampaign. You can send members a campaign from the $15 plan, with lists and segments, and run automated series that your site starts by sending an event. There are no sign-up forms. The free 100 emails a month suits a very small community; 10,000 a month should serve several thousand members’ access mail.",
       ],
       features: [
         ["Welcome, login and renewal designs", "Free"],
@@ -189,7 +189,7 @@ export const post: PostFile = {
         ["Campaigns to lists and segments", "10k plan, $15 a month"],
       ],
       good: ["Access emails can look like the rest of your site", "Support answers come from a record", "Volume sets the price, whatever your member count"],
-      improve: ["No drip series for welcoming or winning back", "No paywall or member management", "Free is too small for an active community"],
+      improve: ["Drip series need your site to report events", "No paywall or member management", "Free is too small for an active community"],
       pick: "your site handles memberships already and its emails are the weak link.",
       skip: "you want members, payments and newsletters in one product. Ghost offers that.",
       wrap: "Pair it with a newsletter tool and all three kinds of member email are covered.",

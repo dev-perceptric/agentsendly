@@ -77,13 +77,13 @@ export const post: PostFile = {
       body: [
         "AgentSendly sends email for apps and AI agents, with an editor for the people who write it. You design an email in a visual editor, mark the parts that change, such as `{{name}}`, and send it through a REST API, SMTP or an assistant like Claude. Behind the scenes it delivers through Amazon SES.",
         "On cost, volume decides it. For 10,000 emails you’d pay $15 a month, which is $4.95 less than SendGrid’s smallest plan. At 50,000 the order flips: $39 here against $19.95 there. At 100,000 it’s $59 against $34.95. If price per email is your only measure and you send a lot, SendGrid Essentials wins.",
-        "What you may save on is the plan upgrade. Teammates and domains are unlimited on every AgentSendly plan, so adding a third person doesn’t change the bill, while on SendGrid that step leads to Pro at $89.95. A team of four sending 80,000 emails would pay $59.",
+        "What you may save on is the plan upgrade. Teammates are unlimited on every AgentSendly plan, so adding a third person doesn’t change the bill, while on SendGrid that step leads to Pro at $89.95. A team of four sending 80,000 emails would pay $59.",
         "There’s no charge for going over, either. Sending stops at the limit until you upgrade or the month ends, which keeps the bill predictable but means you’ll want to watch your usage in a busy month.",
       ],
       features: [
         ["Visual editor, templates and your own HTML", "Free"],
         ["REST API, SMTP and MCP server", "Free"],
-        ["Unlimited teammates and domains", "Free"],
+        ["Unlimited teammates, up to 20 domains", "Free"],
         ["Search by address, with delivery status", "Free"],
         ["Signed webhooks", "Free"],
         ["Campaigns with unsubscribe links", "10k plan, $15 a month"],

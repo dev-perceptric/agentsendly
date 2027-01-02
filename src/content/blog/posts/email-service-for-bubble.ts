@@ -116,7 +116,7 @@ export const post: PostFile = {
         ["10,000 emails a month", "10k plan, $15 a month"],
       ],
       good: ["Empty values are caught before your users see them", "The editor suits people who think visually", "Everyone on your team can join without a seat fee"],
-      improve: ["You’ll set it up through the API Connector", "The free plan runs out soon after your first users arrive", "No drip series or other automations"],
+      improve: ["You’ll set it up through the API Connector", "The free plan runs out soon after your first users arrive", "Drip series only start on a paid plan"],
       pick: "you care how your emails look and you’d like Bubble to handle data and nothing more.",
       skip: "you’d rather not touch the API Connector. SendGrid works from Bubble’s settings page.",
       wrap: "It suits the way Bubble builders already work, once you’re past the first connection.",

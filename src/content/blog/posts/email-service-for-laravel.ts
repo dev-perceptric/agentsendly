@@ -214,7 +214,7 @@ export const post: PostFile = {
         ["Visual editor with variables", "Free"],
         ["Idempotency keys for retried jobs", "Free"],
         ["Signed webhooks and replies to your app", "Free"],
-        ["Unlimited domains and teammates", "Free"],
+        ["Unlimited teammates, up to 20 domains", "Free"],
         ["Contact lists and campaigns", "10k plan, $15 a month"],
       ],
       good: ["Blade and hosted designs can live side by side", "A retried job can’t repeat an email that carries a key", "All your apps can share one account"],

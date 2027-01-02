@@ -262,7 +262,7 @@ export const post: PostFile = {
         "AgentSendly is for email that software sends: booking confirmations, renewal reminders, sign-in links. It belongs here for one kind of reader, a group that has had an app or members’ site built and needs its emails to go out reliably from there.",
         "In that setting it does something the newsletter tools can’t. Your booking system asks for the email with the member’s name, class and time, and the wording lives in a visual editor your office can change. If the time is missing, the send is refused, so no one turns up at “ o’clock”. An assistant such as Claude can also send an email for you, within limits you set.",
         "On the $15 plan you can also write to your contacts, with an unsubscribe link in each campaign, from the same 10,000 emails a month. Everyone on the committee can have a login at no extra cost.",
-        "For a group without a developer it’s the wrong choice, and it would be unkind to suggest otherwise. There are no sign-up forms, no automations, no texts and no phone support. The free plan covers 100 emails a month, so it can’t carry a newsletter for even a small club.",
+        "For a group without a developer it’s the wrong choice, and it would be unkind to suggest otherwise. There are no sign-up forms, no texts and no phone support, and its automations start with the $15 plan. The free plan covers 100 emails a month, so it can’t carry a newsletter for even a small club.",
       ],
       features: [
         ["Emails sent from your own app or site", "Free"],
