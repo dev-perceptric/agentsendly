@@ -1,7 +1,7 @@
 {
   "name": "agentsendly",
-  "version": "1.0.0",
-  "description": "Send transactional emails with AgentSendly, and find out what happened to them. Connects the AgentSendly MCP server and adds skills for sending an email and checking its delivery.",
+  "version": "1.1.0",
+  "description": "Design and send transactional emails with AgentSendly, and find out what happened to them. Connects the AgentSendly MCP server and adds skills for designing an email, sending it and checking its delivery.",
   "author": {
     "name": "AgentSendly",
     "email": "hello@agentsendly.com",

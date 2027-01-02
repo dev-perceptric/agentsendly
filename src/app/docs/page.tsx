@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "API guide · AgentSendly", descripti
 // The addresses shown are this server's own.
 export const dynamic = "force-dynamic";
 
-const GROUPS: ApiGroup[] = ["Emails", "Contacts", "Blocked", "Webhooks", "Logs", "Account"];
+const GROUPS: ApiGroup[] = ["Emails", "Contacts", "Domains", "Blocked", "Webhooks", "Logs", "Account"];
 const STATUSES: [string, string][] = [
   ["queued", "Accepted and waiting to go, or scheduled."],
   ["sending", "On its way to the mail service."],
@@ -48,6 +48,8 @@ const REFUSALS: [string, string][] = [
   ["email_empty · 409", "The email has nothing in it. Design it, or send your own html."],
   ["domain_not_verified · 403", "The From domain isn’t ready. Check its DNS records in Domains."],
   ["key_domain · 403", "The key can only send from another domain."],
+  ["test_members_only · 403", "Tests only go to people in your workspace."],
+  ["test_limit_exceeded · 429", "Up to 200 tests a day reach your workspace’s people."],
   ["test_domain_only · 403", "The test sender reaches only people in your workspace. Add your own domain to email anyone."],
   ["no_sender · 403", "The email has no From address."],
   ["sending_paused · 403", "Too many emails bounced or were marked as spam. An owner can start sending again in Logs."],
@@ -112,7 +114,7 @@ function sections(app: string): LegalSection[] {
           </p>
           <CodeBlock name="Header" code="Authorization: Bearer as_…" />
           <p>
-            A key that starts with <C>as_test_</C> checks everything and answers like the real one, but emails nobody outside your workspace.
+            A key that starts with <C>as_test_</C> checks everything and answers like the real one, but emails nobody outside your workspace. It doesn’t change your contacts, lists, blocked addresses, designs or domains either.
           </p>
         </>
       ),
@@ -134,6 +136,38 @@ function sections(app: string): LegalSection[] {
           </p>
           <h3 className="text-[15px] font-medium text-ink">When a send is refused</h3>
           <Names rows={REFUSALS} />
+        </>
+      ),
+    },
+    {
+      id: "design",
+      title: "Design an email",
+      body: (
+        <>
+          <p>
+            You can design in the app, or send us the email from your code with a key that has <C>emails:write</C>. Pass <C>html</C> or MJML, and it’s turned into blocks that your team can edit later. Scripts, forms and anything else an email can’t hold are left out, and <C>notes</C> in the answer says what to know about.
+          </p>
+          <CodeBlock name="POST /api/v1/emails" code={json({ name: "Order receipt", subject: "Order {{order}}", html: '<h1>Thanks, {{name | "there"}}</h1><p>Your order {{order}} is on its way.</p>' })} />
+          <p>
+            <C>GET /api/v1/emails/order-receipt</C> gives you the design as blocks. Change them and pass them back as <C>design</C> with a PATCH. Your app’s next sends use the new design, and the old one stays in the email’s versions, where a person can bring it back.
+          </p>
+          <p>
+            <C>POST /api/v1/emails/order-receipt/preview</C> shows how it comes out with your <C>data</C>. It sends nothing, and it lists the data that’s missing and the problems that would stop a send.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "domains",
+      title: "Sending domains",
+      body: (
+        <>
+          <p>
+            Add a domain with a POST to <C>/api/v1/domains</C>, then read <C>/api/v1/domains/acme.com</C> after about a minute for its DNS records. Add those where your domain is managed, and POST to <C>/api/v1/domains/acme.com/check</C> to look them up again. DNS changes can take a few hours. Once <C>ready</C> is true, you can send from any address on that domain.
+          </p>
+          <p>
+            <C>/api/v1/senders</C> lists the domains that are ready and the address your emails use when they have none of their own. Removing a domain is done in <Out href="/domains">Domains</Out>, because its emails stop.
+          </p>
         </>
       ),
     },
@@ -197,6 +231,9 @@ function sections(app: string): LegalSection[] {
       body: (
         <>
           <p>Add this link to Claude, ChatGPT, Cursor or any app that takes an MCP server. It asks you to sign in. Apps that take a key instead can use one from API keys.</p>
+          <p>
+            When you sign in, you pick what the app can do. “Read only” looks things up. “Full access” also sends emails and changes contacts and blocked addresses. “Full access and setup” adds designing emails, contact lists and sending domains. To change what an app can do, connect it again. Setting up webhooks takes a key.
+          </p>
           <CodeBlock name="MCP server" code={`${app}/api/mcp`} />
           <Names rows={TOOLS.map((t) => [t.name, t.description])} />
         </>
@@ -271,7 +308,7 @@ function sections(app: string): LegalSection[] {
           <CodeBlock name="An error" code={json({ error: { type: "invalid_request_error", code: "invalid_fields", message: "Check the addresses.", errors: [{ field: "to", message: "Check this address." }] } })} />
           <Names rows={SHARED_ERRORS.map((e) => [`${e.code} · ${e.status}`, e.when])} />
           <p>
-            Every answer has <C>RateLimit-Remaining</C> and an <C>X-Request-Id</C>. Past the limit you get a 429 with <C>Retry-After</C>. <C>GET /api/v1/request-logs</C> lists your requests from the last 30 days.
+            Every answer has <C>RateLimit-Remaining</C> and an <C>X-Request-Id</C>. Past the limit you get a 429 with <C>Retry-After</C>. Sends follow your plan. For each key, contacts, lists and blocked addresses take 600 requests a minute together, events 1,200, and the rest 120. <C>GET /api/v1/request-logs</C> lists your requests from the last 30 days.
           </p>
         </>
       ),

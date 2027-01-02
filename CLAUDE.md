@@ -61,7 +61,7 @@ Email for apps: design it on a canvas, send it with one API call as a campaign t
 ## API and MCP
 - The REST API is described once, in `src/mail/lib/api/spec.ts`. The MCP tools, the OpenAPI file and the guide at `/docs` are made from it. A new action is a new route there, then a line in `src/lib/api/mcpTools.ts`.
 - SMTP (`relay/smtp.mjs`) turns each message into the same API call.
-- A key or a connected app holds scopes (`src/mail/lib/apiScopes.ts`), checked by the route and again by the database.
+- A key or a connected app holds scopes (`src/mail/lib/apiScopes.ts`), checked by the route and again by the database. A new kind of action gets a scope of its own, so older keys and apps don't gain it. A test key checks a change and doesn't make it.
 - Anything the server fetches for people (webhook URLs, pictures, websites) goes through `src/mail/lib/safeFetch.ts` or `src/lib/safefetch.ts`. Never call a person's URL with plain `fetch`.
 
 ## Database

@@ -2,10 +2,14 @@
 // (src/lib/api/mcpTools.ts), and tests/apiV4.test.ts fails when a route under src/app/api/v1 has no entry here. Runs
 // anywhere.
 
+import { BLOCK_TYPES } from "../design/email/parts.ts";
+import { WEBHOOK_EVENTS } from "../webhooks/events.ts";
+
 export type ApiType = "string" | "integer" | "boolean" | "object" | "array";
 export type ApiParam = { name: string; in: "query" | "path" | "header"; type: ApiType; required?: boolean; description: string };
-export type ApiField = { name: string; type: ApiType; required?: boolean; description: string };
-export type ApiGroup = "Emails" | "Contacts" | "Blocked" | "Webhooks" | "Logs" | "Account";
+/** `items` is what an array holds, when that is plain text. Any other array holds objects. */
+export type ApiField = { name: string; type: ApiType; required?: boolean; items?: "string"; description: string };
+export type ApiGroup = "Emails" | "Contacts" | "Domains" | "Blocked" | "Webhooks" | "Logs" | "Account";
 export type ApiRoute = {
   method: "GET" | "POST" | "PATCH" | "DELETE";
   path: string;
@@ -38,6 +42,30 @@ const ENDPOINT = {
   id: "0c3a…", url: "https://example.com/hooks/agentsendly", description: "Our app", events: ["email.delivered", "email.bounced"],
   active: true, off_reason: null, failures_in_row: 0, secret_hint: "whsec_…a1b2", created_at: "2026-12-15T10:00:00Z",
 };
+const EMAIL = {
+  id: "order-receipt", name: "Order receipt", subject: "Order {{order}}", preheader: "", from: null, from_name: null, reply_to: null, data: ["order"],
+  design: { v: 1, settings: { width: 600 }, sections: [{ id: "s1", columns: [{ id: "c1", width: 100, blocks: [{ id: "b1", type: "heading", level: 1, text: "Thanks for your order" }] }] }] },
+  updated_at: "2026-12-15T10:00:00Z",
+};
+/** What creating and updating an email share. */
+const EMAIL_FIELDS: ApiField[] = [
+  { name: "subject", type: "string", description: "Up to 300 characters. It can use {{fields}}. Defaults to the HTML's title, then to the name." },
+  { name: "preheader", type: "string", description: "The line an inbox shows after the subject, up to 200 characters." },
+  { name: "html", type: "string", description: "The email as HTML or MJML, up to 500,000 characters. It's turned into blocks your team can edit, and what an email can't hold is left out. {{fields}} take the send's data, and {{name | \"there\"}} has a fallback. Images need an https URL." },
+  {
+    name: "design", type: "object",
+    description: `The email as the editor's own blocks, in place of html: { sections: [{ columns: [{ width, blocks }] }] }. A block has a type and its fields, like { type: "heading", text, level }, { type: "text", html }, { type: "button", label, url, align }, { type: "image", src, alt, align } or { type: "list", items, ordered }. The types are ${BLOCK_TYPES.join(", ")}. GET an email to see a whole one. It replaces the design that was there.`,
+  },
+  { name: "from", type: "string", description: "The From address, on one of your domains. null uses the workspace's." },
+  { name: "from_name", type: "string", description: "The sender's name, up to 80 characters." },
+  { name: "reply_to", type: "string", description: "Where answers go." },
+];
+const DOMAIN = {
+  id: "5b7e…", domain: "acme.com", ready: false, error: null,
+  records: [{ type: "TXT", name: "send.acme.com", value: "v=spf1 include:amazonses.com ~all", status: "waiting" }],
+  checked_at: "2026-12-15T10:00:00Z", created_at: "2026-12-15T09:58:00Z",
+};
+const DOMAIN_ID: ApiParam = { name: "id", in: "path", type: "string", required: true, description: "The domain's ID, or the domain itself, like acme.com." };
 const ID = (what: string): ApiParam => ({ name: "id", in: "path", type: "string", required: true, description: `The ${what}'s ID.` });
 const PAGE: ApiParam[] = [
   { name: "cursor", in: "query", type: "string", description: "The next_cursor from the previous page." },
@@ -50,6 +78,34 @@ export const API_ROUTES: ApiRoute[] = [
   {
     method: "GET", path: "/api/v1/emails", group: "Emails", scope: "emails:read", summary: "List your emails and the data each one uses",
     answer: { status: HTTP.ok, example: { data: [{ id: "order-receipt", name: "Order receipt", subject: "Order {{order}}", data: ["order", "total"], updated_at: "2026-12-15T10:00:00Z" }] } },
+  },
+  {
+    method: "POST", path: "/api/v1/emails", group: "Emails", scope: "emails:write", summary: "Create an email",
+    body: [
+      { name: "name", type: "string", required: true, description: "What your team calls it, up to 200 characters." },
+      { name: "id", type: "string", description: "The ID your app sends with: lowercase letters, digits and dashes, up to 60. Made from the name when you leave it out." },
+      ...EMAIL_FIELDS,
+    ],
+    example: { name: "Order receipt", subject: "Order {{order}}", html: "<h1>Thanks, {{name | \"there\"}}</h1><p>Your order {{order}} is on its way.</p>" },
+    answer: { status: HTTP.created, example: { ...EMAIL, notes: [], test: false } },
+    errors: ["invalid_fields"],
+  },
+  { method: "GET", path: "/api/v1/emails/{id}", group: "Emails", scope: "emails:read", summary: "Retrieve an email and its design", params: [ID("email")], answer: { status: HTTP.ok, example: EMAIL } },
+  {
+    method: "PATCH", path: "/api/v1/emails/{id}", group: "Emails", scope: "emails:write", summary: "Update an email",
+    params: [ID("email")],
+    body: [{ name: "name", type: "string", description: "What your team calls it, up to 200 characters." }, ...EMAIL_FIELDS],
+    example: { subject: "Your order {{order}}" },
+    answer: { status: HTTP.ok, example: { ...EMAIL, notes: [], test: false } },
+    errors: ["invalid_fields"],
+  },
+  {
+    method: "POST", path: "/api/v1/emails/{id}/preview", group: "Emails", scope: "emails:read", summary: "See how an email comes out, without sending it",
+    params: [ID("email")],
+    body: [{ name: "data", type: "object", description: "Values to fill in, as for a send. One you leave out stays as {{name}} and is listed in missing_data." }],
+    example: { data: { order: "1042" } },
+    answer: { status: HTTP.ok, example: { subject: "Order 1042", preheader: "", html: "<!doctype html>…", text: "Thanks, there…", missing_data: [], problems: [], warnings: [] } },
+    errors: ["email_empty", "invalid_fields"],
   },
   {
     method: "POST", path: "/api/v1/emails/send", group: "Emails", scope: "emails:send", summary: "Send an email",
@@ -68,8 +124,8 @@ export const API_ROUTES: ApiRoute[] = [
       { name: "replies", type: "boolean", description: "Receive replies as the email.replied webhook, and in the Inbox when it's on, in place of reply_to. Default false." },
       { name: "retry_unclear", type: "boolean", description: "Try again when the mail service never confirms the send, up to 3 tries. The email may arrive twice, so use it for sign-in codes. Default false." },
       { name: "optional", type: "boolean", description: "For emails people can do without, such as tips and digests. A spam complaint about one unsubscribes the address from optional emails only, so sign-in codes still arrive." },
-      { name: "cc", type: "array", description: "Up to 5 addresses." },
-      { name: "bcc", type: "array", description: "Up to 5 addresses." },
+      { name: "cc", type: "array", items: "string", description: "Up to 5 addresses." },
+      { name: "bcc", type: "array", items: "string", description: "Up to 5 addresses." },
       { name: "attachments", type: "array", description: "Up to 5 files and 10 MB in total: { filename, content } with base64 content, or { filename, url }." },
       { name: "tags", type: "array", description: "Up to 5 { name, value } pairs for filtering sends." },
       { name: "headers", type: "object", description: "Up to 10 headers: any starting with X-, and List-Unsubscribe, List-Unsubscribe-Post, List-ID, List-Help, In-Reply-To, References, Auto-Submitted, Precedence, Feedback-ID, Importance and Priority." },
@@ -78,7 +134,7 @@ export const API_ROUTES: ApiRoute[] = [
     ],
     example: { email: "order-receipt", to: "ana@example.com", data: { order: "1042", total: "$18" }, idempotency_key: "order-1042" },
     answer: { status: HTTP.accepted, example: SEND_ANSWER },
-    errors: ["missing_data", "email_not_found", "email_empty", "invalid_fields", "domain_not_verified", "key_domain", "test_domain_only", "no_sender", "sending_paused", "daily_limit_exceeded", "monthly_limit_exceeded", "idempotency_in_progress"],
+    errors: ["missing_data", "email_not_found", "email_empty", "invalid_fields", "domain_not_verified", "key_domain", "test_domain_only", "test_members_only", "test_limit_exceeded", "no_sender", "sending_paused", "daily_limit_exceeded", "monthly_limit_exceeded", "idempotency_in_progress"],
   },
   {
     method: "POST", path: "/api/v1/emails/send-batch", group: "Emails", scope: "emails:send", summary: "Send up to 100 emails in one request",
@@ -94,6 +150,7 @@ export const API_ROUTES: ApiRoute[] = [
       { name: "to", in: "query", type: "string", description: "The recipient's email address." },
       { name: "status", in: "query", type: "string", description: "queued, sending, sent, delivered, opened, clicked, suppressed, canceled, bounced, complained or failed." },
       { name: "since", in: "query", type: "string", description: "ISO time." },
+      { name: "tag", in: "query", type: "string", description: "Only sends with this tag, as name:value, like team:billing. Tags are kept for 30 days." },
       ...PAGE,
     ],
     answer: { status: HTTP.ok, example: { data: [SEND_STATE], next_cursor: null } },
@@ -118,17 +175,29 @@ export const API_ROUTES: ApiRoute[] = [
       { name: "list", type: "string", description: "A list's ID, from GET /api/v1/lists. Everyone in the call is put on it." },
     ],
     example: { contacts: [{ email: "ana@example.com", first_name: "Ana", fields: { plan: "pro" } }] },
-    answer: { status: HTTP.created, example: { added: 1, updated: 0, unsubscribed: 0, skipped: 0 } },
+    answer: { status: HTTP.created, example: { added: 1, updated: 0, unsubscribed: 0, skipped: 0, test: false } },
     errors: ["invalid_fields"],
   },
   {
     method: "DELETE", path: "/api/v1/contacts", group: "Contacts", scope: "contacts:write", summary: "Delete a contact",
     params: [{ name: "email", in: "query", type: "string", required: true, description: "The contact's address. If they unsubscribed, that is kept." }],
-    answer: { status: HTTP.ok, example: { deleted: true, email: "ana@example.com" } },
+    answer: { status: HTTP.ok, example: { deleted: true, email: "ana@example.com", test: false } },
   },
   {
     method: "GET", path: "/api/v1/lists", group: "Contacts", scope: "contacts:read", summary: "List your contact lists",
     answer: { status: HTTP.ok, example: { data: [{ id: "8d2f…", name: "Newsletter", contacts: 1204, created_at: "2026-12-15T10:00:00Z" }] } },
+  },
+  {
+    method: "POST", path: "/api/v1/lists", group: "Contacts", scope: "lists:write", summary: "Create a contact list",
+    body: [{ name: "name", type: "string", required: true, description: "Up to 80 characters. A workspace has up to 200 lists, each with its own name." }],
+    example: { name: "Newsletter" },
+    answer: { status: HTTP.created, example: { id: "8d2f…", name: "Newsletter", contacts: 0, test: false } },
+    errors: ["invalid_fields"],
+  },
+  {
+    method: "DELETE", path: "/api/v1/lists/{id}/contacts", group: "Contacts", scope: "lists:write", summary: "Take someone off a list",
+    params: [ID("list"), { name: "email", in: "query", type: "string", required: true, description: "The contact's address. They stay in your contacts." }],
+    answer: { status: HTTP.ok, example: { removed: true, email: "ana@example.com", test: false } },
   },
   {
     method: "POST", path: "/api/v1/events", group: "Contacts", scope: "contacts:write", summary: "Tell your automations that something happened",
@@ -143,6 +212,24 @@ export const API_ROUTES: ApiRoute[] = [
     answer: { status: HTTP.accepted, example: { id: "c41f…", name: "trial_started", email: "ana@example.com", started: 1, repeat: false, test: false } },
     errors: ["invalid_fields"],
   },
+  // Domains
+  {
+    method: "GET", path: "/api/v1/domains", group: "Domains", scope: "domains:read", summary: "List your sending domains and their DNS records",
+    answer: { status: HTTP.ok, example: { data: [DOMAIN] } },
+  },
+  {
+    method: "POST", path: "/api/v1/domains", group: "Domains", scope: "domains:write", summary: "Add a sending domain",
+    body: [{ name: "domain", type: "string", required: true, description: "A domain you own, like acme.com. Up to 20 in a workspace." }],
+    example: { domain: "acme.com" },
+    answer: { status: HTTP.created, example: { ...DOMAIN, records: [], checked_at: null, test: false } },
+    errors: ["invalid_fields"],
+  },
+  { method: "GET", path: "/api/v1/domains/{id}", group: "Domains", scope: "domains:read", summary: "Retrieve a sending domain and its DNS records", params: [DOMAIN_ID], answer: { status: HTTP.ok, example: DOMAIN } },
+  { method: "POST", path: "/api/v1/domains/{id}/check", group: "Domains", scope: "domains:write", summary: "Check a domain's DNS records again", params: [DOMAIN_ID], answer: { status: HTTP.accepted, example: { ...DOMAIN, checking: true, test: false } } },
+  {
+    method: "GET", path: "/api/v1/senders", group: "Domains", scope: "domains:read", summary: "List who you can send as",
+    answer: { status: HTTP.ok, example: { domains: ["acme.com"], default_from: "hello@acme.com", default_name: "Acme", test_sender: "test@example.com" } },
+  },
   // Blocked
   {
     method: "GET", path: "/api/v1/suppressions", group: "Blocked", scope: "blocked:read", summary: "List blocked addresses",
@@ -154,13 +241,13 @@ export const API_ROUTES: ApiRoute[] = [
   },
   {
     method: "POST", path: "/api/v1/suppressions", group: "Blocked", scope: "blocked:write", summary: "Block addresses",
-    body: [{ name: "emails", type: "array", required: true, description: "Addresses to block." }],
-    answer: { status: HTTP.created, example: { added: 1 } },
+    body: [{ name: "emails", type: "array", items: "string", required: true, description: "Addresses to block." }],
+    answer: { status: HTTP.created, example: { added: 1, test: false } },
   },
   {
     method: "DELETE", path: "/api/v1/suppressions", group: "Blocked", scope: "blocked:write", summary: "Unblock an address",
     params: [{ name: "email", in: "query", type: "string", required: true, description: "The address to unblock. Unsubscribes aren't affected." }],
-    answer: { status: HTTP.ok, example: { removed: true, email: "ana@example.com" } },
+    answer: { status: HTTP.ok, example: { removed: true, email: "ana@example.com", test: false } },
   },
   // Webhooks
   { method: "GET", path: "/api/v1/webhooks", group: "Webhooks", scope: "webhooks:read", summary: "List webhook endpoints", answer: { status: HTTP.ok, example: { data: [ENDPOINT] } } },
@@ -168,7 +255,7 @@ export const API_ROUTES: ApiRoute[] = [
     method: "POST", path: "/api/v1/webhooks", group: "Webhooks", scope: "webhooks:write", summary: "Add a webhook endpoint",
     body: [
       { name: "url", type: "string", required: true, description: "An https URL." },
-      { name: "events", type: "array", required: true, description: "The events to receive." },
+      { name: "events", type: "array", items: "string", required: true, description: `The events to receive: ${WEBHOOK_EVENTS.join(", ")}.` },
       { name: "description", type: "string", description: "Up to 120 characters." },
     ],
     example: { url: "https://example.com/hooks/agentsendly", events: ["email.delivered", "email.bounced"] },
@@ -181,7 +268,7 @@ export const API_ROUTES: ApiRoute[] = [
     params: [ID("endpoint")],
     body: [
       { name: "url", type: "string", description: "A new URL. The signing secret doesn't change." },
-      { name: "events", type: "array", description: "The events to receive." },
+      { name: "events", type: "array", items: "string", description: "The events to receive. This replaces the ones it has." },
       { name: "description", type: "string", description: "Up to 120 characters." },
       { name: "active", type: "boolean", description: "Whether the endpoint is enabled. Enabling it resets the failure count." },
       { name: "roll_secret", type: "boolean", description: "true generates a new secret, returned once. The previous secret stops working immediately." },
@@ -228,7 +315,7 @@ export const SHARED_ERRORS: { status: number; type: string; code: string; when: 
 /** Every route's key: "POST /api/v1/emails/send". */
 export const routeKey = (r: Pick<ApiRoute, "method" | "path">) => `${r.method} ${r.path}`;
 
-const schemaOf = (t: ApiType) => (t === "array" ? { type: "array", items: {} } : { type: t });
+const schemaOf = (t: ApiType, items?: "string") => (t === "array" ? { type: "array", items: items ? { type: items } : {} } : { type: t });
 
 /** The routes as OpenAPI 3.1. */
 export function openApi(base = API_BASE) {
@@ -252,7 +339,7 @@ export function openApi(base = API_BASE) {
             schema: {
               type: "object",
               required: r.body.filter((f) => f.required).map((f) => f.name),
-              properties: Object.fromEntries(r.body.map((f) => [f.name, { ...schemaOf(f.type), description: f.description }])),
+              properties: Object.fromEntries(r.body.map((f) => [f.name, { ...schemaOf(f.type, f.items), description: f.description }])),
             },
             ...(r.example ? { example: r.example } : {}),
           },

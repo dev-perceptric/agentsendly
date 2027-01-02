@@ -19,7 +19,7 @@ export type McpOptions = {
 };
 
 export const INSTRUCTIONS =
-  "AgentSendly sends email from the workspace's own domain. Call list_emails first and use an email's ID with the data it lists. Give every send its own idempotency_key and reuse it when you retry. Ask the person before sending to anyone they didn't name.";
+  "AgentSendly sends email from the workspace's own domain. Call list_emails first and use an email's ID with the data it lists. When none fits, make one with create_email and look at it with preview_email. Call list_senders to see which domains can send. Give every send its own idempotency_key and reuse it when you retry. Ask the person before sending to anyone they didn't name, and before changing an email their app already sends. Campaigns are sent by a person, in the app.";
 
 const err = (code: number, message: string) => ({ code, message });
 const reply = (msgId: unknown, body: { result: unknown } | { error: { code: number; message: string } }) => ({ jsonrpc: "2.0", id: msgId, ...body });

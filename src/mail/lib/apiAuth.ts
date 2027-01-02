@@ -6,7 +6,7 @@ import { serviceClient } from "./serviceClient.ts";
 import { publicMessage } from "./http.ts";
 import { isAccessToken } from "../../lib/oauth/rules.ts";
 import { ApiError } from "../../lib/api/types.ts";
-import { APP_SCOPES } from "../../lib/api/accessLevels.ts";
+import { appScopes } from "../../lib/api/accessLevels.ts";
 
 // "Bearer " at the start of an Authorization header, any case and spacing: matches "Bearer as_1" and "bearer  as_1"; not "Basic x".
 const BEARER = /^Bearer\s+/i;
@@ -115,7 +115,7 @@ async function appCaller(token: string, deny: Deny): Promise<ApiCaller | { denie
   const { oauthCtx } = await import("../../lib/oauth/store.ts");
   try {
     const c = await oauthCtx(token);
-    return { sb, keyId: `app:${c.grantId}`, workspaceId: c.workspaceId, scopes: APP_SCOPES[c.access], keyName: "Connected app" };
+    return { sb, keyId: `app:${c.grantId}`, workspaceId: c.workspaceId, scopes: appScopes(c.access, c.role), keyName: "Connected app" };
   } catch (e) {
     if (e instanceof ApiError && e.status < 500) return deny("authentication_error", "invalid_key", e.message);
     return deny("api_error", "internal_error", "Couldn't check the sign-in just now. Try again in a moment.");
