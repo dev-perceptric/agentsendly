@@ -188,7 +188,7 @@ export function WebhooksPage({
     return (
       <Shell title="Webhooks">
         <Empty icon={<Plug size={18} />} title="No access">
-          A workspace owner can set up webhooks.
+          A workspace owner or admin can set up webhooks.
         </Empty>
       </Shell>
     );

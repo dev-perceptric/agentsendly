@@ -397,11 +397,12 @@ export async function txStatus(db: SupabaseClient, ws: string, id: string) {
 }
 
 /** Sends, newest first: GET /api/v1/emails/sends. The cursor is the last send's time and id. */
-export async function txList(db: SupabaseClient, ws: string, f: { email?: string; to?: string; status?: string; since?: string; limit: number; cursor?: string }) {
+export async function txList(db: SupabaseClient, ws: string, f: { email?: string; to?: string; status?: string; since?: string; tag?: { name: string; value: string }; limit: number; cursor?: string }) {
   let q = db.from("email_messages").select(SEND_COLUMNS).eq("workspace_id", ws).eq("tx", true);
   if (f.email) q = isUuid(f.email) ? q.eq("email_id", f.email) : q.eq("emails.slug", f.email.toLowerCase());
   if (f.to) q = q.eq("to_email", f.to.toLowerCase());
   if (f.since) q = q.gte("created_at", f.since);
+  if (f.tag) q = q.contains("tx_extra", { tags: [f.tag] });
   const statusFilter: Record<string, (x: typeof q) => typeof q> = {
     queued: (x) => x.eq("status", "queued"),
     sending: (x) => x.eq("status", "sending"),

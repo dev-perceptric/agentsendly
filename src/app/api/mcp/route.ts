@@ -7,16 +7,26 @@ import { challengeHeader } from "@/lib/oauth/rules";
 import { hashed, take } from "@/lib/limits";
 import { PER_MINUTE } from "@/lib/rateLimit";
 import * as emails from "../v1/emails/route";
+import * as email from "../v1/emails/[id]/route";
+import * as preview from "../v1/emails/[id]/preview/route";
 import * as send from "../v1/emails/send/route";
 import * as batch from "../v1/emails/send-batch/route";
 import * as sends from "../v1/emails/sends/route";
 import * as sendOne from "../v1/emails/sends/[id]/route";
 import * as contacts from "../v1/contacts/route";
 import * as lists from "../v1/lists/route";
+import * as listPeople from "../v1/lists/[id]/contacts/route";
+import * as domains from "../v1/domains/route";
+import * as domain from "../v1/domains/[id]/route";
+import * as domainCheck from "../v1/domains/[id]/check/route";
+import * as senders from "../v1/senders/route";
+import * as events from "../v1/events/route";
 import * as blocked from "../v1/suppressions/route";
 import * as webhooks from "../v1/webhooks/route";
+import * as webhook from "../v1/webhooks/[id]/route";
 import * as hookEvents from "../v1/webhook-events/route";
 import * as requestLogs from "../v1/request-logs/route";
+import * as me from "../v1/me/route";
 
 export const dynamic = "force-dynamic";
 
@@ -26,16 +36,26 @@ export const dynamic = "force-dynamic";
 type Handler = (r: Request, c: { params: Promise<{ id: string }> }) => Promise<Response>;
 const ROUTES: Record<string, Partial<Record<Call["method"], Handler>>> = {
   "/api/v1/emails": emails,
+  "/api/v1/emails/{id}": email,
+  "/api/v1/emails/{id}/preview": preview,
   "/api/v1/emails/send": send,
   "/api/v1/emails/send-batch": batch,
   "/api/v1/emails/sends": sends,
   "/api/v1/emails/sends/{id}": sendOne,
   "/api/v1/contacts": contacts,
   "/api/v1/lists": lists,
+  "/api/v1/lists/{id}/contacts": listPeople,
+  "/api/v1/domains": domains,
+  "/api/v1/domains/{id}": domain,
+  "/api/v1/domains/{id}/check": domainCheck,
+  "/api/v1/senders": senders,
+  "/api/v1/events": events,
   "/api/v1/suppressions": blocked,
   "/api/v1/webhooks": webhooks,
+  "/api/v1/webhooks/{id}": webhook,
   "/api/v1/webhook-events": hookEvents,
   "/api/v1/request-logs": requestLogs,
+  "/api/v1/me": me,
 };
 /** Attachments can be 10 MB, a third more in base64. */
 const MAX_BODY = 20 * 1024 * 1024;
@@ -44,8 +64,7 @@ const MINUTE_S = 60;
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) => (body === null ? new Response(null, { status, headers }) : Response.json(body, { status, headers }));
 
 async function run(auth: string, c: Call): Promise<Answer> {
-  const pattern = c.id === null ? c.path : c.path.slice(0, c.path.lastIndexOf("/") + 1) + "{id}";
-  const handler = ROUTES[pattern]?.[c.method];
+  const handler = ROUTES[c.pattern]?.[c.method];
   if (!handler) throw new Error("This tool isn't available.");
   const request = new Request(`${appUrl()}${c.path}${c.query ? `?${c.query}` : ""}`, { method: c.method, headers: { authorization: auth, "content-type": "application/json" }, ...(c.body ? { body: JSON.stringify(c.body) } : {}) });
   const res = await handler(request, { params: Promise.resolve({ id: c.id ?? "" }) });
