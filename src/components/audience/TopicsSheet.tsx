@@ -40,7 +40,7 @@ export function TopicsSheet({ sb, ws, onClose }: { sb: SupabaseClient; ws: strin
     if (await askConfirm(`Delete ${t.name}?`, { body: `It leaves the page where people pick what they get.${lost}`, ok: "Delete", danger: true })) await run(async () => must(await sb.rpc("topic_delete", { p_ws: ws, p_id: t.id })));
   };
   return (
-    <Sheet open label="Topics" title="Topics" onClose={onClose}>
+    <Sheet open over label="Topics" title="Topics" onClose={onClose}>
       <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5">
         <ErrorNote message={error || topics.error} />
         {form ? (

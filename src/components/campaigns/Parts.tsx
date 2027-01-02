@@ -241,7 +241,7 @@ function AbForm(p: Shared) {
             <Input value={preheader} maxLength={200} onChange={(e) => setPreheader(e.target.value)} aria-label="Version B's preview text" />
           </Field>
           {split === "test" ? (
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-[5.5rem_1fr_1.4fr]">
               <Field label="Test on">
                 <Select value={rule.share} options={nums(SHARES, rule.share).map((value) => ({ value, label: `${value}%` }))} onChange={(share) => setRule({ ...rule, share })} ariaLabel="Test on" className="w-full" />
               </Field>
