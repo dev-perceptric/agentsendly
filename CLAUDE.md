@@ -30,6 +30,7 @@ Email for apps: design it on a canvas, send it with one API call as a campaign t
 ## Sending
 - `POST /api/v1/emails/send` checks the call (`src/mail/lib/emails/transactional.ts`) and queues it in one database call, `mail.transactional_send_v2`. The worker (`worker/jobs`) sends it and delivers webhooks.
 - An email must never go out twice. SES has no idempotency key, so a send that may have gone is never tried again (`src/mail/lib/email/ses.ts`). A change there adds a case to `tests/ses.test.ts`.
+- API keys are made, replaced and changed only through `mail.create_api_key_v3`, `mail.replace_api_key` and `mail.api_key_ips` (`014_api_keys.sql`), which write the audit log. `requireKey` (`src/mail/lib/apiAuth.ts`) checks a key's addresses. The docs' "Keep your key safe" promises what these do, so change them together.
 - Caps, blocked addresses, the test sender and the domain check are in the database, so every way in gets them. A plan's numbers are in `src/lib/plans.ts` and in `mail.tx_month_cap`; a test keeps them the same.
 - The worker has its own loops for sends, webhooks and campaigns (`worker/index.ts`), and workspaces take turns (`mail.jobs_waiting`). A new job kind goes in the group it can't hold up.
 - `send_settings.per_day` and `per_second` follow the plan (`mail.plan_day_cap`, `mail.plan_per_second`), and a number set by hand stays.

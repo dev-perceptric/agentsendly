@@ -112,12 +112,49 @@ function sections(app: string): LegalSection[] {
       body: (
         <>
           <p>
-            Make a key in <Out href="/keys">API keys</Out> and send it with every request. A key can be limited to some actions, to one sending domain, or to an end date.
+            Make a key in <Out href="/keys">API keys</Out> and send it with every request. A key can be limited to some actions, to one sending domain, to your server’s IP addresses, or to an end date. <a className="underline" href="#security">How to keep it safe</a>.
           </p>
           <CodeBlock name="Header" code="Authorization: Bearer as_…" />
           <p>
             A key that starts with <C>as_test_</C> checks everything and answers like the real one, but emails nobody outside your workspace. It doesn’t change your contacts, lists, blocked addresses, designs or domains either.
           </p>
+        </>
+      ),
+    },
+    {
+      id: "security",
+      title: "Keep your key safe",
+      body: (
+        <>
+          <p>Anyone with your key can do what it can do, so treat it like a password.</p>
+          <Names
+            rows={[
+              ["Keep it on your server", "Put it in an environment variable or a secrets manager. Never in code you commit, in a web page or in a phone app, where anyone can read it."],
+              ["Give it only what it needs", "A new key can only send emails until you choose more. A key that only sends can also be kept to one sending domain."],
+              ["One key for each app", "Then you can turn one off without stopping the others, and see which one did what."],
+              ["Limit where it works", "With your server’s IP addresses on it, a copied key is no use anywhere else. This works for the API and MCP, and not for SMTP."],
+              ["Replace it now and then", "Press Replace for a new key with the same limits. The old one can keep working for up to 7 days, so nothing stops while you switch."],
+              ["Use a test key for tests", "It can’t email anyone outside your workspace."],
+              ["Check webhook signatures", "So your app only trusts events that came from us. The webhooks part has the code."],
+            ]}
+          />
+          <h3 className="text-[15px] font-medium text-ink">If a key leaks</h3>
+          <p>
+            Revoke it in <Out href="/keys">API keys</Out>, and it stops within seconds. If your app still needs one, press Replace and choose “Stop it now.” Then look through <C>GET /api/v1/request-logs</C> and <Out href="/logs">Logs</Out> for anything you didn’t send.
+          </p>
+          <h3 className="text-[15px] font-medium text-ink">What we do</h3>
+          <Names
+            rows={[
+              ["Shown once", "You see the key when you make it, and never again. We keep only a SHA-256 hash, so nobody can read it back, us included."],
+              ["Too long to guess", "208 random bits or more in each key. An address that keeps trying wrong ones has to wait."],
+              ["Only owners and admins", "They can make, replace and revoke keys. It takes a live sign-in."],
+              ["An email for each new key", "Owners and admins hear when a live key is made, and a week before one they use ends."],
+              ["A record of every change", "Settings, Audit log shows who made, replaced or revoked a key. Requests are kept for 30 days, without what was in them."],
+              ["Never in an address", "We only read a key from the Authorization header or the SMTP password, always encrypted, so it doesn’t end up in browser history or server logs."],
+              ["Limits for each key", "One that loops or gets copied can’t use up everything."],
+              ["Nothing cached", "Answers tell browsers and proxies not to keep a copy."],
+            ]}
+          />
         </>
       ),
     },

@@ -62,12 +62,18 @@ const ROUTES: Record<string, Partial<Record<Call["method"], Handler>>> = {
 const MAX_BODY = 20 * 1024 * 1024;
 const MINUTE_S = 60;
 
-const json = (body: unknown, status = 200, headers: Record<string, string> = {}) => (body === null ? new Response(null, { status, headers }) : Response.json(body, { status, headers }));
+const json = (body: unknown, status = 200, headers: Record<string, string> = {}) => {
+  const all = { "cache-control": "no-store", ...headers };
+  return body === null ? new Response(null, { status, headers: all }) : Response.json(body, { status, headers: all });
+};
 
-async function run(auth: string, c: Call): Promise<Answer> {
+/** What a route's key check reads: who asks, and from which address (src/lib/clientIp.ts). */
+const FROM = ["authorization", "x-forwarded-for", "x-real-ip", "fly-client-ip", process.env.CLIENT_IP_HEADER?.trim().toLowerCase() ?? ""].filter(Boolean);
+
+async function run(from: Headers, c: Call): Promise<Answer> {
   const handler = ROUTES[c.pattern]?.[c.method];
   if (!handler) throw new Error("This tool isn't available.");
-  const request = new Request(`${appUrl()}${c.path}${c.query ? `?${c.query}` : ""}`, { method: c.method, headers: { authorization: auth, "content-type": "application/json" }, ...(c.body ? { body: JSON.stringify(c.body) } : {}) });
+  const request = new Request(`${appUrl()}${c.path}${c.query ? `?${c.query}` : ""}`, { method: c.method, headers: { ...Object.fromEntries(FROM.flatMap((h) => (from.has(h) ? [[h, from.get(h)!]] : []))), "content-type": "application/json" }, ...(c.body ? { body: JSON.stringify(c.body) } : {}) });
   const res = await handler(request, { params: Promise.resolve({ id: c.id ?? "" }) });
   return { status: res.status, body: await res.json().catch(() => null) };
 }
@@ -76,6 +82,7 @@ export async function POST(request: Request) {
   const c = await requireKey(request, { shape: "v2", requestId: requestId(request) });
   if ("denied" in c) {
     // No or bad sign-in: tell the app where to sign in (RFC 9728), so Claude can start OAuth.
+    c.denied.headers.set("cache-control", "no-store");
     if (c.denied.status === 401) c.denied.headers.set("www-authenticate", challengeHeader(appUrl(), request.headers.get("authorization") ? "invalid_token" : undefined));
     return c.denied;
   }
@@ -84,8 +91,7 @@ export async function POST(request: Request) {
   if (body === undefined) return json(parseError(), 400);
   const wait = await take(hashed("mcp", c.keyId), { windowS: MINUTE_S, max: PER_MINUTE }, rpcCount(body));
   if (wait) return json({ error: { type: "rate_limit_error", code: "rate_limited", message: `Too many requests. Try again in ${wait} seconds.` } }, 429, { "retry-after": String(wait) });
-  const auth = request.headers.get("authorization")!;
-  const out = await handleMcp(body, { run: (call) => run(auth, call), scopes: c.scopes ?? null, oauth: c.keyId.startsWith("app:") });
+  const out = await handleMcp(body, { run: (call) => run(request.headers, call), scopes: c.scopes ?? null, oauth: c.keyId.startsWith("app:") });
   return out === null ? json(null, 202) : json(out);
 }
 

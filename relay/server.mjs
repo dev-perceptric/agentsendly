@@ -86,11 +86,12 @@ function start() {
   const smtp = createSmtp({
     log,
     name: env("SMTP_NAME") || undefined,
+    // Here every connection comes from Traefik, so a key kept to some addresses can't be checked and isn't taken.
     checkKey: async (k) => {
       if (!isKey(k)) return "no";
       const row = (await rest("rpc/api_key_check", { method: "POST", body: JSON.stringify({ p_hash: hashOf(k) }), signal: AbortSignal.timeout(8000) }))?.[0];
       if (!row) return "no";
-      return row.expired ? "expired" : row.scopes && !row.scopes.includes("emails:send") ? "scope" : "ok";
+      return row.expired ? "expired" : row.scopes && !row.scopes.includes("emails:send") ? "scope" : row.allowed_ips?.length ? "ip" : "ok";
     },
     post: async (k, emails) => {
       const res = await fetch(`${api}/api/v1/emails/send-batch`, {

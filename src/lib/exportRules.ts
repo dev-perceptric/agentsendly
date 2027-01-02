@@ -53,7 +53,7 @@ export type TableSpec = {
 
 const AUDIT = ["id", "workspace_id", "actor_id", "actor_kind", "actor_label", "action", "target_type", "target_id", "target_label", "meta", "created_at"];
 const GRANT = ["id", "client_id", "workspace_id", "user_id", "access", "created_at", "last_used_at", "revoked_at"];
-const KEY = ["id", "workspace_id", "created_by", "name", "scopes", "from_domain", "test", "expires_at", "created_at", "last_used_at", "revoked_at"];
+const KEY = ["id", "workspace_id", "created_by", "name", "scopes", "from_domain", "allowed_ips", "test", "expires_at", "created_at", "last_used_at", "revoked_at"];
 const ws = (col = "workspace_id"): Scope => ({ col, by: "workspace" });
 const me = (col: string): Scope => ({ col, by: "user" });
 const mail = "mail" as const;

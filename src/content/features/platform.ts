@@ -11,7 +11,7 @@ export const PLATFORM: Feature[] = [
       title: "Kind to the person on call.",
       items: [
         { title: "Errors that say what to fix", text: "A refused send tells you which field is wrong and why, so you’re not left guessing from a status code." },
-        { title: "Keys with limits", text: "Give each service its own key with only the access it needs. A sending key can be tied to one domain, and keys can expire." },
+        { title: "Keys with limits", text: "Give each service its own key with only the access it needs. A sending key can be tied to one domain, and any key to your server’s IP addresses." },
         { title: "Test keys", text: "Keys that start with as_test_ check everything and answer like real ones, so your tests can run without emailing customers." },
         { title: "Every request is kept for 30 days", text: "Look up what your app sent and what we answered. It turns “did it even call you?” into a quick search." },
       ],
@@ -28,10 +28,11 @@ export const PLATFORM: Feature[] = [
     facts: {
       title: "What to plan for",
       text: "Each answer tells you how many requests you have left, so your code can slow down before it hits the limit.",
-      rows: [["Requests a second", "1 on Free, up to 50 on the biggest plan"], ["In one batch", "100 emails"], ["Safe to repeat for", "24 hours"], ["Description for tools", "OpenAPI 3.1"], ["Keys", "Up to 20 at a time"]],
+      rows: [["Requests a second", "1 on Free, up to 50 on the biggest plan"], ["In one batch", "100 emails"], ["Safe to repeat for", "24 hours"], ["Description for tools", "OpenAPI 3.1"], ["Keys", "Up to 20 at a time"], ["Replacing a key", "The old one can work 7 days more"]],
     },
     faq: [
       ["Is there an SDK?", "No. The API is small enough that a plain request does the job. If you like generated clients, the OpenAPI file works with the usual tools."],
+      ["How are keys kept safe?", "You see a key once, and we keep only a hash of it. New keys can only send until you choose more, and owners get an email when one is made. Revoke one and it stops within seconds."],
       ["Which languages have examples?", "The docs have curl, Node, Python and PHP. Anything else that speaks HTTPS works the same way."],
       ["Does Free include the API?", "Yes, with the same routes as the paid plans. The difference is how many emails you can send and how quickly."],
     ],

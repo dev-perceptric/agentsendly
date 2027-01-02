@@ -10,7 +10,7 @@ import { isUuid } from "../../src/mail/lib/uuid.ts";
 import type { Mailer } from "./mailer.ts";
 
 const RETRY_S = 120;
-const ABOUT: readonly string[] = ["domain_failing", "domain_off", "tx_paused", "tx_limit", "campaigns_paused", "campaign_held", "automation_held"] satisfies SendingAbout[];
+const ABOUT: readonly string[] = ["domain_failing", "domain_off", "tx_paused", "tx_limit", "campaigns_paused", "campaign_held", "automation_held", "key_made", "key_ending"] satisfies SendingAbout[];
 
 export const sendingNote =
   (rpc: Rpc, o: { mailer: Mailer | null; base: string; from: string }): Handler =>
@@ -19,7 +19,9 @@ export const sendingNote =
     const about = String(job.payload.about ?? "");
     if (!isUuid(ws) || !ABOUT.includes(about)) throw new JobError("sending_note needs a workspace and what it's about", { retry: false });
     // Null when it's no longer true: the records are back, or sending was started again.
-    const info = await call<SendingInfo | null>(rpc, "sending_note_info", { p_ws: ws, p_payload: job.payload });
+    const info = about.startsWith("key_")
+      ? await call<SendingInfo | null>(rpc, "key_note_info", { p_ws: ws, p_key: String(job.payload.made_key ?? "") })
+      : await call<SendingInfo | null>(rpc, "sending_note_info", { p_ws: ws, p_payload: job.payload });
     const owners = (info?.owners ?? []).filter((x) => validAddress(x));
     if (!info || !owners.length) return;
     if (!o.mailer) throw new JobError("Email isn't set up on the worker.", { retry: false });

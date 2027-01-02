@@ -160,6 +160,9 @@ const tick = every("minute tick", 60_000, async () => {
 // What failed, to OPS_EMAIL: one email for everything new, each kind at most once an hour.
 const ops = every("failure emails", 5 * 60_000, () => opsAlerts(rpc, { mailer: mail.mailer, from: mail.from, to: opsEmails(), log }));
 
+// Keys in use that end within a week (mail.keys_ending).
+const ending = every("ending keys", 60 * 60_000, async () => void (await call(rpc, "keys_ending", {})));
+
 // A send's data goes after 30 days, a few thousand at a time with a moment between (mail.retention_step).
 const clean = every("clean-up", 6 * 60 * 60_000, async () => {
   for (let i = 0; i < 2000 && !stop.signal.aborted; i++) {
@@ -171,7 +174,7 @@ const clean = every("clean-up", 6 * 60 * 60_000, async () => {
 const shutdown = async (sig: string) => {
   log("stopping", { sig });
   stop.abort();
-  for (const t of [alive, account, dead, recover, tick, ops, clean]) clearInterval(t);
+  for (const t of [alive, account, dead, recover, tick, ops, ending, clean]) clearInterval(t);
   await Promise.race([Promise.all(running), new Promise((r) => setTimeout(r, 25_000))]);
   await pool.end().catch(() => {});
   process.exit(0);

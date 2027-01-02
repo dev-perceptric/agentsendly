@@ -308,6 +308,7 @@ export const SHARED_ERRORS: { status: number; type: string; code: string; when: 
   { status: HTTP.unauthorized, type: "authentication_error", code: "invalid_key", when: "The key is missing, wrong or revoked." },
   { status: HTTP.unauthorized, type: "authentication_error", code: "key_expired", when: "The key has expired." },
   { status: HTTP.forbidden, type: "permission_error", code: "permission_denied", when: "The key doesn't have the required scope." },
+  { status: HTTP.forbidden, type: "permission_error", code: "ip_not_allowed", when: "The key is limited to other IP addresses. The answer has yours." },
   { status: HTTP.notFound, type: "not_found_error", code: "not_found", when: "No resource has this ID." },
   { status: HTTP.conflict, type: "conflict_error", code: "idempotency_in_progress", when: "The original request with this key is still in progress." },
   { status: HTTP.tooMany, type: "rate_limit_error", code: "rate_limited", when: "Too many requests. Wait for the Retry-After period." },
