@@ -9,6 +9,7 @@ import { checkSesRecords, systemResolver, type SesIdentity } from "../src/mail/l
 import { createHash } from "node:crypto";
 import { s3Headers } from "../src/mail/lib/email/s3.ts";
 import { sesClient } from "../src/mail/lib/email/ses.ts";
+import { deadQueue, sqsClient } from "../src/mail/lib/email/sqs.ts";
 import { signV4 } from "../src/mail/lib/email/sigv4.ts";
 
 const NAME = "agentsendly";
@@ -161,13 +162,32 @@ async function connect(domain: string) {
   for (const r of checked.records) line("record", r.status, r.type, r.name, r.value);
 }
 
+/** Events the app can't take for an hour wait in a queue, and the worker hands them over later (deadLetters.ts). */
+async function keepMissed(topic: string, subscription: string) {
+  const q = deadQueue(topic);
+  try {
+    if (!q) throw new Error("the topic isn't Amazon's");
+    await sqsClient({ region: q.region, creds }).make(q);
+    await sns({ Action: "SetSubscriptionAttributes", SubscriptionArn: subscription, AttributeName: "RedrivePolicy", AttributeValue: JSON.stringify({ deadLetterTargetArn: q.arn }) });
+    console.log("missed\tyes");
+  } catch (e) {
+    // Everything else works without it.
+    console.error(`Missed events aren't kept: ${(e as Error).message}`);
+    console.log("missed\tno");
+  }
+}
+
 async function subscribe(topic: string, address: string) {
   await sns({ Action: "Subscribe", TopicArn: topic, Protocol: "https", Endpoint: address, ReturnSubscriptionArn: "true" });
   // The app confirms it as soon as Amazon calls; that takes a few seconds.
   for (let i = 0; i < 20; i++) {
     const list = await sns({ Action: "ListSubscriptionsByTopic", TopicArn: topic });
     const mine = list.split("<member>").find((m) => m.includes(`<Endpoint>${address}</Endpoint>`));
-    if (mine && !mine.includes("PendingConfirmation")) return console.log("subscribed\tyes");
+    const sub = /<SubscriptionArn>(arn:[^<]+)/.exec(mine ?? "")?.[1];
+    if (sub) {
+      console.log("subscribed\tyes");
+      return keepMissed(topic, sub);
+    }
     await new Promise((r) => setTimeout(r, 3000));
   }
   throw new Error(`${address} didn't confirm the subscription`);

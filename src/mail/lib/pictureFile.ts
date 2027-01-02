@@ -1,5 +1,6 @@
 import "server-only";
 import { hostIsPrivate } from "./privateNet.ts";
+import { readLimited } from "./readLimited.ts";
 import { safeFetch } from "./safeFetch.ts";
 
 const MAX_BYTES = 5_000_000;
@@ -19,8 +20,8 @@ export async function pictureFile(url: string): Promise<{ type: string; bytes: U
       if (!res.ok) throw new Error(String(res.status));
       const type = (res.headers.get("content-type") ?? "").split(";")[0]!.trim();
       if (!/^image\/(png|jpeg|webp|gif)$/.test(type)) return null;
-      const bytes = new Uint8Array(await res.arrayBuffer());
-      return bytes.length && bytes.length <= MAX_BYTES ? { type, bytes } : null;
+      const bytes = await readLimited(res, MAX_BYTES);
+      return bytes?.length ? { type, bytes } : null;
     } catch {
       if (i === 0) await new Promise((r) => setTimeout(r, 600));
     }

@@ -1,7 +1,8 @@
+import { textLimited } from "@/mail/lib/readLimited";
 import { rawMail } from "@/mail/lib/email/s3";
 import { takeReply } from "@/mail/lib/inbox/take";
 import { parseReply } from "@/mail/lib/email/replies";
-import { checkSns, SUBSCRIBE_HOST, type SnsMessage } from "@/mail/lib/email/sns";
+import { refuseSns, SUBSCRIBE_HOST, type SnsMessage } from "@/mail/lib/email/sns";
 import { serviceClient } from "@/mail/lib/serviceClient";
 import { publicMessage } from "@/mail/lib/http";
 
@@ -15,16 +16,16 @@ export async function POST(request: Request) {
   const domain = process.env.REPLY_DOMAIN?.trim();
   const db = serviceClient();
   if (!topic || !domain || !db) return Response.json({ error: "Not set up." }, { status: 503 });
-  const raw = await request.text();
-  if (raw.length > MAX) return Response.json({ error: "Too large." }, { status: 413 });
+  const raw = await textLimited(request, MAX);
+  if (raw === null) return Response.json({ error: "Too large." }, { status: 413 });
   let m: SnsMessage;
   try {
     m = JSON.parse(raw) as SnsMessage;
   } catch {
     return Response.json({ error: "Not JSON." }, { status: 400 });
   }
-  const bad = await checkSns(m, topic).catch((e: Error) => `Couldn't check the signature: ${e.message}`);
-  if (bad) return Response.json({ error: bad }, { status: 403 });
+  const no = await refuseSns(m, topic);
+  if (no) return no;
   if (m.Type === "SubscriptionConfirmation") {
     if (!m.SubscribeURL || !SUBSCRIBE_HOST.test(m.SubscribeURL)) return Response.json({ error: "Bad subscribe address." }, { status: 400 });
     const res = await fetch(m.SubscribeURL, { signal: AbortSignal.timeout(10_000) }).catch(() => null);

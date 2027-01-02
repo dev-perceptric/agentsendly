@@ -406,3 +406,9 @@ test("a DNS timeout keeps what was known: a verified domain stays verified", asy
   const removed = await checkSesRecords("acme.com", "bounce.acme.com", identity, "us-east-2", answers(gone), good.records);
   assert.deepEqual([removed.status, removed.tx], ["pending", true], "no DMARC closes campaigns only");
 });
+
+test("the account says whether Amazon lets us send, and a day without a limit has no quota", async () => {
+  const answer = (body: object) => sesClient({ region: "us-east-1", creds: { accessKeyId: "a", secretAccessKey: "b" }, fetchFn: (async () => Response.json(body)) as unknown as typeof fetch }).account();
+  assert.deepEqual(await answer({ SendingEnabled: false, EnforcementStatus: "SHUTDOWN", SendQuota: { Max24HourSend: 100, SentLast24Hours: 40 } }), { sending: false, enforcement: "SHUTDOWN", quota: { max: 100, used: 40 } });
+  assert.deepEqual(await answer({ SendingEnabled: true, EnforcementStatus: "HEALTHY", SendQuota: { Max24HourSend: -1, SentLast24Hours: 40 } }), { sending: true, enforcement: "HEALTHY", quota: null });
+});

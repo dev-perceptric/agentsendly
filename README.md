@@ -56,11 +56,14 @@ sudo bash agentsendly-setup.sh
 
 It makes every secret itself and starts the app, the worker, the relay and their database in `/docker/agentsendly`. Run it again any time to add what you skipped. Another domain: `sudo DOMAIN=example.com bash agentsendly-setup.sh`.
 
-- **Updates:** a push to `main` goes live by itself within about 10 minutes, once GitHub's checks pass. If the new version doesn't start, the one before comes back. New files in `supabase/migrations` run on their own. The log is `/docker/agentsendly/deploy.log`.
+- **Updates:** a push to `main` goes live by itself within about 10 minutes, once GitHub's checks pass. It counts as live when the site, the worker and the relay are all healthy. If they aren't, the one before comes back. New files in `supabase/migrations` run on their own, and `deploy.migrations` in the database lists them. The version before must still work on the changed database, so don't drop or rename what it uses. The log is `/docker/agentsendly/deploy.log`.
 - **Payments:** `sudo bash /docker/agentsendly/src/ops/stripe.sh`. It asks for a Stripe secret key and makes the plans, webhook and billing page there. Use a test key first, then run it again with the live one. After changing a price in `src/lib/plans.ts`, run it with `update`: people who already pay keep their old price.
 - **Other keys** (AI): add them to `/docker/agentsendly/app.env`, then run setup again.
 - **Sign in with Google:** make an OAuth client (Web application) in Google Cloud with the redirect URI `https://db.<your domain>/auth/v1/callback`, then `sudo bash /docker/agentsendly/src/ops/google.sh`. It asks for the client ID and secret.
-- **Backups:** the database, every night and before each update, 7 days, in `/docker/agentsendly/backups`. They're on the same server and don't include uploaded files, so copy them elsewhere before launch. Keep a copy of `/docker/agentsendly/.env` in a password manager too: without its `TOKEN_KEY` and `SECRETS_KEY`, saved webhook secrets can't be read and old unsubscribe links stop working.
+- **When something breaks:** setup asks for your email and saves it as `OPS_EMAIL` (failed jobs, updates and backups, Amazon pausing or filling up) and `ALERT_EMAIL` (server errors) in `/docker/agentsendly/app.env`. On a server set up before it asked, run setup again. Those emails need the server itself, so also point an uptime monitor outside it at `https://<your domain>/api/health`. It answers 503 when the site, the database or the worker is down, when a send has waited 5 minutes, or when Amazon stopped your email. With a `HEALTH_TOKEN` in `app.env` and `Authorization: Bearer <it>`, it says which.
+- **Backups:** the database, every night and before each update, 7 days, in `/docker/agentsendly/backups`. For a copy that survives the server, with the uploaded files and the settings, run `sudo bash /docker/agentsendly/src/ops/offsite.sh`. It needs a bucket at any S3 storage and a key for that bucket. It encrypts everything here first, sends it every night and deletes it after 7 days. Keep its password, and a copy of `/docker/agentsendly/.env`, in a password manager: without its `TOKEN_KEY` and `SECRETS_KEY`, saved webhook secrets can't be read and old unsubscribe links stop working.
+- **Putting one back:** `sudo bash /docker/agentsendly/src/ops/restore.sh` lists them, and with a name, or `offsite`, it restores. Nothing that may have gone out since is sent again, and campaigns and automations wait, paused. On a new server: make `/docker/agentsendly`, put your `.env` and `app.env` in it, run setup, then `restore.sh offsite`.
+- **Busier servers:** the worker has 4 loops for sends, 6 for webhooks and 2 for campaigns. Change them with `SEND_LOOPS`, `WEBHOOK_LOOPS` and `CAMPAIGN_LOOPS` in `app.env`. Each takes a database connection.
 
 ### Sending
 
@@ -73,7 +76,8 @@ Amazon SES sends everything. Use an AWS region where nothing else sends, because
      "Version": "2012-10-17",
      "Statement": [
        { "Effect": "Allow", "Action": "ses:*", "Resource": "*", "Condition": { "StringEquals": { "aws:RequestedRegion": "us-east-1" } } },
-       { "Effect": "Allow", "Action": ["sns:CreateTopic", "sns:SetTopicAttributes", "sns:Subscribe", "sns:ListSubscriptionsByTopic"], "Resource": "arn:aws:sns:us-east-1:*:agentsendly-*" },
+       { "Effect": "Allow", "Action": ["sns:CreateTopic", "sns:SetTopicAttributes", "sns:Subscribe", "sns:ListSubscriptionsByTopic", "sns:SetSubscriptionAttributes"], "Resource": "arn:aws:sns:us-east-1:*:agentsendly-*" },
+       { "Effect": "Allow", "Action": ["sqs:CreateQueue", "sqs:SetQueueAttributes", "sqs:ReceiveMessage", "sqs:DeleteMessage"], "Resource": "arn:aws:sqs:us-east-1:*:agentsendly-*" },
        { "Effect": "Allow", "Action": ["s3:CreateBucket", "s3:PutBucketPolicy", "s3:PutBucketPublicAccessBlock", "s3:PutLifecycleConfiguration", "s3:GetObject", "s3:DeleteObject"], "Resource": ["arn:aws:s3:::agentsendly-*", "arn:aws:s3:::agentsendly-*/*"] }
      ]
    }
@@ -84,6 +88,8 @@ Amazon SES sends everything. Use an AWS region where nothing else sends, because
    ```bash
    sudo bash /docker/agentsendly/src/ops/emails.sh
    ```
+
+   The SQS line keeps what Amazon reports while the app is down, and the worker reads it later. A key made before it was here works without it: add the line, and `sns:SetSubscriptionAttributes`, then run this again.
 
 3. Ask Amazon for production access in that region (Amazon SES, Account dashboard), even if the account has it in another one. Until they agree, SES only sends to addresses you've verified there.
 

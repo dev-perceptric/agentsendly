@@ -31,6 +31,9 @@ Email for apps: design it on a canvas, send it with one API call as a campaign t
 - `POST /api/v1/emails/send` checks the call (`src/mail/lib/emails/transactional.ts`) and queues it in one database call, `mail.transactional_send_v2`. The worker (`worker/jobs`) sends it and delivers webhooks.
 - An email must never go out twice. SES has no idempotency key, so a send that may have gone is never tried again (`src/mail/lib/email/ses.ts`). A change there adds a case to `tests/ses.test.ts`.
 - Caps, blocked addresses, the test sender and the domain check are in the database, so every way in gets them. A plan's numbers are in `src/lib/plans.ts` and in `mail.tx_month_cap`; a test keeps them the same.
+- The worker has its own loops for sends, webhooks and campaigns (`worker/index.ts`), and workspaces take turns (`mail.jobs_waiting`). A new job kind goes in the group it can't hold up.
+- `send_settings.per_day` and `per_second` follow the plan (`mail.plan_day_cap`, `mail.plan_per_second`), and a number set by hand stays.
+- A body or an answer from outside is read through `src/mail/lib/readLimited.ts`, never with a plain `text()` or `arrayBuffer()`.
 - `worker` and `relay` run as they are with Node: import with the `.ts` ending, no `@/`, and no enums.
 
 ## Audience
@@ -66,7 +69,13 @@ Email for apps: design it on a canvas, send it with one API call as a campaign t
 
 ## Database
 - `001_init.sql` is accounts, teams and billing (`public`). `002_mail.sql` is email (`mail`). Changes go in new numbered files. Never edit one that has run on a real server.
+- The server lists what ran in `deploy.migrations` (`ops/lib.sh`). The version before must work on the changed database, because a deploy can go back.
 - Every table has row level security on. A new table with a `workspace_id` is added to `exportRules.ts`; a test checks.
+
+## Running it
+- `/api/health` is for an outside monitor: the site, the worker, the oldest waiting send and Amazon. `?for=web` is the site alone, which Docker asks. A deploy waits for the web, worker and relay containers.
+- What breaks goes through `mail.ops_fail` to `OPS_EMAIL` (`worker/jobs/opsAlerts.ts`). A new kind gets its words there.
+- The live server updates itself from `main` with the new version's `ops/lib.sh`, so a change in `ops` must work with nobody there.
 
 ## Before you push
 - `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:db` and `npm run build`. GitHub runs the same.

@@ -2,6 +2,7 @@
 // in the database and queues a webhook_deliver job. A try signs the saved body with the endpoint's secret and POSTs
 // it; every retry sends the same bytes and id, so receivers can drop repeats.
 
+import { readUpTo } from "../readLimited.ts";
 import { safeFetch } from "../safeFetch.ts";
 import { createHmac, randomBytes } from "node:crypto";
 import { hostIsPrivate } from "../privateNet.ts";
@@ -100,7 +101,7 @@ export type SendResult =
 
 async function headOf(res: Response): Promise<string> {
   try {
-    return (await res.text()).slice(0, HEAD_BYTES);
+    return new TextDecoder().decode((await readUpTo(res, HEAD_BYTES)).bytes);
   } catch {
     return "";
   }

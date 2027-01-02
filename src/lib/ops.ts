@@ -135,3 +135,18 @@ export function healthOf(p: { db: boolean; runs: boolean; beatAt: Date | null; v
   const ok = p.db && runner !== "stale";
   return { status: ok ? 200 : 503, body: { ok, db: p.db ? "ok" : "down", runner, lastBeatSecondsAgo: ago, version: p.version } };
 }
+
+/** What mail.worker_health says. */
+export type WorkerHealth = { beat_s: number | null; info: { ses?: string } | null; waiting: Record<string, number> };
+/** A worker beats every 15 seconds. */
+export const WORKER_STALE_S = 120;
+/** A receipt goes within seconds, so five minutes means nobody sends them. */
+export const SEND_WAIT_S = 300;
+
+/** Whether email goes out: a live worker, no send that waits long, and Amazon letting us. */
+export function sendingOf(w: WorkerHealth | null) {
+  const worker = w?.beat_s != null && w.beat_s <= WORKER_STALE_S ? "ok" : "down";
+  const oldest = w?.waiting.send ?? null;
+  const ses = w?.info?.ses ?? null;
+  return { ok: worker === "ok" && (oldest ?? 0) <= SEND_WAIT_S && !["key", "paused", "full"].includes(ses ?? ""), worker, lastBeatSecondsAgo: w?.beat_s ?? null, oldestWaitingSeconds: w?.waiting ?? null, ses };
+}

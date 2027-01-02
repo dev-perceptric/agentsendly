@@ -164,7 +164,7 @@ services:
 
   agentsendly-web:
     <<: *common
-    image: agentsendly-web:latest
+    image: agentsendly-web:${IMAGE_TAG:-latest}
     mem_limit: 2g
     build:
       context: ./src
@@ -190,7 +190,7 @@ services:
       COLLAB_URL: wss://${DOMAIN}/collab
       <<: *mail
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health?for=web').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
       interval: 15s
       timeout: 5s
       retries: 4
@@ -219,7 +219,7 @@ services:
   # Sends the emails, checks the domains and delivers the webhooks. Stopping lets the ones on their way finish.
   worker:
     <<: *common
-    image: agentsendly-jobs:latest
+    image: agentsendly-jobs:${IMAGE_TAG:-latest}
     mem_limit: 1g
     stop_grace_period: 40s
     build:
@@ -243,7 +243,7 @@ services:
   # Emails over SMTP (port 465, TLS ends at Traefik) and live editing in the email editor. Sending goes to the app's API.
   agentsendly-relay:
     <<: *common
-    image: agentsendly-jobs:latest
+    image: agentsendly-jobs:${IMAGE_TAG:-latest}
     mem_limit: 512m
     depends_on: [agentsendly-api]
     command: ["node", "relay/server.mjs"]

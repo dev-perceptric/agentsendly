@@ -1,3 +1,4 @@
+import { textLimited } from "@/mail/lib/readLimited";
 import { NextResponse, type NextRequest } from "next/server";
 import type Stripe from "stripe";
 import { applySubscription, stripe } from "@/lib/billing";
@@ -38,7 +39,8 @@ export async function POST(request: NextRequest) {
   const s = stripe();
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!s || !secret) return NextResponse.json({ error: "Billing isn't set up" }, { status: 503 });
-  const raw = await request.text();
+  const raw = await textLimited(request, 2_000_000);
+  if (raw === null) return NextResponse.json({ error: "Too large" }, { status: 413 });
   let event: Stripe.Event;
   try {
     event = await s.webhooks.constructEventAsync(raw, request.headers.get("stripe-signature") ?? "", secret);
