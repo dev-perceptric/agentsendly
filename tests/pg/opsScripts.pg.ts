@@ -50,7 +50,8 @@ async function database(n: number) {
 function bash(db: string, dir: string, line: string, src = ROOT) {
   const head = `set -uo pipefail; export DIR='${dir}'; . '${ROOT}/ops/restore.sh'; SRC='${src}'
     sql() { psql '${at(db)}' -qX -v ON_ERROR_STOP=1 "$@"; }
-    db() { case "$1" in pg_restore) shift; pg_restore "$@" ;; *) "$@" ;; esac; }
+    # Newer tools than the database (GitHub's) write a setting it doesn't know. On a server both are from one image.
+    db() { case "$1" in pg_restore) shift; pg_restore "$@" | sed '/^SET transaction_timeout = 0;$/d' ;; *) "$@" ;; esac; }
     `;
   const r = spawnSync("bash", ["-c", head + line], { encoding: "utf8" });
   return { ok: r.status === 0, out: r.stdout + r.stderr };
