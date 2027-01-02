@@ -141,7 +141,7 @@ export const PLATFORM: Feature[] = [
     },
     faq: [
       ["Why is my open rate lower than in my old tool?", "Some mail apps load pictures by themselves, and that can look like an open. We leave out the ones we can recognize, so our number is often lower and closer to the truth."],
-      ["Can I see how much money an email made?", "Not today. You can tag your links and follow sales in the analytics tool you use for your site."],
+      ["Can I see how much money an email made?", "Yes, when your app tells us about the sale. Send an event with the amount, name it as the goal of a campaign or an automation, and the results add up what people spent after the email."],
       ["Can my app get these events too?", "Yes. Webhooks send the same events to your app as they happen, and you can also ask for a send through the API."],
     ],
     docs: "statuses",

@@ -200,12 +200,12 @@ export const API_ROUTES: ApiRoute[] = [
     answer: { status: HTTP.ok, example: { removed: true, email: "ana@example.com", test: false } },
   },
   {
-    method: "POST", path: "/api/v1/events", group: "Contacts", scope: "contacts:write", summary: "Tell your automations that something happened",
+    method: "POST", path: "/api/v1/events", group: "Contacts", scope: "contacts:write", summary: "Tell your automations and goals that something happened",
     params: [{ name: "Idempotency-Key", in: "header", type: "string", description: "Repeating a key within 30 days returns the original answer and starts nothing." }],
     body: [
       { name: "name", type: "string", required: true, description: "What happened, like trial_started. Letters, digits, dots, dashes and underscores, up to 60." },
       { name: "email", type: "string", required: true, description: "Whom it happened to. Someone new is added to your contacts." },
-      { name: "properties", type: "object", description: "Up to 50 values, like { plan: \"pro\" }. The automation's emails and conditions can use them." },
+      { name: "properties", type: "object", description: "Up to 50 values, like { plan: \"pro\" }. The automation's emails and conditions can use them, and a goal can add up an amount." },
       { name: "contact", type: "object", description: "What to keep on the contact: any of first_name, last_name, company, title and fields. A blank value never clears one." },
     ],
     example: { name: "trial_started", email: "ana@example.com", properties: { plan: "pro", days_left: 14 }, contact: { first_name: "Ana" } },

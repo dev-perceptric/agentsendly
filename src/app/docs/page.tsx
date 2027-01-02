@@ -220,6 +220,9 @@ function sections(app: string): LegalSection[] {
           </p>
           <p>A test key checks your request and starts nothing.</p>
           <p>
+            An event can also be a goal, like <C>order_paid</C>. Name it on a campaign or an automation, with how many days it counts. In a campaign, each person counts once. In an automation, each time through counts once, for the last email before the event. An amount in <C>properties</C>, like <C>{'"total": 19.5'}</C>, is added up when it’s a plain number.
+          </p>
+          <p>
             A webhook step sends <C>automation.step</C> to the address you picked, signed like every other webhook. It has the automation, the step’s ID, and the contact with their fields.
           </p>
         </>

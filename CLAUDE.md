@@ -45,6 +45,8 @@ Email for apps: design it on a canvas, send it with one API call as a campaign t
 - A campaign is a `mail.emails` row of kind `broadcast` plus its `mail.campaigns` row (`005_campaigns.sql`). Its page is `src/components/campaigns`, and its checklist is `src/mail/lib/campaigns/ready.ts`. The database checks the same again in `mail.campaign_check`.
 - Nobody gets a campaign twice: one row per address, unique in the workspace. Each person counts as one email in the plan, and one who is skipped is given back.
 - Campaigns need a paid plan, a verified domain and a postal address, and every one has an unsubscribe link. They have a day limit of their own and go after transactional email, so a receipt never waits for them.
+- An A/B test (`010_goals.sql`) has a second `mail.emails` row, `campaigns.b_email_id`, that isn't a campaign. Anything that looks up a campaign's messages looks for both IDs. Both versions use the campaign's own key for a person, so nobody gets both.
+- In a test, everyone is queued at the start and held with `send_after = 'infinity'`. `mail.campaigns_step` lets the test out, picks the winner, and moves the rest to it. While it only waits it answers false, or the worker would spin.
 - Too many bounces or complaints hold a workspace's campaigns only. Its transactional email keeps going.
 
 ## Automations
@@ -54,6 +56,10 @@ Email for apps: design it on a canvas, send it with one API call as a campaign t
 - Publishing freezes a version and a copy of each email. People inside finish the version they started. An email that didn't change keeps its copy, and its results.
 - Its emails are `mail.emails` rows of kind `journey`, and they follow the campaign rules: paid plan, address, unsubscribe link, day limit, pause.
 - A new kind of step goes in `mail.automation_flow`, `automation_check` and `automation_advance`, in `src/mail/lib/automations` (`steps.ts`, `ready.ts`), in `Flow.tsx` and `StepPanel.tsx`, and in `tests/pg/automations.pg.ts`.
+
+## Goals
+- A goal is an app event on a campaign (`campaigns.goal`) or in an automation's draft (`goal`). Its shape is in `src/mail/lib/campaigns/goal.ts` and `mail.goal_clean`.
+- `mail.goal_event` runs after each row of `mail.app_events` and writes `mail.goal_hits`: once for a person in a campaign, once for each time through an automation. It never stops the event.
 
 ## Inbox
 - An answer to an email of ours comes to `r-<message>@<REPLY_DOMAIN>`, through SES and SNS, to `src/app/api/email/replies/route.ts`. SNS carries emails up to about 150 KB. With S3 set up (`worker/setupSes.ts`) the email waits in a bucket and any size works. Keep both ways working.

@@ -27,13 +27,14 @@ export const EMAIL: Feature[] = [
     facts: {
       title: "Good to know before you start",
       text: "Campaigns need a little more setup than a receipt, mostly because the law and the big inboxes ask for it.",
-      rows: [["Plan", "Any paid plan"], ["What you need", "A verified domain and a postal address"], ["Unsubscribe link", "In every campaign"], ["Schedule ahead", "Up to 30 days"], ["What it uses", "1 email for each person"], ["A new sender’s first day", "1,000, then double each week"]],
+      rows: [["Plan", "Any paid plan"], ["What you need", "A verified domain and a postal address"], ["Unsubscribe link", "In every campaign"], ["Schedule ahead", "Up to 30 days"], ["What it uses", "1 email for each person"], ["A goal counts for", "1 to 90 days after the email"], ["A new sender’s first day", "1,000, then double each week"]],
     },
     faq: [
       ["Can I try campaigns on the Free plan?", "You can build one, and once your domain is verified you can send tests to people in your workspace. Sending to your contacts needs a paid plan."],
       ["Why do I have to add a postal address?", "Laws in many countries, including CAN-SPAM in the United States, ask for one in marketing email. You add it once and it goes in each campaign."],
       ["Can I send to a list I bought?", "No. People on a bought list never asked to hear from you, so many of them report the email as spam, and that hurts how well your other emails arrive. Importing one is refused."],
-      ["Can I run an A/B test?", "In an automation, yes. For a campaign, you can send to one segment first, see how it does, and then send a second version to the rest."],
+      ["Can I run an A/B test?", "Yes. Write two subjects or two designs and send both to 5 to 50% of your people. After the time you pick, the one with more opens, more clicks or more people reaching your goal goes to everyone else. You can also split it half and half. Nobody gets both."],
+      ["Can I see who bought something after it?", "Yes, when your app sends an event for it. Name that event as the campaign’s goal, and the results show how many people reached it and what their orders add up to."],
     ],
     related: ["segments", "email-editor", "analytics"],
   },
@@ -69,7 +70,7 @@ export const EMAIL: Feature[] = [
     faq: [
       ["What happens to people already on my list?", "They stay as they are. An automation starts for people who join after it goes live, so an old list won’t suddenly get a welcome email."],
       ["Can someone get the same series twice?", "Only if you allow it. By default, a person goes through once. For things that can happen again, like a failed payment, you can let them back in after a number of days."],
-      ["Can I test two versions?", "Yes. An A/B split sends part of your people one way and the rest the other. Then you can compare how each email did and keep the one you like."],
+      ["Can I test two versions?", "Yes. An A/B split sends part of your people one way and the rest the other. Add a goal, like a paid order, and each path shows how many people reached it."],
       ["Does it send texts or push messages?", "No, it’s for email. A webhook step can tell your own app when someone reaches a point, and your app can take it from there."],
     ],
     docs: "events",

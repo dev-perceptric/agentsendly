@@ -9,15 +9,17 @@ import { Mail, useKits } from "@/mail/components/app/emails/tx/shared";
 import type { ViewProps } from "@/mail/components/app/ui";
 import { STEP_NAME, type AutoEmail, type Names } from "@/mail/lib/automations/ready";
 import type { Body, Step, StepOf, Trigger, WaitUnit } from "@/mail/lib/automations/steps";
+import { NEW_GOAL } from "@/mail/lib/campaigns/goal";
 import type { Setup } from "@/mail/lib/campaigns/ready";
 import { Conditions } from "../audience/Conditions";
 import type { Overview } from "../audience/shared";
 import { FromForm, SubjectForm } from "../campaigns/Parts";
 import { TestDialog } from "../campaigns/SendDialogs";
+import { EventName, GoalFields } from "../goals/GoalFields";
 import { MenuButton, MenuItem } from "../Menu";
 import { Sheet } from "../Overlay";
 import { Select } from "../Select";
-import { Button, Chip, CopyButton, Field, Input, Segmented } from "../ui";
+import { Button, CopyButton, Field, Input, Segmented } from "../ui";
 import type { SeenEvent } from "./shared";
 
 // What the picked card holds: the trigger, or one step's settings. Every change is kept as it's made.
@@ -95,26 +97,17 @@ function TriggerForm({ body, names, seen, navigate, onBody }: PanelProps) {
         )}
       </Field>
       <EventName label="Take them out early when your app sends" value={body.stop_event} seen={seen} placeholder="Nothing" onChange={(stop_event) => onBody({ stop_event })} />
+      <section aria-label="Goal" className="flex flex-col gap-5 border-t border-line pt-5">
+        <div className="flex items-center gap-2">
+          <h3 className="flex-1 text-[14px] font-medium">Goal</h3>
+          <Button size="sm" variant="ghost" onClick={() => onBody({ goal: body.goal ? undefined : NEW_GOAL })}>
+            {body.goal ? "Remove" : "Add a goal"}
+          </Button>
+        </div>
+        {body.goal ? <GoalFields goal={body.goal} seen={seen} onChange={(goal) => onBody({ goal })} /> : null}
+        <p className="text-[13px] text-muted">Each time through counts once, for the last email before your app sent it.</p>
+      </section>
     </>
-  );
-}
-
-/** An event's name, with the ones the app has sent to pick from. */
-function EventName({ label, value, seen, placeholder = "trial_started", onChange }: { label: string; value: string; seen: SeenEvent[]; placeholder?: string; onChange: (v: string) => void }) {
-  const others = seen.filter((e) => e.name !== value).slice(0, 6);
-  return (
-    <Field label={label}>
-      <Input value={value} maxLength={60} onChange={(e) => onChange(e.target.value.replace(/\s/g, "_"))} placeholder={placeholder} autoCapitalize="none" spellCheck={false} aria-label={label} className="font-mono text-[13px]!" />
-      {others.length ? (
-        <span className="mt-2 flex flex-wrap gap-1.5">
-          {others.map((e) => (
-            <Chip key={e.name} size="sm" onClick={() => onChange(e.name)}>
-              {e.name}
-            </Chip>
-          ))}
-        </span>
-      ) : null}
-    </Field>
   );
 }
 

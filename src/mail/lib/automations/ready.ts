@@ -1,5 +1,6 @@
 // What an automation says about itself, and what's left to do before it goes live: the same list on its page and on the
 // server. The database checks the parts that must never be missed again (mail.automation_check). Pure.
+import { goalGap } from "../campaigns/goal.ts";
 import { unknownFields } from "../campaigns/ready.ts";
 import { ruleGap, ruleWords } from "../contacts/rules.ts";
 import { emailText } from "../design/email/compile.ts";
@@ -81,7 +82,7 @@ export function triggerGap(b: Body, names: Pick<Names, "lists">): string {
   if (t.kind === "event" && !EVENT_NAME.test(t.name)) return "Use letters, digits, dots, dashes and underscores in the event's name";
   if (b.stop_event && !EVENT_NAME.test(b.stop_event)) return "Check the event that ends it early";
   if (b.again !== null && !whole(b.again, 1, YEAR)) return "People can start again after 1 to 365 days";
-  return "";
+  return goalGap(b.goal);
 }
 /** What an email still needs. `own` are the fields its {{names}} may use besides a contact's own. */
 export function emailGap(e: AutoEmail | undefined, own: string[]): string {
@@ -151,6 +152,6 @@ export function changedSince(a: { draft: unknown; live_body: unknown; live_revs:
 /** The same text for the same value, whatever order its keys came in: the database sorts them. */
 function stable(v: unknown): string {
   if (Array.isArray(v)) return `[${v.map(stable).join()}]`;
-  if (v && typeof v === "object") return `{${Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => `${JSON.stringify(k)}:${stable(x)}`).join()}}`;
+  if (v && typeof v === "object") return `{${Object.entries(v).filter(([, x]) => x !== undefined).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => `${JSON.stringify(k)}:${stable(x)}`).join()}}`;
   return JSON.stringify(v) ?? "null";
 }

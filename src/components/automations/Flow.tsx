@@ -17,7 +17,7 @@ const KINDS: StepKind[] = ["email", "wait", "click", "branch", "split", "list", 
 const CARD_W = "w-[272px]";
 
 export type FlowActions = { onOpen: (id: string) => void; onAdd: (kind: StepKind, at: At) => void; onMove: (id: string, at: At) => void; onNudge: (id: string, by: -1 | 1) => void; onCopy: (id: string) => void; onRemove: (id: string) => void };
-type Shared = FlowActions & { body: Body; names: Names; emails: AutoEmail[]; gaps: Record<string, string>; stats: Stats | null; open: string | null; busy: boolean; drag: string | null; setDrag: (id: string | null) => void };
+type Shared = FlowActions & { body: Body; names: Names; emails: AutoEmail[]; gaps: Record<string, string>; stats: Stats | null; /** Whether to show who reached the goal. */ goal: boolean; open: string | null; busy: boolean; drag: string | null; setDrag: (id: string | null) => void };
 
 export function Flow(props: Omit<Shared, "drag" | "setDrag">) {
   const [drag, setDrag] = useState<string | null>(null);
@@ -98,7 +98,12 @@ function Paths({ p, step }: { p: Shared; step: ForkStep }) {
             <span aria-hidden className="h-4 w-px bg-line-strong" />
             <span className="border border-line-strong bg-paper px-2 py-0.5 text-[13px]">
               {words[i]}
-              {st ? <span className="ml-2 font-mono text-[12px] text-muted tabular-nums">{fmtNum(st[path])}</span> : null}
+              {st ? (
+                <span className="ml-2 font-mono text-[12px] text-muted tabular-nums">
+                  {fmtNum(st[path])}
+                  {p.goal && st[path] ? `, ${pct(st[`${path}_converted`], st[path])} reached the goal` : ""}
+                </span>
+              ) : null}
             </span>
             <Steps p={p} steps={step[path]} parent={step.id} path={path} />
             <span aria-hidden className="w-px flex-1 bg-line-strong" />
@@ -111,7 +116,7 @@ function Paths({ p, step }: { p: Shared; step: ForkStep }) {
 
 function StepCard({ p, step: s, first, last }: { p: Shared; step: Step; first: boolean; last: boolean }) {
   const st = p.stats?.steps[s.id];
-  const note = st ? counts(s, st) : undefined;
+  const note = st ? counts(s, st, p.goal) : undefined;
   return (
     <div
       draggable={!p.busy}
@@ -153,10 +158,10 @@ function StepCard({ p, step: s, first, last }: { p: Shared; step: Step; first: b
   );
 }
 
-function counts(s: Step, st: StepStats): string {
+function counts(s: Step, st: StepStats, goal: boolean): string {
   const here = st.here ? `${fmtNum(st.here)} here now` : "";
   if (s.kind !== "email") return [`${fmtNum(st.reached)} reached it`, here].filter(Boolean).join(", ");
-  return [`${fmtNum(st.sent)} sent`, st.delivered ? `${pct(st.opened, st.delivered)} opened` : "", st.delivered ? `${pct(st.clicked, st.delivered)} clicked` : ""].filter(Boolean).join(", ");
+  return [`${fmtNum(st.sent)} sent`, st.delivered ? `${pct(st.opened, st.delivered)} opened` : "", st.delivered ? `${pct(st.clicked, st.delivered)} clicked` : "", goal && st.sent ? `${fmtNum(st.converted)} reached the goal` : ""].filter(Boolean).join(", ");
 }
 
 function Card({ icon, name, words, gap, note, on, onOpen, menu }: { icon: React.ReactNode; name: string; words: string; gap?: string; note?: string; on: boolean; onOpen: () => void; menu?: React.ReactNode }) {

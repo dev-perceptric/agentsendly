@@ -1,11 +1,15 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { invalidate, must, useQuery } from "@/mail/components/app/ui";
 import { savesDone } from "@/mail/lib/emails/leaving";
+import type { Ab, Version } from "@/mail/lib/campaigns/ab";
+import type { Goal } from "@/mail/lib/campaigns/goal";
 import type { Audience, Preview, Setup } from "@/mail/lib/campaigns/ready";
 
 type Times = { status: "draft" | "scheduled" | "sending" | "sent"; paused: boolean; send_at: string | null; started_at: string | null; finished_at: string | null; stopped_at: string | null; recipients: number };
-export type CampaignRow = Times & { id: string; name: string; subject: string; updated_at: string; sent: number; delivered: number; opened: number; clicked: number; unsubscribed: number };
-export type Counts = { queued: number; sent: number; delivered: number; opened: number; clicked: number; unsubscribed: number; bounced: number; complained: number; skipped: number; failed: number };
+export type CampaignRow = Times & { id: string; name: string; subject: string; updated_at: string; sent: number; delivered: number; opened: number; clicked: number; unsubscribed: number; /** Both versions of an A/B test are still out. */ testing: boolean };
+export type Counts = { queued: number; sent: number; delivered: number; opened: number; clicked: number; unsubscribed: number; bounced: number; complained: number; skipped: number; failed: number; /** Waiting for the winner of an A/B test. */ held: number; converted: number; value: number };
+/** The other version of an A/B test. */
+export type VersionB = { id: string; name: string; subject: string; preheader: string | null; doc: unknown; html: string | null; sample_data: Record<string, unknown> | null; draft_rev: number };
 export type Campaign = Times & {
   id: string;
   name: string;
@@ -22,6 +26,13 @@ export type Campaign = Times & {
   draft_rev: number;
   domain_ready: boolean;
   counts: Counts | null;
+  goal: Goal | null;
+  ab: Ab | null;
+  b: VersionB | null;
+  /** When the winner is picked; null until the last test email has gone. */
+  ab_ends_at: string | null;
+  winner: Version | null;
+  versions: Partial<Record<Version, Counts>> | null;
   links: { url: string; people: number }[];
 };
 
