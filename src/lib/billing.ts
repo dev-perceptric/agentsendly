@@ -2,6 +2,8 @@ import "server-only";
 import { cache } from "react";
 import Stripe from "stripe";
 import { adminClient } from "./supabase/server";
+import { whichCounts } from "./billingGuard";
+import { trackError } from "./opsdb";
 import { PAID, PLANS, isPlan, type Plan, type PlanId } from "./plans";
 
 export type Interval = "month" | "year";
@@ -95,7 +97,18 @@ export async function applySubscription(sub: Stripe.Subscription, workspaceHint?
   const interval: Interval = item?.price.recurring?.interval === "year" ? "year" : "month";
   // A different, newer subscription on the workspace wins over an old one ending.
   const { data: cur } = await db.from("workspaces").select("stripe_subscription_id").eq("id", workspaceId).single();
-  if (!live && cur?.stripe_subscription_id && cur.stripe_subscription_id !== sub.id) return;
+  const had = cur?.stripe_subscription_id as string | null | undefined;
+  if (!live && had && had !== sub.id) return;
+  if (live && had && had !== sub.id) {
+    // Two at once: Stripe says whether the one it has is still paid. One Stripe doesn't know isn't.
+    const has = (await stripe()?.subscriptions.retrieve(had).catch((e: { code?: string }) => {
+      if (e.code === "resource_missing") return null;
+      throw e;
+    })) ?? null;
+    const r = whichCounts(has, sub);
+    if (r.twice) await trackError(new Error(`A workspace has two paid subscriptions: ${had} counts and ${sub.id} doesn't. Cancel and refund one in Stripe.`), "/api/stripe/webhook");
+    if (r.use === "has") return;
+  }
   const { error } = await db
     .from("workspaces")
     .update({

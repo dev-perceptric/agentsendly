@@ -1,3 +1,4 @@
+import { readLimited } from "../readLimited.ts";
 import "server-only";
 import { safeFetch } from "../safeFetch.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -108,9 +109,14 @@ async function fetchFile(a: TxAttachmentIn, room: number, f: typeof fetch, i: nu
     throw new TxError("Couldn't fetch an attachment.", BAD, undefined, { code: "attachment_fetch_failed", errors: [{ field, message: "No response within 10 seconds." }] });
   }
   if (res.status < HTTP_OK_MIN || res.status > HTTP_OK_MAX) throw new TxError("Couldn't fetch an attachment.", BAD, undefined, { code: "attachment_fetch_failed", errors: [{ field, message: `Answered ${res.status}.` }] });
-  const bytes = Buffer.from(await res.arrayBuffer());
-  if (bytes.length > room) throw new TxError("Attachments can be up to 10 MB in all.", BAD, undefined, { code: "attachments_too_large", errors: [{ field, message: "Too large." }] });
-  return { filename: a.filename, type: a.type ?? res.headers.get("content-type")?.split(";")[0]?.trim() ?? null, content: bytes.toString("base64") };
+  let bytes: Uint8Array | null;
+  try {
+    bytes = await readLimited(res, room);
+  } catch {
+    throw new TxError("Couldn't fetch an attachment.", BAD, undefined, { code: "attachment_fetch_failed", errors: [{ field, message: "The file stopped halfway." }] });
+  }
+  if (!bytes) throw new TxError("Attachments can be up to 10 MB in all.", BAD, undefined, { code: "attachments_too_large", errors: [{ field, message: "Too large." }] });
+  return { filename: a.filename, type: a.type ?? res.headers.get("content-type")?.split(";")[0]?.trim() ?? null, content: Buffer.from(bytes).toString("base64") };
 }
 
 /** The files to keep until the send, and what stays on the send after (names and sizes). */

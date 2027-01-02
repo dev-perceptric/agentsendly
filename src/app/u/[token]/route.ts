@@ -1,3 +1,4 @@
+import { textLimited } from "@/mail/lib/readLimited";
 import { readToken } from "@/mail/lib/email/track";
 import { serviceClient } from "@/mail/lib/serviceClient";
 
@@ -56,7 +57,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tok
 export async function POST(request: Request, { params }: { params: Promise<{ token: string }> }) {
   const { message } = await load(params);
   const db = serviceClient();
-  const body = await request.text().catch(() => "");
+  const body = (await textLimited(request, 20_000).catch(() => null)) ?? "";
   const form = new URLSearchParams(body);
   const oneClick = form.get("List-Unsubscribe") === "One-Click";
   if (!message || !db) return oneClick ? new Response("Not found", { status: 404 }) : gone();

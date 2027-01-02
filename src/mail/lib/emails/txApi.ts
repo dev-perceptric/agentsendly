@@ -31,3 +31,6 @@ export function txFail(e: unknown, rid: string): Response {
 
 /** A body that isn't JSON. */
 export const notJson = (rid: string) => apiError("invalid_request_error", "invalid_json", "Send a JSON body.", { requestId: rid });
+
+/** A body over the limit. */
+export const tooBig = (rid: string, mb: number) => apiError("invalid_request_error", "too_large", `Send up to ${mb} MB in one call.`, { requestId: rid, status: 413 });

@@ -256,6 +256,8 @@ export type LoopOpts = {
   maxLane?: number;
   lanes?: Lanes;
   wake?: Wake;
+  /** Another way to get the next job, for a kind with a queue of its own. */
+  claim?: (worker: string, leaseS: number) => Promise<Job | undefined>;
   /** Tests: the wait between claims after errors. */
   backoff?: (failures: number) => number;
 };
@@ -273,8 +275,9 @@ export async function jobLoop(o: LoopOpts) {
       job = await lanes.serial(async () => {
         const pick = lanes.pick(all, maxLane);
         if (!pick.kinds.length) return undefined;
-        const got = await call<Job[]>(o.rpc, "claim_job_lane", { p_kinds: pick.kinds, p_worker: o.worker, p_lease_s: o.leaseS ?? 300, p_limit: 1, p_max_priority: pick.maxLane });
-        const j = got?.[0];
+        const j = o.claim
+          ? await o.claim(o.worker, o.leaseS ?? 300)
+          : (await call<Job[]>(o.rpc, "claim_job_lane", { p_kinds: pick.kinds, p_worker: o.worker, p_lease_s: o.leaseS ?? 300, p_limit: 1, p_max_priority: pick.maxLane }))?.[0];
         if (j) lanes.start(j);
         return j;
       });

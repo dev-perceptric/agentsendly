@@ -52,13 +52,15 @@ main() {
   say "Turning emails on"
   lock
   put SES_SNS_TOPIC_ARN "$(one topic)"; put SES_CONFIGURATION_SET agentsendly; put SYSTEM_FROM "hello@$domain"
+  files=$(one files); sandbox=$(one sandbox)
   if [ -n "$(one replies)" ]; then put SES_REPLY_TOPIC_ARN "$(one replies)"; put REPLY_DOMAIN "reply.$domain"; fi
   [ -n "$(get SEND_EMAIL_HOOK_SECRET)" ] || put SEND_EMAIL_HOOK_SECRET "v1,whsec_$(openssl rand -base64 32)"
   dc up -d --no-deps agentsendly-web worker || stop "it didn't restart. The lines above say why."
   for _ in $(seq 40); do [ "$(status "$site/api/email/signin")" != 401 ] || break; sleep 3; done
   # People without a domain of their own yet can send to their own team from this address.
   sql -c "insert into mail.app_config (key, value) values ('test_sender', 'test@$domain') on conflict (key) do update set value = excluded.value"
-  amazon subscribe "$(get SES_SNS_TOPIC_ARN)" "$site/api/email/ses" > /dev/null || stop "Amazon couldn't reach $site. Run this again."
+  told=$(amazon subscribe "$(get SES_SNS_TOPIC_ARN)" "$site/api/email/ses") || stop "Amazon couldn't reach $site. Run this again."
+  missed=$(one missed)
   [ -z "$(get SES_REPLY_TOPIC_ARN)" ] || amazon subscribe "$(get SES_REPLY_TOPIC_ARN)" "$site/api/email/replies" > /dev/null || stop "Amazon couldn't reach $site. Run this again."
   put SIGNIN_HOOK_ON true; put SIGNUPS_CLOSED false
   dc up -d --no-deps auth || stop "sign-in didn't restart. The lines above say why."
@@ -67,8 +69,9 @@ main() {
   to=$(ask "Send a test to")
   if [ -n "$to" ]; then amazon test "hello@$domain" "$to" > /dev/null || stop "emails are on, but the test didn't go. The line above says why."; echo "Sent. If it isn't in your inbox within a minute, look in spam."; fi
   say "Emails are on."
-  [ "$(one files)" != no ] || say "Replies over about 150 KB, so most with a photo or a file, are sent back for now: the AWS key may not use S3. Add the S3 line from the README (Sending) to its policy and run this again."
-  [ "$(one sandbox)" != yes ] || say "Amazon still limits this account to addresses you've verified there. Ask for production access: AWS console, Amazon SES, Account dashboard. Until they agree, customers can't send."
+  [ "$missed" != no ] || say "Bounces and deliveries reported while the app is down for over an hour are lost for now: the AWS key may not use SQS. Add the SQS line from the README (Sending) to its policy and run this again."
+  [ "$files" != no ] || say "Replies over about 150 KB, so most with a photo or a file, are sent back for now: the AWS key may not use S3. Add the S3 line from the README (Sending) to its policy and run this again."
+  [ "$sandbox" != yes ] || say "Amazon still limits this account to addresses you've verified there. Ask for production access: AWS console, Amazon SES, Account dashboard. Until they agree, customers can't send."
 }
 
 # The setup steps, in the worker's own image with the key as it's saved now.

@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { canManage, getCtx } from "@/lib/session";
 import { bodyOf } from "@/mail/lib/body";
+import { alreadyPaying } from "@/lib/billingGuard";
 import { appUrl } from "@/lib/appUrl";
-import { PLANS, getBilling, isPlan, priceFor, stripe, stripeCustomer, type Interval } from "@/lib/billing";
+import { PLANS, applySubscription, getBilling, isPlan, priceFor, stripe, stripeCustomer, type Interval } from "@/lib/billing";
 
 // Start a subscription, monthly or yearly: make the Stripe customer once, then send the owner to Checkout.
 export async function POST(request: NextRequest) {
@@ -20,6 +21,12 @@ export async function POST(request: NextRequest) {
     // Someone who already pays changes their plan in the portal, so nobody ends up with two subscriptions.
     if (ws.stripe_subscription_id) return NextResponse.json({ error: "Change your plan in Card and invoices" }, { status: 409 });
     const customer = await stripeCustomer(s, ws, ctx);
+    // Asked at Stripe too: a payment from a moment ago may not have reached us.
+    const paying = await alreadyPaying(s, customer);
+    if (paying) {
+      await applySubscription(paying, ctx.workspaceId);
+      return NextResponse.json({ error: "This workspace already has a plan. Change it in Card and invoices" }, { status: 409 });
+    }
     const back = `${appUrl()}/settings?tab=billing`;
     const session = await s.checkout.sessions.create({
       mode: "subscription",

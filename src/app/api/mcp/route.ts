@@ -1,3 +1,4 @@
+import { anyJson, TOO_BIG } from "@/mail/lib/body";
 import { requireKey } from "@/mail/lib/apiAuth";
 import { requestId } from "@/mail/lib/api/errors";
 import { handleMcp, parseError, rpcCount, type Answer } from "@/lib/api/mcp";
@@ -59,8 +60,8 @@ export async function POST(request: Request) {
     if (c.denied.status === 401) c.denied.headers.set("www-authenticate", challengeHeader(appUrl(), request.headers.get("authorization") ? "invalid_token" : undefined));
     return c.denied;
   }
-  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY) return json({ error: { type: "invalid_request_error", code: "too_large", message: "Send up to 20 MB." } }, 413);
-  const body = (await request.json().catch(() => undefined)) as unknown;
+  const body = await anyJson(request, MAX_BODY);
+  if (body === TOO_BIG) return json({ error: { type: "invalid_request_error", code: "too_large", message: "Send up to 20 MB." } }, 413);
   if (body === undefined) return json(parseError(), 400);
   const wait = await take(hashed("mcp", c.keyId), { windowS: MINUTE_S, max: PER_MINUTE }, rpcCount(body));
   if (wait) return json({ error: { type: "rate_limit_error", code: "rate_limited", message: `Too many requests. Try again in ${wait} seconds.` } }, 429, { "retry-after": String(wait) });

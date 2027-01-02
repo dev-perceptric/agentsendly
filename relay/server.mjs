@@ -61,10 +61,19 @@ function start() {
     },
   });
 
-  const server = createServer((req, res) => {
-    const up = req.url === "/health";
-    res.writeHead(up ? 200 : 404, { "content-type": "application/json" });
-    res.end(JSON.stringify(up ? { ok: true } : { error: "Not found" }));
+  // Up when it takes SMTP and can ask the database's API. Asked every 15 seconds, so one answer counts for 10.
+  let asked = { at: 0, api: Promise.resolve(false) };
+  const apiUp = () => {
+    if (Date.now() - asked.at > 10_000)
+      asked = { at: Date.now(), api: rest("rpc/api_key_check", { method: "POST", body: JSON.stringify({ p_hash: "health" }), signal: AbortSignal.timeout(3000) }).then(() => true, (e) => (log("health:", e?.message), false)) };
+    return asked.api;
+  };
+  const server = createServer(async (req, res) => {
+    const health = req.url === "/health";
+    const body = health ? { smtp: smtp.server.listening, api: await apiUp() } : { error: "Not found" };
+    const ok = health && body.smtp && body.api;
+    res.writeHead(ok ? 200 : health ? 503 : 404, { "content-type": "application/json" });
+    res.end(JSON.stringify(health ? { ok, ...body } : body));
   });
   const sockets = new WebSocketServer({ server, maxPayload: 1024 * 1024 });
   sockets.on("connection", (ws, req) => {
