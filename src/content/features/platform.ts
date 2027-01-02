@@ -13,7 +13,7 @@ export const PLATFORM: Feature[] = [
         { title: "Clear error messages", text: "Each error has a type, a code and a message. Validation errors also name the field that needs to change." },
         { title: "Scoped API keys", text: "Give each service its own key with only the access it needs. Limit a key to your server’s IP addresses, or a sending key to one domain." },
         { title: "Test keys", text: "Keys that start with as_test_ validate each request and return a normal response, without emailing anyone outside your workspace." },
-        { title: "30 days of request logs", text: "See each request your app made, its status and any error. Use the request ID to trace a problem." },
+        { title: "30 days of request logs", text: "Logs lists each request your API keys made, with its status and any error. Find one by its request ID." },
       ],
     },
     more: { id: "retry", title: "Safe retries.", text: "Add an idempotency key to each send. If your app repeats a request with the same key within 24 hours, the API returns the original response and doesn’t send a second email." },
@@ -95,7 +95,7 @@ export const PLATFORM: Feature[] = [
       items: [
         { title: "Add your domain", text: "The From address in the tool must use this domain, or the email is refused." },
         { title: "Make a sending key", text: "This is the password. Use a key that can only send." },
-        { title: "Send a test", text: "Enter the settings in your tool, send a test email and check its status in Logs." },
+        { title: "Send a test", text: "Copy the settings from API keys into your tool, send a test email and check its status in Logs." },
       ],
     },
     facts: {
@@ -123,7 +123,7 @@ export const PLATFORM: Feature[] = [
         { title: "Customer support", text: "Search by address or subject to see what was sent and when it was delivered." },
         { title: "Bounce reasons", text: "Each bounce shows its reason, so you can tell a mistyped address from a full mailbox." },
         { title: "Recipient activity", text: "In a campaign, filter people by opened, clicked, unsubscribed or didn’t get it." },
-        { title: "API request history", text: "Retrieve the last 30 days of requests and errors through the API or your AI agent." },
+        { title: "API request history", text: "Review the last 30 days of API requests and errors in Logs, or retrieve them through the API." },
       ],
     },
     more: { id: "results", title: "Campaign results at a glance.", text: "See the main results in four numbers, followed by the links people clicked." },

@@ -90,12 +90,17 @@ export function AutomationList({ sb, ws, role, navigate }: ViewProps) {
         ) : undefined
       }
       actions={
-        list?.length ? (
-          <Button disabled={busy} onClick={() => setPicking(true)}>
-            <Plus />
-            New automation
+        <>
+          <Button variant="ghost" onClick={() => navigate("automations", "events")}>
+            Events
           </Button>
-        ) : undefined
+          {list?.length ? (
+            <Button disabled={busy} onClick={() => setPicking(true)}>
+              <Plus />
+              New automation
+            </Button>
+          ) : null}
+        </>
       }
     >
       {setup.data ? <PausedNote sb={sb} ws={ws} role={role} setup={setup.data} /> : null}

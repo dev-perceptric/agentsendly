@@ -140,7 +140,7 @@ function sections(app: string): LegalSection[] {
           />
           <h3 className="text-[15px] font-medium text-ink">If a key leaks</h3>
           <p>
-            Revoke it in <Out href="/keys">API keys</Out>, and it stops within seconds. If your app still needs one, press Replace and choose “Stop it now.” Then look through <C>GET /api/v1/request-logs</C> and <Out href="/logs">Logs</Out> for anything you didn’t send.
+            Revoke it in <Out href="/keys">API keys</Out>, and it stops within seconds. If your app still needs one, press Replace and choose “Stop it now.” Then look through <Out href="/logs">Logs</Out>, and its <Out href="/logs/requests">API requests</Out>, for anything you didn’t send.
           </p>
           <h3 className="text-[15px] font-medium text-ink">What we do</h3>
           <Names
@@ -257,7 +257,9 @@ function sections(app: string): LegalSection[] {
           <p>
             The answer’s <C>started</C> says how many automations began. It’s 0 when none are live for that event, when the person unsubscribed, or when they’ve been through it already. To retry safely, send an <C>Idempotency-Key</C> header: for 30 days, the same key gets the first answer back.
           </p>
-          <p>A test key checks your request and starts nothing.</p>
+          <p>
+            See each event, its data and what it started in <Out href="/automations/events">Automations, Events</Out>. A test key checks your request and starts nothing, so its events aren’t listed.
+          </p>
           <p>
             An event can also be a goal, like <C>order_paid</C>. Name it on a campaign or an automation, with how many days it counts. In a campaign, each person counts once. In an automation, each time through counts once, for the last email before the event. An amount in <C>properties</C>, like <C>{'"total": 19.5'}</C>, is added up when it’s a plain number.
           </p>
