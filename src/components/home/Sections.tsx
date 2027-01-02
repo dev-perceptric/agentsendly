@@ -169,10 +169,10 @@ export function Blocked() {
 }
 
 const TRIES: [IconName, string, "" | "r" | "g"][] = [
-  ["send", "Your app asks once", ""],
-  ["x", "The answer gets lost", "r"],
-  ["retry", "Your app asks again", ""],
-  ["key", "Same key, same email", ""],
+  ["send", "Request sent", ""],
+  ["x", "Response lost", "r"],
+  ["retry", "Request repeated", ""],
+  ["key", "Same idempotency key", ""],
   ["check", "One email sent", "g"],
 ];
 const TRY_AT = [250, 900, 1500, 2000, 2700];
