@@ -8,7 +8,6 @@ import { GROUPS, inGroup } from "@/content/features";
 const TITLE = "Features: send, design and track email";
 const ABOUT = "Everything AgentSendly does today: campaigns, app emails, a visual editor, segments, an API, SMTP, webhooks and tools for AI agents.";
 export const metadata: Metadata = {
-  metadataBase: new URL("https://agentsendly.com"),
   title: `${TITLE} · AgentSendly`, description: ABOUT, alternates: { canonical: "/features" },
   openGraph: { title: TITLE, description: ABOUT, type: "website", siteName: "AgentSendly", url: "/features" },
 };
@@ -26,7 +25,7 @@ export default function Features() {
                 <Link className="btn k" href="/signup">
                   Start free
                 </Link>
-                <Link className="btn" href="/#pricing">
+                <Link className="btn" href="/pricing">
                   See pricing
                 </Link>
               </div>

@@ -4,9 +4,11 @@ import { CookieConsent } from "@/components/CookieConsent";
 import { DialogHost } from "@/components/Dialogs";
 import { Dither } from "@/components/Dither";
 import { StaleTab } from "@/components/StaleTab";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: "AgentSendly",
   description: "Email you design on a canvas and send with one API call or as a campaign.",
   applicationName: "AgentSendly",

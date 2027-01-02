@@ -11,7 +11,8 @@ import { TOOLS } from "@/lib/api/mcpTools";
 // The API guide. The routes, fields and codes come from src/mail/lib/api/spec.ts, the same list as openapi.json and the
 // MCP tools, so they can't say something the API doesn't do.
 
-export const metadata: Metadata = { title: "API guide · AgentSendly", description: "Send email from your code, over SMTP or from your AI, and hear what happened to each one.", alternates: { canonical: "/docs" } };
+const ABOUT = "Send email from your code, over SMTP or from your AI, and hear what happened to each one.";
+export const metadata: Metadata = { title: "API guide · AgentSendly", description: ABOUT, alternates: { canonical: "/docs" }, openGraph: { title: "API guide", description: ABOUT, type: "website", siteName: "AgentSendly", url: "/docs" } };
 
 // The addresses shown are this server's own.
 export const dynamic = "force-dynamic";
@@ -270,7 +271,7 @@ function sections(app: string): LegalSection[] {
           <CodeBlock name="An error" code={json({ error: { type: "invalid_request_error", code: "invalid_fields", message: "Check the addresses.", errors: [{ field: "to", message: "Check this address." }] } })} />
           <Names rows={SHARED_ERRORS.map((e) => [`${e.code} · ${e.status}`, e.when])} />
           <p>
-            Every answer has <C>RateLimit-Remaining</C> and an <C>X-Request-Id</C>. Past the limit you get a 429 with <C>Retry-After</C>. Your last 30 days of requests are in <Out href="/logs">Logs</Out>.
+            Every answer has <C>RateLimit-Remaining</C> and an <C>X-Request-Id</C>. Past the limit you get a 429 with <C>Retry-After</C>. <C>GET /api/v1/request-logs</C> lists your requests from the last 30 days.
           </p>
         </>
       ),

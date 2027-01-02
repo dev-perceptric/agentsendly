@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Check, Copy, SearchIcon } from "./Icons";
 import { Hairline, type FigureName } from "./Hairline";
 import { HoverTip, Tip, useTip } from "./Floating";
@@ -735,39 +735,52 @@ export const areaClass = "w-full rounded-md bg-panel px-3 py-2 text-[14px] text-
 export const boxClass = "overflow-hidden rounded-lg bg-panel shadow-input transition-shadow duration-[var(--duration-fast)] focus-within:shadow-focus";
 export const bareArea = "block w-full resize-none bg-transparent px-3 py-2.5 text-[14px] text-ink outline-none placeholder:text-faint disabled:text-muted";
 
+/** The label of the Field a control is in, by its id. */
+const FieldLabel = createContext<string | undefined>(undefined);
+/** What names a control: its own label when it has one, else its Field's. */
+function useLabel(own: { "aria-label"?: string; "aria-labelledby"?: string }) {
+  const field = useContext(FieldLabel);
+  return own["aria-label"] ? undefined : (own["aria-labelledby"] ?? field);
+}
+
 /** `touch` makes the box 44px tall on a phone (signed-out forms, where it is the main thing on screen). */
 export function Input({ className = "", touch = false, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { ref?: React.Ref<HTMLInputElement>; touch?: boolean }) {
-  return <input {...props} className={`${inputClass} ${touch ? "max-sm:h-11" : ""} ${className}`} />;
+  const label = useLabel(props);
+  return <input {...props} aria-labelledby={label} className={`${inputClass} ${touch ? "max-sm:h-11" : ""} ${className}`} />;
 }
 
 export function TextArea({ className = "", ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { ref?: React.Ref<HTMLTextAreaElement> }) {
-  return <textarea {...props} className={`${areaClass} ${className}`} />;
+  const label = useLabel(props);
+  return <textarea {...props} aria-labelledby={label} className={`${areaClass} ${className}`} />;
 }
 
 const FIELD_LABEL = "flex items-center gap-1.5 text-[13px] text-muted [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-muted";
 
 /** A label over its control, with an optional icon before it. `aside` sits on the right of the label; `row` puts them side by side. */
 export function Field({ label, icon, aside, row = false, children }: { label: string; icon?: React.ReactNode; aside?: React.ReactNode; row?: boolean; children: React.ReactNode }) {
+  const id = useId();
   if (row)
     return (
       <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[160px_1fr] sm:gap-3">
-        <span className={FIELD_LABEL}>
+        <span id={id} className={FIELD_LABEL}>
           {icon}
           {label}
         </span>
-        <div className="min-w-0">{children}</div>
+        <div className="min-w-0">
+          <FieldLabel value={id}>{children}</FieldLabel>
+        </div>
       </div>
     );
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex min-h-5 items-center gap-2">
-        <span className={`flex-1 ${FIELD_LABEL}`}>
+        <span id={id} className={`flex-1 ${FIELD_LABEL}`}>
           {icon}
           {label}
         </span>
         {aside}
       </div>
-      {children}
+      <FieldLabel value={id}>{children}</FieldLabel>
     </div>
   );
 }

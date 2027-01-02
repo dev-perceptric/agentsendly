@@ -205,7 +205,7 @@ function KeyList({ keys, onRevoke }: { keys: Query<ApiKey[]>; onRevoke?: (k: Api
   );
 }
 
-/** The workspace's API keys, for the REST API and Claude Code. */
+/** The workspace's API keys, for the REST API, SMTP and AI agents. */
 export function KeysPanel({ sb, session, ws, role }: Pick<ViewProps, "sb" | "session" | "ws" | "role">) {
   // Owners and admins make and revoke keys; everyone else sees them.
   const owner = role === "owner";
@@ -249,7 +249,7 @@ export function KeysPanel({ sb, session, ws, role }: Pick<ViewProps, "sb" | "ses
         <ToolIntro
           drawing="keys"
           title="Connect your application"
-          lead="Use a key with the REST API or Claude Code."
+          lead="Use a key with the REST API, SMTP or your AI agent."
           action={
             owner ? (
               <Button onClick={() => setMaking(true)}>

@@ -119,10 +119,10 @@ export const PLATFORM: Feature[] = [
     points: {
       title: "Answers for the whole team.",
       items: [
-        { title: "Support can look it up", text: "Search by address or subject, see the exact email the customer got, and reply with facts." },
+        { title: "Support can look it up", text: "Search by address or subject, see what was sent and when it arrived, and reply with facts." },
         { title: "Bounces explain themselves", text: "You see the reason beside the bounce, so you can tell a typo from a full mailbox." },
         { title: "See who did what", text: "In a campaign, filter people by opened, clicked, unsubscribed or didn’t get it." },
-        { title: "Your API calls are there too", text: "Requests from the last 30 days are listed with their errors, for when the problem is before the email." },
+        { title: "Your API calls are kept too", text: "Ask the API or your agent for the requests of the last 30 days, with their errors, for when the problem is before the email." },
       ],
     },
     more: { id: "results", title: "How a campaign did, at a glance.", text: "Four numbers tell you most of it. Below them are the links people clicked, which is often the clearest sign of what they cared about." },

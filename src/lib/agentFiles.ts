@@ -5,6 +5,7 @@ import { featurePath, FEATURES } from "../content/features/index.ts";
 import { API_ROUTES } from "../mail/lib/api/spec.ts";
 import { SERVER, VERSIONS } from "./api/mcp.ts";
 import { shownTool, TOOLS } from "./api/mcpTools.ts";
+import { PAID, PLANS } from "./plans.ts";
 import { SCOPE, mcpUrlOf, resourceMetadataUrl } from "./oauth/rules.ts";
 
 export const DESCRIPTION = "Email for apps and AI agents: design it, send it with one API call, and see what happened to it.";
@@ -28,6 +29,10 @@ export function llmsTxt(origin: string): string {
     "## Features",
     "",
     ...FEATURES.map((f) => `- [${f.name}](${origin}${featurePath(f.slug)}): ${f.seo.description}`),
+    "",
+    "## Pricing",
+    "",
+    `- [Pricing](${origin}/pricing): ${PLANS.free.emails} emails a month free, then from $${PLANS[PAID[0]].price} a month for ${PLANS[PAID[0]].emails.toLocaleString("en-US")}. Every plan refuses sends past its month, so there are no extra charges.`,
     "",
     "## Connect",
     "",

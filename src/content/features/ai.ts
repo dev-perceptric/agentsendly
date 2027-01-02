@@ -61,7 +61,7 @@ export const AI: Feature[] = [
     },
     facts: {
       title: "What agents can do today",
-      text: "The tools come from the same list as our API, so your agent and your code can do the same things.",
+      text: "The tools come from the same list as our API, so your agent sends by the same rules as your code. Designing emails, domains and campaigns stay in the app.",
       rows: [["Emails", "List, send, schedule, batch and cancel"], ["Results", "Look up a send and its events"], ["Contacts", "List, add and delete"], ["Blocked addresses", "List, block and unblock"], ["Webhooks and requests", "Look up what went out"], ["Automations", "Send an event that starts one"], ["Campaigns", "Sent by you, in the app"]],
     },
     faq: [

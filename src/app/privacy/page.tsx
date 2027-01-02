@@ -138,7 +138,7 @@ const SECTIONS: LegalSection[] = [
     title: "Your choices and rights",
     body: (
       <>
-        <p>In Settings you can change your details, download your data, delete a workspace or delete your account. Deleting your account also deletes workspaces where you’re the only member.</p>
+        <p>In Settings you can download your data, delete a workspace or delete your account. Deleting your account also deletes workspaces where you’re the only member.</p>
         <p>
           Depending on where you live, you may also have the right to see, correct, move or delete your data, to limit or object to how we use it, and to take back your consent. Email <Mail /> and we’ll answer within 30 days. We may ask you to prove the account is yours. You can also complain to your local data protection authority.
         </p>

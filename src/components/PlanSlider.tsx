@@ -11,7 +11,7 @@ import { fmtNum } from "@/lib/format";
 
 export type Every = "month" | "year";
 export const STOPS: PlanId[] = ["free", ...PAID];
-const EVERY_PLAN = ["Visual email editor and templates", "API, SMTP and MCP", "Unlimited domains", "Unlimited teammates", "Logs, opens and clicks", "Signed webhooks", "Bounces and complaints blocked", "Scheduling and batch sends"];
+const EVERY_PLAN = ["Visual email editor and templates", "API, SMTP and MCP", "Up to 20 domains", "Unlimited teammates", "Logs, opens and clicks", "Signed webhooks", "Bounces and complaints blocked", "Scheduling and batch sends"];
 const short = (id: PlanId) => (id === "free" ? "100" : PLANS[id].name);
 /** The labels a phone has room for. */
 const ON_PHONE: PlanId[] = ["free", "25k", "100k", "1m"];

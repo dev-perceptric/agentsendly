@@ -48,7 +48,7 @@ function words(about: SendingAbout, i: SendingInfo, share: number): Words {
         panel: "butter",
         visual: recordChecks(i),
         button: "Open Domains",
-        path: "/emails/domains",
+        path: "/domains",
         records: missing,
       };
     case "domain_off":
@@ -60,7 +60,7 @@ function words(about: SendingAbout, i: SendingInfo, share: number): Words {
         panel: "butter",
         visual: recordChecks(i),
         button: "Open Domains",
-        path: "/emails/domains",
+        path: "/domains",
         records: missing,
       };
     case "tx_paused":
@@ -81,7 +81,7 @@ function words(about: SendingAbout, i: SendingInfo, share: number): Words {
           { title: "Resume sending", line: "Queued emails go out from there" },
         ],
         button: "Open the log",
-        path: "/emails/transactional/logs",
+        path: "/logs",
       };
     case "campaigns_paused":
       return {
@@ -135,7 +135,7 @@ function words(about: SendingAbout, i: SendingInfo, share: number): Words {
             panel: "butter",
             visual: bigNumber({ value: n(i.sends), label: "Emails this month", share: 1, tone: "butter" }),
             button: "View plans",
-            path: "/settings/billing",
+            path: "/settings?tab=billing",
           }
         : {
             subject: `${share}% of your emails are used`,
@@ -145,7 +145,7 @@ function words(about: SendingAbout, i: SendingInfo, share: number): Words {
             panel: "butter",
             visual: bigNumber({ value: n(i.sends), label: `Of ${n(i.cap)} emails this month`, share: share / FULL, tone: "butter" }),
             button: "View plans",
-            path: "/settings/billing",
+            path: "/settings?tab=billing",
           };
   }
 }
