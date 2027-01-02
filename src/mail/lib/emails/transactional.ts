@@ -134,6 +134,8 @@ const QUOTA = /transactional_quota_exceeded/;
 const PAUSED = /transactional_paused/;
 const NO_SENDER = /no_sender/;
 const TEST_ONLY = /test_domain_only/;
+const TEST_MEMBERS = /test_members_only/;
+const TEST_LIMIT = /test_limit_exceeded/;
 // DAILY matches "daily_limit_exceeded:1000" (taking "1000"); NOT_READY matches "domain_not_verified:acme.com".
 // https://regex101.com/?regex=daily_limit_exceeded%3A(%5Cd%2B)&testString=daily_limit_exceeded%3A1000
 const KEY_DOMAIN = /key_domain:([^\s]+)/;
@@ -155,6 +157,8 @@ export function fromDb(message: string): TxError {
   const only = KEY_DOMAIN.exec(message);
   if (only) return refuse(`This key only sends from ${only[1]}.`, "key_domain");
   if (TEST_ONLY.test(message)) return refuse("The test sender only reaches people in your workspace. Add your own domain in Domains to send to anyone.", "test_domain_only");
+  if (TEST_MEMBERS.test(message)) return refuse("Tests only go to people in your workspace.", "test_members_only");
+  if (TEST_LIMIT.test(message)) return new TxError("Up to 200 tests a day. Try again tomorrow.", TOO_MANY, undefined, { code: "test_limit_exceeded" });
   if (NO_SENDER.test(message)) return refuse("This email has no From address yet. Choose one in its Settings.", "no_sender");
   if (PAUSED.test(message)) return refuse("Sending is paused because too many bounced or were marked as spam. The workspace owner can start them again in Logs.", "sending_paused");
   const daily = DAILY.exec(message);

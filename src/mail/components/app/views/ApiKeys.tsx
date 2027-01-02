@@ -151,7 +151,7 @@ function NewKey({ onClose, onMade, sb, session, ws }: { onClose: () => void; onM
 }
 
 /** The list of keys, with what each may do, when it expires and when it was last used. */
-function KeyList({ keys, onRevoke }: { keys: Query<ApiKey[]>; onRevoke: (k: ApiKey) => void }) {
+function KeyList({ keys, onRevoke }: { keys: Query<ApiKey[]>; onRevoke?: (k: ApiKey) => void }) {
   if (keys.error)
     return (
       <div className="p-4">
@@ -193,9 +193,11 @@ function KeyList({ keys, onRevoke }: { keys: Query<ApiKey[]>; onRevoke: (k: ApiK
               </Badge>
             ) : null}
             <span className="ml-auto text-[12px] text-muted">{k.last_used_at ? `Used ${timeAgo(k.last_used_at)}` : "Never used"}</span>
-            <Button variant="plain" className="h-7 px-2" onClick={() => onRevoke(k)}>
-              Revoke
-            </Button>
+            {onRevoke ? (
+              <Button variant="plain" className="h-7 px-2" onClick={() => onRevoke(k)}>
+                Revoke
+              </Button>
+            ) : null}
           </li>
         );
       })}
@@ -203,8 +205,10 @@ function KeyList({ keys, onRevoke }: { keys: Query<ApiKey[]>; onRevoke: (k: ApiK
   );
 }
 
-/** The workspace's API keys, for the REST API, the CLI and Claude Code. */
-export function KeysPanel({ sb, session, ws }: Pick<ViewProps, "sb" | "session" | "ws">) {
+/** The workspace's API keys, for the REST API and Claude Code. */
+export function KeysPanel({ sb, session, ws, role }: Pick<ViewProps, "sb" | "session" | "ws" | "role">) {
+  // Owners and admins make and revoke keys; everyone else sees them.
+  const owner = role === "owner";
   const keys = useQuery(
     `api_keys:${ws.id}`,
     async () =>
@@ -245,12 +249,16 @@ export function KeysPanel({ sb, session, ws }: Pick<ViewProps, "sb" | "session" 
         <ToolIntro
           drawing="keys"
           title="Connect your application"
-          lead="Use a key with the REST API, the CLI or Claude Code."
+          lead="Use a key with the REST API or Claude Code."
           action={
-            <Button onClick={() => setMaking(true)}>
-              <Plus size={13} />
-              New key
-            </Button>
+            owner ? (
+              <Button onClick={() => setMaking(true)}>
+                <Plus size={13} />
+                New key
+              </Button>
+            ) : (
+              <p className="m-0 text-[14px] text-muted">Ask an owner or admin for a key.</p>
+            )
           }
         />
         <ErrorNote message={error} />
@@ -261,10 +269,12 @@ export function KeysPanel({ sb, session, ws }: Pick<ViewProps, "sb" | "session" 
   return (
     <Panel>
       <CardHead label="API keys" count={keys.data?.length}>
-        <Button variant="plain" className="h-7 px-2" onClick={() => setMaking(true)}>
-          <Plus size={13} />
-          New key
-        </Button>
+        {owner ? (
+          <Button variant="plain" className="h-7 px-2" onClick={() => setMaking(true)}>
+            <Plus size={13} />
+            New key
+          </Button>
+        ) : null}
       </CardHead>
       {fresh ? (
         <div className="anim-rise-sm flex flex-col gap-2 border-b border-line px-5 py-4">
@@ -278,7 +288,7 @@ export function KeysPanel({ sb, session, ws }: Pick<ViewProps, "sb" | "session" 
           </div>
         </div>
       ) : null}
-      <KeyList keys={keys} onRevoke={revoke} />
+      <KeyList keys={keys} onRevoke={owner ? revoke : undefined} />
       {error ? (
         <div className="px-5 pb-4">
           <ErrorNote message={error} />

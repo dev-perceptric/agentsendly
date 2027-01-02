@@ -74,6 +74,8 @@ test("each refusal has its own code and status; limits are 429, and the daily on
   const cases: [string, number, string][] = [
     ["domain_not_verified:pay.acme.com", 403, "domain_not_verified"],
     ["test_domain_only", 403, "test_domain_only"],
+    ["test_members_only", 403, "test_members_only"],
+    ["test_limit_exceeded", 429, "test_limit_exceeded"],
     ["no_sender", 403, "no_sender"],
     ["transactional_paused", 403, "sending_paused"],
     ["daily_limit_exceeded:1000", 429, "daily_limit_exceeded"],

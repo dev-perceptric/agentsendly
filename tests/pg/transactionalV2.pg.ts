@@ -101,7 +101,7 @@ test("the month's count skips tests, test keys, blocked, failed and canceled sen
   const s = await setup();
   await q(`insert into suppressions (workspace_id, email_clean, reason, source) values ($1, 'gone@example.com', 'bounced', 'resend')`, [s.ws]);
   await v2(s, "ana@example.com", "c1");
-  await v2(s, "ana@example.com", "c2", { test: true });
+  await v2(s, s.ownerEmail, "c2", { test: true });
   await v2(s, "outsider@example.com", "c3", { test_key: true });
   const blocked = await v2(s, "gone@example.com", "c4");
   assert.equal(blocked.status, "skipped");
@@ -133,7 +133,7 @@ test("every plan stops at its month with nothing queued, tests still go, and the
   await assert.rejects(v2(s, "ana@example.com", "p5"), /transactional_quota_exceeded/);
   assert.equal((await q(`select 1 from email_messages where workspace_id = $1 and dedupe = 'tx:p5'`, [s.ws])).length, 0);
   assert.equal(await month(s), 10000, "a refused send isn't counted");
-  assert.equal((await v2(s, "ana@example.com", "p6", { test: true })).status, "queued");
+  assert.equal((await v2(s, s.ownerEmail, "p6", { test: true })).status, "queued");
   assert.deepEqual((await notes(s)).map((n) => [n.about, n.share]).sort(), [["tx_limit", 100], ["tx_limit", 80]]);
   const info = await one<{ r: { owners: string[]; cap: number; sends: number } }>(`select sending_note_info($1, '{"about": "tx_limit"}') r`, [s.ws]);
   assert.deepEqual([info.r.owners, info.r.cap, info.r.sends], [[s.ownerEmail], 10000, 10000]);
