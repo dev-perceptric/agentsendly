@@ -56,6 +56,29 @@ function CopyRow({ label, text }: { label: string; text: string }) {
   );
 }
 
+/** What a tool that only has SMTP settings asks for. The same values are in /docs#smtp. */
+function SmtpPanel() {
+  return (
+    <Panel>
+      <CardHead label="SMTP settings" />
+      <div className="flex flex-col gap-2 px-5 py-4">
+        <CopyRow label="Server" text={`smtp.${new URL(appBase()).hostname}`} />
+        <CopyRow label="Port" text="465" />
+        {[
+          ["Encryption", "SSL or TLS"],
+          ["Username", "Any short name for these emails, like wordpress"],
+          ["Password", "An API key that can send emails, with no IP limit"],
+        ].map(([k, v]) => (
+          <div key={k} className="flex min-h-9 items-center gap-2">
+            <span className="label-mono w-24 shrink-0">{k}</span>
+            <span className="min-w-0 text-[14px] text-text">{v}</span>
+          </div>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
 /** The form for a new key, in the side sheet. */
 function NewKey({ onClose, onMade, sb, session, ws }: { onClose: () => void; onMade: (k: { name: string; key: string }) => void } & Pick<ViewProps, "sb" | "session" | "ws">) {
   const domains = useQuery(`key_domains:${ws.id}`, async () => (must(await sb.from("sending_domains").select("domain").eq("workspace_id", ws.id).order("domain")) as { domain: string }[]).map((d) => d.domain));
@@ -397,6 +420,7 @@ export function KeysPanel({ sb, session, ws, role }: Pick<ViewProps, "sb" | "ses
     );
 
   return (
+    <div className="flex min-w-0 flex-col gap-4">
     <Panel>
       <CardHead label="API keys" count={keys.data?.length}>
         {owner ? (
@@ -450,5 +474,7 @@ export function KeysPanel({ sb, session, ws, role }: Pick<ViewProps, "sb" | "ses
         />
       ) : null}
     </Panel>
+    <SmtpPanel />
+    </div>
   );
 }

@@ -58,6 +58,7 @@ Email for apps: design it on a canvas, send it with one API call as a campaign t
 - A `raise exception` in there pauses the automation with those words and tells the owners. Anything else is tried again five times for that one person.
 - Publishing freezes a version and a copy of each email. People inside finish the version they started. An email that didn't change keeps its copy, and its results.
 - Its emails are `mail.emails` rows of kind `journey`, and they follow the campaign rules: paid plan, address, unsubscribe link, day limit, pause.
+- What an app sends us has a screen: API requests in Logs (`/logs/requests`) and events in Automations (`/automations/events`), from `015_log_screens.sql`.
 - A new kind of step goes in `mail.automation_flow`, `automation_check` and `automation_advance`, in `src/mail/lib/automations` (`steps.ts`, `ready.ts`), in `Flow.tsx` and `StepPanel.tsx`, and in `tests/pg/automations.pg.ts`.
 
 ## Goals

@@ -122,7 +122,7 @@ export const LEFT_OUT: Record<string, string> = {
   data_exports: "The exports themselves.",
   "mail.automation_emails": "Which automation an email belongs to. The emails and the steps that send them are in the export.",
   "mail.jobs": "The background queue.",
-  "mail.api_requests": "The API request log, kept for days: Settings shows it.",
+  "mail.api_requests": "The API request log, kept for 30 days: Logs shows it.",
 };
 
 /** Columns kept out of tables that are in the export, and why (for the report and the README). */

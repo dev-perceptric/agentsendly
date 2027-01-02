@@ -3,9 +3,10 @@
 // Logs: every email that went, with the month's use and why sending is paused.
 
 import { useState } from "react";
-import { Button, ErrorNote, Page, type ViewProps } from "../../ui";
+import { Button, ErrorNote, Page, Section, type ViewProps } from "../../ui";
 import { LimitsSheet } from "./LimitsSheet";
 import { Logs } from "./Logs";
+import { logsNav } from "./logsNav";
 import { Notice, UsageTag, useTxEmails, useTxUsage } from "./shared";
 
 export function LogsPage({ sb, session, ws, role, navigate, send }: ViewProps & { send?: string }) {
@@ -14,6 +15,7 @@ export function LogsPage({ sb, session, ws, role, navigate, send }: ViewProps & 
   const [limits, setLimits] = useState(false);
   const u = usage.data;
   return (
+    <Section nav={logsNav("emails", navigate)}>
     <Page title="Logs" flush actions={u ? <UsageTag usage={u} onClick={() => setLimits(true)} /> : undefined}>
       <div className="flex h-full min-h-0 min-w-0 flex-col">
         {u?.paused ? (
@@ -32,5 +34,6 @@ export function LogsPage({ sb, session, ws, role, navigate, send }: ViewProps & 
       </div>
       {limits && u ? <LimitsSheet sb={sb} ws={ws} role={role} usage={u} navigate={navigate} onClose={() => setLimits(false)} /> : null}
     </Page>
+    </Section>
   );
 }

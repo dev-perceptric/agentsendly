@@ -55,7 +55,7 @@ export const EMAIL: Feature[] = [
         { title: "Edit while it’s live", text: "Edit the steps whenever you like. People already inside finish the version they started, and everyone after them gets the new one." },
       ],
     },
-    more: { id: "event", title: "Start automations from your app.", text: "Send an event with one API request, such as “trial started.” Its data, such as the plan name, can appear in the emails or decide which path someone takes." },
+    more: { id: "event", title: "Start automations from your app.", text: "Send an event with one API request, such as “trial started.” Its data, such as the plan name, can appear in the emails or decide which path someone takes. The Events page lists each event and what it started." },
     steps: {
       title: "Create an automation.",
       items: [
