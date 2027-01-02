@@ -4,13 +4,14 @@ import { Hairline } from "@/components/Hairline";
 import { ChatDemo } from "@/components/home/ChatDemo";
 import { CopyLine, Hero } from "@/components/home/Hero";
 import { LogsDemo } from "@/components/home/LogsDemo";
-import { Icon } from "@/components/home/parts";
+import { Counts, Questions } from "@/components/home/Pricing";
 import { Blocked, Code, Features, Final, Plans, Records, Retry, UseCases } from "@/components/home/Sections";
 import { SiteFooter } from "@/components/home/SiteFooter";
 import { SiteHeader } from "@/components/home/SiteHeader";
 import "@/components/home/home.css";
 import "@/components/features/features.css";
 import { ToolLogo } from "@/components/ToolLogo";
+import { DAILY_LIMIT, MONTH_FULL } from "@/content/pricing";
 import { PLANS } from "@/lib/plans";
 
 // The homepage, for people who are signed out (src/proxy.ts sends everyone else to their emails). Plans and prices come
@@ -18,7 +19,7 @@ import { PLANS } from "@/lib/plans";
 
 const TITLE = "AgentSendly: email for apps and AI agents";
 const ABOUT = "Design receipts, sign-in codes and campaigns in a visual editor. Send them by API, SMTP or MCP, and see what happened to each one.";
-export const metadata: Metadata = { title: TITLE, description: ABOUT, openGraph: { title: TITLE, description: ABOUT, type: "website", siteName: "AgentSendly" } };
+export const metadata: Metadata = { title: TITLE, description: ABOUT, alternates: { canonical: "/" }, openGraph: { title: TITLE, description: ABOUT, type: "website", siteName: "AgentSendly", url: "/" } };
 // APP_URL is read when the server runs, not when it's built.
 export const dynamic = "force-dynamic";
 
@@ -28,21 +29,12 @@ const WAYS: { figure: "plug" | "patch" | "laptop"; title: string; line: string; 
   { figure: "laptop", title: "By hand", line: "Design emails, send a test, check a domain and read the logs yourself, together with your team.", href: "#product", go: "Try the logs" },
 ];
 
-const COUNTS = [
-  ["An email to one person", "1"],
-  ["Each person in a campaign", "1"],
-  ["Its cc and bcc copies", "0"],
-  ["A repeat with the same key", "0"],
-  ["A blocked address", "0"],
-  ["Anything sent with a test key", "0"],
-];
-
-const FAQ = [
+const FAQ: [string, string][] = [
   ["What is AgentSendly for?", "Two kinds of email. The first is what your app sends to one person because something happened, like a receipt or a sign-in code. The second is a campaign, on a paid plan: one email to many people who asked to hear from you, like your monthly news. Cold email and bought lists aren’t allowed, because they hurt how well everyone’s email gets delivered."],
   ["Do I need my own domain?", "Not to try it. Until you add one, you can send to yourself and the people in your workspace. To write to anyone else, add a domain and the DNS records we list."],
   ["Can the same email go out twice?", "Give each email a key, like order-1042. If your app sends the same request again, you get the first answer back and nothing new goes out. Your code and your AI can both do this."],
-  ["What happens when I reach my monthly limit?", "We email you at 80%. At 100%, new sends are refused with a clear error until the next month or a bigger plan. You’re never charged extra."],
-  ["Is there a daily limit?", "In the first weeks, yes. A new workspace starts at 1,000 a day and the limit doubles every week, because inboxes don’t trust a new sender that starts with a lot. After six weeks it’s gone."],
+  MONTH_FULL,
+  DAILY_LIMIT,
   ["What if emails bounce?", "An address that doesn’t exist is blocked after the first try. If too many bounce or get marked as spam, we pause sending and email you, so your domain’s name stays good."],
   ["Can my AI send without asking me?", "Only if you connect it and let it send. You can give it a key that only reads, or a test key that sends nothing, and take it away at any time."],
 ];
@@ -230,7 +222,7 @@ export default function Home() {
           <div className="in px">
             <div className="two">
               <h2>Your code, your agent and your team in one place.</h2>
-              <p>However an email is sent, it goes through the same checks and appears in the same log.</p>
+              <p>Whether your code, your agent or an SMTP tool sends an email, it goes through the same checks and appears in the same log.</p>
             </div>
             <div className="way">
               {WAYS.map((w) => (
@@ -257,44 +249,11 @@ export default function Home() {
               <p>Every paid plan has every feature, and Free has all but sending campaigns and running automations. The price changes only with your volume, and we never bill you for going over.</p>
             </div>
             <Plans />
-            <div className="rate">
-              <div>
-                <h3>What counts as an email</h3>
-                <p className="mut">Only what we send. When a month’s emails are used up, new sends are refused with a clear error until you upgrade or the month ends.</p>
-              </div>
-              <dl>
-                {COUNTS.map(([what, count]) => (
-                  <div key={what}>
-                    <dt>{what}</dt>
-                    <dd>{count}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+            <Counts />
           </div>
         </section>
 
-        <section id="faq">
-          <div className="in px faq">
-            <div>
-              <h2>Frequently asked questions</h2>
-              <div className="fig">
-                <Hairline name="query" walk="loop" />
-              </div>
-            </div>
-            <div>
-              {FAQ.map(([q, a], i) => (
-                <details key={q} name="faq" open={i === 0}>
-                  <summary>
-                    {q}
-                    <Icon name="down" />
-                  </summary>
-                  <p>{a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
+        <Questions title="Frequently asked questions" list={FAQ} />
 
         <Final />
       </main>

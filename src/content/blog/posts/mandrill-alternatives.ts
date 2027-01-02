@@ -72,7 +72,7 @@ export const post: PostFile = {
         ["Campaigns with unsubscribe links", "10k plan, $15 a month"],
       ],
       good: ["$25 a month less than Mandrill at 10,000 emails", "Receipts and simple campaigns share one plan", "Marketing can edit, and developers don’t have to be asked"],
-      improve: ["No automated journeys like Mailchimp’s", "Replies can be received, but there’s no full inbound parsing", "Still a young company beside Mailchimp and Intuit"],
+      improve: ["Automations are email only, unlike Mailchimp’s journeys", "Replies can be received, but there’s no full inbound parsing", "Still a young company beside Mailchimp and Intuit"],
       pick: "you want to stop paying for Mailchimp and still let a non-developer look after the wording.",
       skip: "you use Mailchimp’s automations every week. Brevo replaces more of that in one account.",
       wrap: "A comfortable swap for small teams whose newsletter is occasional and whose receipts are constant.",

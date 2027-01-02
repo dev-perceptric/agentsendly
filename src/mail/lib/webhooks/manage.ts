@@ -1,6 +1,6 @@
 // Settings › Webhooks on the server (206, T4): list, add, change, roll the secret, delete, the last sends, a test send
 // and Send again. Each takes the jobs queue's Rpc (the service client in the route, Postgres in tests) and the caller;
-// owners change things, everyone in the workspace can look. Server only. It lived with Scheduling's routes until
+// owners and admins change things, everyone in the workspace can look. Server only. It lived with Scheduling's routes until
 // Scheduling was removed; the person events stay.
 
 import type { Rpc } from "../jobs.ts";
@@ -56,12 +56,13 @@ export async function roleOf(rpc: Rpc, a: Actor): Promise<{ role: Role }> {
     return (r.data as string | null) ?? null;
   });
   if (!role) throw new Refused(NOT_FOUND, "Workspace not found.");
-  return { role: role === "owner" ? "owner" : "member" };
+  // Admins set webhooks up as owners do, like API keys and domains (roleIn in serverAuth.ts).
+  return { role: role === "owner" || role === "admin" ? "owner" : "member" };
 }
 
 async function owner(rpc: Rpc, a: Actor) {
   const { role } = await roleOf(rpc, a);
-  if (role !== "owner") throw new Refused(FORBIDDEN, "Only workspace owners can change this.");
+  if (role !== "owner") throw new Refused(FORBIDDEN, "Only workspace owners and admins can change this.");
 }
 
 const idOf = (id: unknown): string => {

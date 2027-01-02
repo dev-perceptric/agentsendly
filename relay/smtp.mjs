@@ -75,7 +75,7 @@ export async function sendsOf(raw, { user, from, to }) {
 const passes = (status, type) => status === 429 || status === 409 || status >= 500 || type === "rate_limit_error";
 
 /**
- * @param {{ checkKey: (key: string) => Promise<"ok" | "no" | "expired" | "scope">,
+ * @param {{ checkKey: (key: string) => Promise<"ok" | "no" | "expired" | "scope" | "ip">,
  *   post: (key: string, sends: object[]) => Promise<{ status: number, body: any }>,
  *   log?: (...a: unknown[]) => void, waits?: number[], name?: string }} deps
  */
@@ -127,7 +127,7 @@ export function createSmtp(deps) {
       deps.checkKey(key).then(
         (r) => {
           if (r === "ok") return done(null, { user: { id: String(auth.username ?? ""), key } });
-          done(refuse(535, r === "expired" ? "This API key has expired. Create a new one in Settings." : r === "scope" ? "This API key can't send emails. It needs the emails:send scope." : "Use an AgentSendly API key as the password."));
+          done(refuse(535, r === "expired" ? "This API key has expired. Create a new one in Settings." : r === "scope" ? "This API key can't send emails. It needs the emails:send scope." : r === "ip" ? "This API key is limited to some IP addresses, which works with the API and not with SMTP. Use another key." : "Use an AgentSendly API key as the password."));
         },
         (e) => {
           log("smtp: couldn't check a key", e?.message);

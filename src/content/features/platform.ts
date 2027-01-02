@@ -11,7 +11,7 @@ export const PLATFORM: Feature[] = [
       title: "Kind to the person on call.",
       items: [
         { title: "Errors that say what to fix", text: "A refused send tells you which field is wrong and why, so you’re not left guessing from a status code." },
-        { title: "Keys with limits", text: "Give each service its own key with only the access it needs. A sending key can be tied to one domain, and keys can expire." },
+        { title: "Keys with limits", text: "Give each service its own key with only the access it needs. A sending key can be tied to one domain, and any key to your server’s IP addresses." },
         { title: "Test keys", text: "Keys that start with as_test_ check everything and answer like real ones, so your tests can run without emailing customers." },
         { title: "Every request is kept for 30 days", text: "Look up what your app sent and what we answered. It turns “did it even call you?” into a quick search." },
       ],
@@ -28,10 +28,11 @@ export const PLATFORM: Feature[] = [
     facts: {
       title: "What to plan for",
       text: "Each answer tells you how many requests you have left, so your code can slow down before it hits the limit.",
-      rows: [["Requests a second", "1 on Free, up to 50 on the biggest plan"], ["In one batch", "100 emails"], ["Safe to repeat for", "24 hours"], ["Description for tools", "OpenAPI 3.1"], ["Keys", "Up to 20 at a time"]],
+      rows: [["Requests a second", "1 on Free, up to 50 on the biggest plan"], ["In one batch", "100 emails"], ["Safe to repeat for", "24 hours"], ["Description for tools", "OpenAPI 3.1"], ["Keys", "Up to 20 at a time"], ["Replacing a key", "The old one can work 7 days more"]],
     },
     faq: [
       ["Is there an SDK?", "No. The API is small enough that a plain request does the job. If you like generated clients, the OpenAPI file works with the usual tools."],
+      ["How are keys kept safe?", "You see a key once, and we keep only a hash of it. New keys can only send until you choose more, and owners get an email when one is made. Revoke one and it stops within seconds."],
       ["Which languages have examples?", "The docs have curl, Node, Python and PHP. Anything else that speaks HTTPS works the same way."],
       ["Does Free include the API?", "Yes, with the same routes as the paid plans. The difference is how many emails you can send and how quickly."],
     ],
@@ -64,7 +65,7 @@ export const PLATFORM: Feature[] = [
     facts: {
       title: "The details",
       text: "The same event can reach you twice after a retry. Each delivery has its own ID, so you can skip one you’ve already handled.",
-      rows: [["Events", "9, from sent to replied"], ["Addresses", "Up to 10"], ["Tries", "9 in all, over about two hours"], ["Delivery history", "30 days"], ["Turned off after", "20 failures in a row, with an email to you"]],
+      rows: [["Events", "11, from sent to unsubscribed"], ["Addresses", "Up to 10"], ["Tries", "9 in all, over about two hours"], ["Delivery history", "30 days"], ["Turned off after", "20 failures in a row, with an email to you"]],
     },
     faq: [
       ["Do I need webhooks to see what happened?", "No. Logs shows the same things on screen. Webhooks are for when your app should react by itself."],
@@ -113,16 +114,16 @@ export const PLATFORM: Feature[] = [
   {
     slug: "analytics", name: "Analytics and logs", menu: "What happened to each email", group: "Platform", icon: "eye",
     title: "Find out what happened to any email.",
-    lead: "When someone says “I never got it,” search for their address and you’ll see when it was sent, if it arrived, or why it bounced. Campaigns get results of their own.",
+    lead: "When someone says “I never got it,” search for their address and you’ll see when it was sent, if it arrived, or why it bounced. Campaigns and automations are in the same log, and have results of their own.",
     seo: { title: "Email analytics and logs for every send", description: "See if each email was delivered, opened, clicked or bounced, and how each campaign did. Search by address and get an answer in seconds." },
     demo: { id: "logs", title: "Try the log.", text: "These are made-up emails in the real layout. Filter by status, open one, and follow it step by step." },
     points: {
       title: "Answers for the whole team.",
       items: [
-        { title: "Support can look it up", text: "Search by address or subject, see the exact email the customer got, and reply with facts." },
+        { title: "Support can look it up", text: "Search by address or subject, see what was sent and when it arrived, and reply with facts." },
         { title: "Bounces explain themselves", text: "You see the reason beside the bounce, so you can tell a typo from a full mailbox." },
         { title: "See who did what", text: "In a campaign, filter people by opened, clicked, unsubscribed or didn’t get it." },
-        { title: "Your API calls are there too", text: "Requests from the last 30 days are listed with their errors, for when the problem is before the email." },
+        { title: "Your API calls are kept too", text: "Ask the API or your agent for the requests of the last 30 days, with their errors, for when the problem is before the email." },
       ],
     },
     more: { id: "results", title: "How a campaign did, at a glance.", text: "Four numbers tell you most of it. Below them are the links people clicked, which is often the clearest sign of what they cared about." },
@@ -141,7 +142,7 @@ export const PLATFORM: Feature[] = [
     },
     faq: [
       ["Why is my open rate lower than in my old tool?", "Some mail apps load pictures by themselves, and that can look like an open. We leave out the ones we can recognize, so our number is often lower and closer to the truth."],
-      ["Can I see how much money an email made?", "Not today. You can tag your links and follow sales in the analytics tool you use for your site."],
+      ["Can I see how much money an email made?", "Yes, when your app tells us about the sale. Send an event with the amount, name it as the goal of a campaign or an automation, and the results add up what people spent after the email."],
       ["Can my app get these events too?", "Yes. Webhooks send the same events to your app as they happen, and you can also ask for a send through the API."],
     ],
     docs: "statuses",

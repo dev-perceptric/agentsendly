@@ -6,7 +6,7 @@ import type { MailParts } from "../mail/parts.ts";
 import { bigNumber, checks, label, recordList, steps, systemMail, type Panel } from "../mail/kit.ts";
 import type { DnsRecord } from "./domains.ts";
 
-export type SendingAbout = "domain_failing" | "domain_off" | "tx_paused" | "tx_limit" | "campaigns_paused" | "campaign_held" | "automation_held";
+export type SendingAbout = "domain_failing" | "domain_off" | "tx_paused" | "tx_limit" | "campaigns_paused" | "campaign_held" | "automation_held" | "key_made" | "key_ending";
 
 /** What sending_note_info answers (231, 232). */
 export type SendingInfo = {
@@ -23,6 +23,8 @@ export type SendingInfo = {
   campaign?: { id: string; name: string } | null;
   /** The automation that was paused (006). */
   automation?: { id: string; name: string } | null;
+  /** The API key that was made or is about to end (014). */
+  key?: { name: string; prefix: string; scopes: string[] | null; by: string | null; made_at: string; expires_at: string | null } | null;
 };
 
 const FULL = 100;
@@ -48,7 +50,7 @@ function words(about: SendingAbout, i: SendingInfo, share: number): Words {
         panel: "butter",
         visual: recordChecks(i),
         button: "Open Domains",
-        path: "/emails/domains",
+        path: "/domains",
         records: missing,
       };
     case "domain_off":
@@ -60,7 +62,7 @@ function words(about: SendingAbout, i: SendingInfo, share: number): Words {
         panel: "butter",
         visual: recordChecks(i),
         button: "Open Domains",
-        path: "/emails/domains",
+        path: "/domains",
         records: missing,
       };
     case "tx_paused":
@@ -81,7 +83,7 @@ function words(about: SendingAbout, i: SendingInfo, share: number): Words {
           { title: "Resume sending", line: "Queued emails go out from there" },
         ],
         button: "Open the log",
-        path: "/emails/transactional/logs",
+        path: "/logs",
       };
     case "campaigns_paused":
       return {
@@ -125,6 +127,39 @@ function words(about: SendingAbout, i: SendingInfo, share: number): Words {
         button: "Open the automation",
         path: i.automation ? `/automations/${i.automation.id}` : "/automations",
       };
+    case "key_made":
+      return {
+        subject: `New API key: ${i.key?.name ?? "a key"}`,
+        kicker: "Just so you know",
+        title: "Someone made an API key",
+        line: `${i.key?.by ?? "Someone"} made the key “${i.key?.name ?? ""}” in ${i.workspace}. If you expected this, there's nothing to do.`,
+        panel: "butter",
+        visual: checks([
+          { text: `Starts with ${i.key?.prefix ?? "as_"}`, ok: true, mono: true },
+          { text: i.key?.scopes?.length ? `Can use ${i.key.scopes.join(", ")}` : "Full access", ok: true },
+        ]),
+        next: [
+          { title: "Didn't expect it? Revoke it", line: "It stops working within seconds" },
+          { title: "Then check who's in your workspace", line: "And turn on two-factor sign-in for everyone" },
+        ],
+        button: "Open API keys",
+        path: "/keys",
+      };
+    case "key_ending":
+      return {
+        subject: `Your API key “${i.key?.name ?? ""}” ends soon`,
+        kicker: "Still working",
+        title: "Time for a new key",
+        line: `The key “${i.key?.name ?? ""}” in ${i.workspace} stops working ${i.key?.expires_at ? `on ${day(i.key.expires_at)}` : "within a week"}, and your app still uses it.`,
+        panel: "butter",
+        visual: checks([{ text: `Starts with ${i.key?.prefix ?? "as_"}`, ok: false, mono: true }]),
+        next: [
+          { title: "Press Replace in API keys", line: "You get a new key with the same limits" },
+          { title: "Put it in your app", line: "The old one keeps working while you do" },
+        ],
+        button: "Open API keys",
+        path: "/keys",
+      };
     case "tx_limit":
       return share >= FULL
         ? {
@@ -135,7 +170,7 @@ function words(about: SendingAbout, i: SendingInfo, share: number): Words {
             panel: "butter",
             visual: bigNumber({ value: n(i.sends), label: "Emails this month", share: 1, tone: "butter" }),
             button: "View plans",
-            path: "/settings/billing",
+            path: "/settings?tab=billing",
           }
         : {
             subject: `${share}% of your emails are used`,
@@ -145,7 +180,7 @@ function words(about: SendingAbout, i: SendingInfo, share: number): Words {
             panel: "butter",
             visual: bigNumber({ value: n(i.sends), label: `Of ${n(i.cap)} emails this month`, share: share / FULL, tone: "butter" }),
             button: "View plans",
-            path: "/settings/billing",
+            path: "/settings?tab=billing",
           };
   }
 }

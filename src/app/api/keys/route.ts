@@ -10,13 +10,13 @@ const EXPIRES: Record<string, number | null> = { never: null, "30": 30, "90": 90
 
 /**
  * Make an API key for a workspace (docs/transactional-newsletter-v4-plan.md T2, T6): { workspaceId, name, expires,
- * scopes, test, domain }. domain keeps a key with only emails:send to one sending domain. scopes left out or empty is full access. The key comes back once; only its hash is kept.
+ * scopes, test, domain, ips }. ips keeps the key to those addresses. domain keeps a key with only emails:send to one sending domain. scopes left out or empty is full access. The key comes back once; only its hash is kept.
  */
 export async function POST(request: Request) {
   // Making an API key is an owner-level action: Supabase Auth confirms the session is still live.
   const auth = await requireUser(request, { fresh: true });
   if ("denied" in auth) return auth.denied;
-  const body = (await bodyOf(request)) as { workspaceId?: unknown; name?: unknown; expires?: unknown; scopes?: unknown; test?: unknown; domain?: unknown };
+  const body = (await bodyOf(request)) as { workspaceId?: unknown; name?: unknown; expires?: unknown; scopes?: unknown; test?: unknown; domain?: unknown; ips?: unknown };
   if (typeof body.workspaceId !== "string") return Response.json({ error: "Missing workspace." }, { status: 400 });
   const name = typeof body.name === "string" ? body.name.trim() : "";
   if (!name || name.length > NAME_MAX) return Response.json({ error: "Name the key (up to 60 characters)." }, { status: 400 });
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   const test = body.test === true;
 
   const { key, hash, prefix } = makeKey({ test });
-  const { data: id, error } = await auth.sb.rpc("create_api_key_v2", {
+  const { data: id, error } = await auth.sb.rpc("create_api_key_v3", {
     p_workspace: body.workspaceId,
     p_name: name,
     p_prefix: prefix,
@@ -39,7 +39,8 @@ export async function POST(request: Request) {
     p_expires: expiresAt,
     p_test: test,
     p_domain: typeof body.domain === "string" && body.domain ? body.domain : null,
+    p_ips: Array.isArray(body.ips) ? body.ips.filter((x) => typeof x === "string").slice(0, 50) : null,
   });
   if (error) return fail(error, 400);
-  return Response.json({ id, key });
+  return Response.json({ id, key }, { headers: { "cache-control": "no-store" } });
 }

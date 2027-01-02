@@ -11,12 +11,13 @@ import { TOOLS } from "@/lib/api/mcpTools";
 // The API guide. The routes, fields and codes come from src/mail/lib/api/spec.ts, the same list as openapi.json and the
 // MCP tools, so they can't say something the API doesn't do.
 
-export const metadata: Metadata = { title: "API guide · AgentSendly", description: "Send email from your code, over SMTP or from your AI, and hear what happened to each one.", alternates: { canonical: "/docs" } };
+const ABOUT = "Send email from your code, over SMTP or from your AI, and hear what happened to each one.";
+export const metadata: Metadata = { title: "API guide · AgentSendly", description: ABOUT, alternates: { canonical: "/docs" }, openGraph: { title: "API guide", description: ABOUT, type: "website", siteName: "AgentSendly", url: "/docs" } };
 
 // The addresses shown are this server's own.
 export const dynamic = "force-dynamic";
 
-const GROUPS: ApiGroup[] = ["Emails", "Contacts", "Blocked", "Webhooks", "Logs", "Account"];
+const GROUPS: ApiGroup[] = ["Emails", "Contacts", "Domains", "Blocked", "Webhooks", "Logs", "Account"];
 const STATUSES: [string, string][] = [
   ["queued", "Accepted and waiting to go, or scheduled."],
   ["sending", "On its way to the mail service."],
@@ -40,6 +41,8 @@ const EVENTS: Record<WebhookEvent, string> = {
   "email.suppressed": "Not sent, because the address is blocked.",
   "email.failed": "It couldn’t be sent.",
   "email.replied": "The recipient answered. The reply is in data.",
+  "contact.unsubscribed": "Someone used the unsubscribe link in an email. data has their address and the topic they turned off, or null for every email.",
+  "contact.resubscribed": "They turned a topic, or every email, back on.",
 };
 const REFUSALS: [string, string][] = [
   ["missing_data · 400", "The email uses a value that isn’t in data."],
@@ -47,6 +50,8 @@ const REFUSALS: [string, string][] = [
   ["email_empty · 409", "The email has nothing in it. Design it, or send your own html."],
   ["domain_not_verified · 403", "The From domain isn’t ready. Check its DNS records in Domains."],
   ["key_domain · 403", "The key can only send from another domain."],
+  ["test_members_only · 403", "Tests only go to people in your workspace."],
+  ["test_limit_exceeded · 429", "Up to 200 tests a day reach your workspace’s people."],
   ["test_domain_only · 403", "The test sender reaches only people in your workspace. Add your own domain to email anyone."],
   ["no_sender · 403", "The email has no From address."],
   ["sending_paused · 403", "Too many emails bounced or were marked as spam. An owner can start sending again in Logs."],
@@ -107,12 +112,49 @@ function sections(app: string): LegalSection[] {
       body: (
         <>
           <p>
-            Make a key in <Out href="/keys">API keys</Out> and send it with every request. A key can be limited to some actions, to one sending domain, or to an end date.
+            Make a key in <Out href="/keys">API keys</Out> and send it with every request. A key can be limited to some actions, to one sending domain, to your server’s IP addresses, or to an end date. <a className="underline" href="#security">How to keep it safe</a>.
           </p>
           <CodeBlock name="Header" code="Authorization: Bearer as_…" />
           <p>
-            A key that starts with <C>as_test_</C> checks everything and answers like the real one, but emails nobody outside your workspace.
+            A key that starts with <C>as_test_</C> checks everything and answers like the real one, but emails nobody outside your workspace. It doesn’t change your contacts, lists, blocked addresses, designs or domains either.
           </p>
+        </>
+      ),
+    },
+    {
+      id: "security",
+      title: "Keep your key safe",
+      body: (
+        <>
+          <p>Anyone with your key can do what it can do, so treat it like a password.</p>
+          <Names
+            rows={[
+              ["Keep it on your server", "Put it in an environment variable or a secrets manager. Never in code you commit, in a web page or in a phone app, where anyone can read it."],
+              ["Give it only what it needs", "A new key can only send emails until you choose more. A key that only sends can also be kept to one sending domain."],
+              ["One key for each app", "Then you can turn one off without stopping the others, and see which one did what."],
+              ["Limit where it works", "With your server’s IP addresses on it, a copied key is no use anywhere else. This works for the API and MCP, and not for SMTP."],
+              ["Replace it now and then", "Press Replace for a new key with the same limits. The old one can keep working for up to 7 days, so nothing stops while you switch."],
+              ["Use a test key for tests", "It can’t email anyone outside your workspace."],
+              ["Check webhook signatures", "So your app only trusts events that came from us. The webhooks part has the code."],
+            ]}
+          />
+          <h3 className="text-[15px] font-medium text-ink">If a key leaks</h3>
+          <p>
+            Revoke it in <Out href="/keys">API keys</Out>, and it stops within seconds. If your app still needs one, press Replace and choose “Stop it now.” Then look through <C>GET /api/v1/request-logs</C> and <Out href="/logs">Logs</Out> for anything you didn’t send.
+          </p>
+          <h3 className="text-[15px] font-medium text-ink">What we do</h3>
+          <Names
+            rows={[
+              ["Shown once", "You see the key when you make it, and never again. We keep only a SHA-256 hash, so nobody can read it back, us included."],
+              ["Too long to guess", "208 random bits or more in each key. An address that keeps trying wrong ones has to wait."],
+              ["Only owners and admins", "They can make, replace and revoke keys. It takes a live sign-in."],
+              ["An email for each new key", "Owners and admins hear when a live key is made, and a week before one they use ends."],
+              ["A record of every change", "Settings, Audit log shows who made, replaced or revoked a key. Requests are kept for 30 days, without what was in them."],
+              ["Never in an address", "We only read a key from the Authorization header or the SMTP password, always encrypted, so it doesn’t end up in browser history or server logs."],
+              ["Limits for each key", "One that loops or gets copied can’t use up everything."],
+              ["Nothing cached", "Answers tell browsers and proxies not to keep a copy."],
+            ]}
+          />
         </>
       ),
     },
@@ -133,6 +175,38 @@ function sections(app: string): LegalSection[] {
           </p>
           <h3 className="text-[15px] font-medium text-ink">When a send is refused</h3>
           <Names rows={REFUSALS} />
+        </>
+      ),
+    },
+    {
+      id: "design",
+      title: "Design an email",
+      body: (
+        <>
+          <p>
+            You can design in the app, or send us the email from your code with a key that has <C>emails:write</C>. Pass <C>html</C> or MJML, and it’s turned into blocks that your team can edit later. Scripts, forms and anything else an email can’t hold are left out, and <C>notes</C> in the answer says what to know about.
+          </p>
+          <CodeBlock name="POST /api/v1/emails" code={json({ name: "Order receipt", subject: "Order {{order}}", html: '<h1>Thanks, {{name | "there"}}</h1><p>Your order {{order}} is on its way.</p>' })} />
+          <p>
+            <C>GET /api/v1/emails/order-receipt</C> gives you the design as blocks. Change them and pass them back as <C>design</C> with a PATCH. Your app’s next sends use the new design, and the old one stays in the email’s versions, where a person can bring it back.
+          </p>
+          <p>
+            <C>POST /api/v1/emails/order-receipt/preview</C> shows how it comes out with your <C>data</C>. It sends nothing, and it lists the data that’s missing and the problems that would stop a send.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "domains",
+      title: "Sending domains",
+      body: (
+        <>
+          <p>
+            Add a domain with a POST to <C>/api/v1/domains</C>, then read <C>/api/v1/domains/acme.com</C> after about a minute for its DNS records. Add those where your domain is managed, and POST to <C>/api/v1/domains/acme.com/check</C> to look them up again. DNS changes can take a few hours. Once <C>ready</C> is true, you can send from any address on that domain.
+          </p>
+          <p>
+            <C>/api/v1/senders</C> lists the domains that are ready and the address your emails use when they have none of their own. Removing a domain is done in <Out href="/domains">Domains</Out>, because its emails stop.
+          </p>
         </>
       ),
     },
@@ -185,6 +259,9 @@ function sections(app: string): LegalSection[] {
           </p>
           <p>A test key checks your request and starts nothing.</p>
           <p>
+            An event can also be a goal, like <C>order_paid</C>. Name it on a campaign or an automation, with how many days it counts. In a campaign, each person counts once. In an automation, each time through counts once, for the last email before the event. An amount in <C>properties</C>, like <C>{'"total": 19.5'}</C>, is added up when it’s a plain number.
+          </p>
+          <p>
             A webhook step sends <C>automation.step</C> to the address you picked, signed like every other webhook. It has the automation, the step’s ID, and the contact with their fields.
           </p>
         </>
@@ -196,6 +273,9 @@ function sections(app: string): LegalSection[] {
       body: (
         <>
           <p>Add this link to Claude, ChatGPT, Cursor or any app that takes an MCP server. It asks you to sign in. Apps that take a key instead can use one from API keys.</p>
+          <p>
+            When you sign in, you pick what the app can do. “Read only” looks things up. “Full access” also sends emails and changes contacts and blocked addresses. “Full access and setup” adds designing emails, contact lists and sending domains. To change what an app can do, connect it again. Setting up webhooks takes a key.
+          </p>
           <CodeBlock name="MCP server" code={`${app}/api/mcp`} />
           <Names rows={TOOLS.map((t) => [t.name, t.description])} />
         </>
@@ -245,12 +325,26 @@ function sections(app: string): LegalSection[] {
       ),
     },
     {
+      id: "unsubscribes",
+      title: "Unsubscribes and topics",
+      body: (
+        <>
+          <p>
+            Every campaign and automation email has an unsubscribe link, and the one-click button in mail apps works too. Someone who unsubscribes can undo it on that page, or come back later through the same link. Only they can: no import, API call or teammate can sign them up again.
+          </p>
+          <p>
+            Make topics in <Out href="/audience">Audience</Out> and pick one for a campaign or an automation. The unsubscribe page then lists them, so people can turn one off and keep the rest. Someone who unsubscribed from everything gets none of them.
+          </p>
+        </>
+      ),
+    },
+    {
       id: "inbox",
       title: "Inbox",
       body: (
         <>
           <p>
-            Turn on the <Out href="/inbox">Inbox</Out> and your team can read and answer replies together. It takes the answers to new campaigns and automations, and to anything your app sends with <C>replies: true</C>. An email with a reply address of its own keeps using that address.
+            Turn on the <Out href="/inbox">Inbox</Out> and your team can read and answer replies together. It takes the answers to new campaigns and automations, and to anything your app sends with <C>replies: true</C>. An email with a reply address of its own keeps using that address. When someone answers, whoever looks after the conversation gets an email, or the owners when nobody does. Each person can change that in the Inbox menu.
           </p>
           <p>
             Each conversation starts from the email someone answered. Give it to a teammate, leave a note that only your team sees, or mark it done. It opens again when they write back. Out-of-office notes don’t open anything, and likely spam waits in its own tab.
@@ -270,7 +364,7 @@ function sections(app: string): LegalSection[] {
           <CodeBlock name="An error" code={json({ error: { type: "invalid_request_error", code: "invalid_fields", message: "Check the addresses.", errors: [{ field: "to", message: "Check this address." }] } })} />
           <Names rows={SHARED_ERRORS.map((e) => [`${e.code} · ${e.status}`, e.when])} />
           <p>
-            Every answer has <C>RateLimit-Remaining</C> and an <C>X-Request-Id</C>. Past the limit you get a 429 with <C>Retry-After</C>. Your last 30 days of requests are in <Out href="/logs">Logs</Out>.
+            Every answer has <C>RateLimit-Remaining</C> and an <C>X-Request-Id</C>. Past the limit you get a 429 with <C>Retry-After</C>. Sends follow your plan. For each key, contacts, lists and blocked addresses take 600 requests a minute together, events 1,200, and the rest 120. <C>GET /api/v1/request-logs</C> lists your requests from the last 30 days.
           </p>
         </>
       ),

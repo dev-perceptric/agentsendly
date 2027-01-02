@@ -1,11 +1,12 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { userClient } from "@/lib/supabase/server";
 import { trustedIp } from "@/lib/clientIp";
 import { LIMITS, hashed, retryIn, takeAll } from "@/lib/limits";
 import { safeNext } from "@/proxy";
+import { SEEN_COOKIE } from "@/lib/welcomeRules";
 import { currentPolicies, policiesPublished } from "@/lib/policyRules";
 import { recordAcceptance } from "@/lib/policies";
 import { audit } from "@/lib/audit";
@@ -239,5 +240,7 @@ export async function signOut() {
   const c = data?.claims;
   if (c?.sub) await audit({ workspaceId: await firstWorkspaceId(c.sub), actorId: c.sub, actorLabel: (c.email as string | undefined) ?? null, action: "auth.sign_out", ip: await ip() });
   await sb.auth.signOut();
+  // The next person to sign in here may have a workspace to set up (src/lib/welcome.ts).
+  (await cookies()).delete(SEEN_COOKIE);
   redirect("/login");
 }

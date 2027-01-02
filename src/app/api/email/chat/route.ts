@@ -1,3 +1,4 @@
+import { textLimited } from "@/mail/lib/readLimited";
 import { noTurnsLeft } from "@/mail/lib/ai/turns";
 import { runEmailChat, type EmailChatCtx, type EmailChatResult } from "@/mail/lib/design/email/chat";
 import { readEmailDoc } from "@/mail/lib/design/email/doc";
@@ -19,8 +20,8 @@ const REF = /^em:[0-9a-f-]{36}$/;
 export async function POST(request: Request) {
   const auth = await requireUser(request);
   if ("denied" in auth) return auth.denied;
-  const text = await request.text();
-  if (text.length > 8_000_000) return bad("This request is too large.", 413);
+  const text = await textLimited(request, 8_000_000);
+  if (text === null) return bad("This request is too large.", 413);
   const b = (JSON.parse(text || "{}") ?? {}) as { workspaceId?: unknown; ref?: unknown; doc?: unknown; subject?: unknown; message?: unknown; history?: unknown; confirmed?: unknown; image?: unknown; scope?: unknown; turnWith?: unknown };
   if (!(await roleIn(auth, b.workspaceId))) return bad("Workspace not found.", 404);
   const ws = b.workspaceId as string;

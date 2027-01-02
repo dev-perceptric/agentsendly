@@ -56,12 +56,15 @@ export function logged<A extends unknown[]>(route: string, handler: (request: Re
     } catch {
       res = apiError("api_error", "server_error", "Something went wrong. Try again.", { requestId: incoming });
     }
+    // What the API answers is one customer's: nothing on the way keeps a copy.
+    if (!res.headers.has("cache-control")) try { res.headers.set("cache-control", "no-store"); } catch { /* set on the copy below */ }
     const requestId = res.headers.get("x-request-id") ?? incoming;
     // Answers made with Response.json have open headers; a copy covers any that don't.
     try {
       res.headers.set("x-request-id", requestId);
     } catch {
       res = new Response(res.body, res);
+      if (!res.headers.has("cache-control")) res.headers.set("cache-control", "no-store");
       res.headers.set("x-request-id", requestId);
     }
     const key = keyFromHeader(request.headers.get("authorization"));

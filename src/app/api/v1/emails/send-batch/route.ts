@@ -1,7 +1,8 @@
 import { apiError, apiJson, rateHeaders } from "@/mail/lib/api/errors";
 import { sendParsed, takeRate, TxError } from "@/mail/lib/emails/transactional";
-import { begin, notJson, txFail } from "@/mail/lib/emails/txApi";
+import { begin, notJson, tooBig, txFail } from "@/mail/lib/emails/txApi";
 import { LIMITS, parseSend } from "@/mail/lib/emails/txInput";
+import { anyJson, TOO_BIG } from "@/mail/lib/body";
 import { logged } from "@/mail/lib/api/log";
 
 // Up to 100 transactional sends in one call (docs/transactional-build.md T13): POST { "emails": [ ...each
@@ -9,11 +10,15 @@ import { logged } from "@/mail/lib/api/log";
 // in `errors`. The rate is taken for all of them at once, and the whole call is refused when it doesn't fit. The
 // answer lists each result in order: { data: [{ id, status, repeat } or { error }], request_id }. A send that fails on our
 // side is an error of its own once others went, so the caller knows which to try again; with none gone, it's a 500.
+const MAX_MB = 50;
+
 async function post_(request: Request) {
   const v = await begin(request, "emails:send");
   if ("denied" in v) return v.denied;
   const { c, rid } = v;
-  const body = (await request.json().catch(() => undefined)) as { emails?: unknown } | unknown[] | undefined;
+  const read = await anyJson(request, MAX_MB * 1024 * 1024);
+  if (read === TOO_BIG) return tooBig(rid, MAX_MB);
+  const body = read as { emails?: unknown } | unknown[] | undefined;
   if (body === undefined) return notJson(rid);
   const list = Array.isArray(body) ? body : body && typeof body === "object" && Array.isArray(body.emails) ? body.emails : null;
   if (!list || !list.length) return apiError("validation_error", "invalid_fields", "Pass emails: a list of sends.", { requestId: rid, errors: [{ field: "emails", message: "Required." }] });

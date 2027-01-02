@@ -1,3 +1,4 @@
+import { readLimited } from "../readLimited.ts";
 import "server-only";
 import { safeFetch } from "../safeFetch.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -108,9 +109,14 @@ async function fetchFile(a: TxAttachmentIn, room: number, f: typeof fetch, i: nu
     throw new TxError("Couldn't fetch an attachment.", BAD, undefined, { code: "attachment_fetch_failed", errors: [{ field, message: "No response within 10 seconds." }] });
   }
   if (res.status < HTTP_OK_MIN || res.status > HTTP_OK_MAX) throw new TxError("Couldn't fetch an attachment.", BAD, undefined, { code: "attachment_fetch_failed", errors: [{ field, message: `Answered ${res.status}.` }] });
-  const bytes = Buffer.from(await res.arrayBuffer());
-  if (bytes.length > room) throw new TxError("Attachments can be up to 10 MB in all.", BAD, undefined, { code: "attachments_too_large", errors: [{ field, message: "Too large." }] });
-  return { filename: a.filename, type: a.type ?? res.headers.get("content-type")?.split(";")[0]?.trim() ?? null, content: bytes.toString("base64") };
+  let bytes: Uint8Array | null;
+  try {
+    bytes = await readLimited(res, room);
+  } catch {
+    throw new TxError("Couldn't fetch an attachment.", BAD, undefined, { code: "attachment_fetch_failed", errors: [{ field, message: "The file stopped halfway." }] });
+  }
+  if (!bytes) throw new TxError("Attachments can be up to 10 MB in all.", BAD, undefined, { code: "attachments_too_large", errors: [{ field, message: "Too large." }] });
+  return { filename: a.filename, type: a.type ?? res.headers.get("content-type")?.split(";")[0]?.trim() ?? null, content: Buffer.from(bytes).toString("base64") };
 }
 
 /** The files to keep until the send, and what stays on the send after (names and sizes). */
@@ -134,6 +140,8 @@ const QUOTA = /transactional_quota_exceeded/;
 const PAUSED = /transactional_paused/;
 const NO_SENDER = /no_sender/;
 const TEST_ONLY = /test_domain_only/;
+const TEST_MEMBERS = /test_members_only/;
+const TEST_LIMIT = /test_limit_exceeded/;
 // DAILY matches "daily_limit_exceeded:1000" (taking "1000"); NOT_READY matches "domain_not_verified:acme.com".
 // https://regex101.com/?regex=daily_limit_exceeded%3A(%5Cd%2B)&testString=daily_limit_exceeded%3A1000
 const KEY_DOMAIN = /key_domain:([^\s]+)/;
@@ -155,6 +163,8 @@ export function fromDb(message: string): TxError {
   const only = KEY_DOMAIN.exec(message);
   if (only) return refuse(`This key only sends from ${only[1]}.`, "key_domain");
   if (TEST_ONLY.test(message)) return refuse("The test sender only reaches people in your workspace. Add your own domain in Domains to send to anyone.", "test_domain_only");
+  if (TEST_MEMBERS.test(message)) return refuse("Tests only go to people in your workspace.", "test_members_only");
+  if (TEST_LIMIT.test(message)) return new TxError("Up to 200 tests a day. Try again tomorrow.", TOO_MANY, undefined, { code: "test_limit_exceeded" });
   if (NO_SENDER.test(message)) return refuse("This email has no From address yet. Choose one in its Settings.", "no_sender");
   if (PAUSED.test(message)) return refuse("Sending is paused because too many bounced or were marked as spam. The workspace owner can start them again in Logs.", "sending_paused");
   const daily = DAILY.exec(message);
@@ -305,7 +315,7 @@ export async function sendAgain(db: SupabaseClient, ws: string, id: string): Pro
 export function apiStatus(m: { status: string; skip_reason: string | null; first_open_at: string | null; first_click_at: string | null; bot_open?: boolean | null; delivered_at: string | null; test?: boolean }, now = Date.now()): string {
   if (m.status === "skipped") {
     if (m.skip_reason === "canceled") return "canceled";
-    if (m.skip_reason === "suppressed" || m.skip_reason === "erased") return "suppressed";
+    if (m.skip_reason === "suppressed" || m.skip_reason === "erased" || m.skip_reason === "topic") return "suppressed";
     return "failed";
   }
   if (m.status === "rejected") return "failed";
@@ -321,7 +331,11 @@ const SHORT = 100;
 /** What a hidden value reads as (tx_masked in 232 keeps the same). */
 const HIDDEN = "••••••";
 const SEND_COLUMNS =
-  "id, to_email, status, skip_reason, error, created_at, send_after, sent_at, delivered_at, first_open_at, first_click_at, bot_open, bounced, complained_at, provider_id, test, vars, tx_extra, emails!inner(slug, kind, subject)";
+  "id, to_email, status, skip_reason, error, created_at, send_after, sent_at, delivered_at, first_open_at, first_click_at, bot_open, bounced, complained_at, provider_id, test, vars, tx_extra, emails!inner(slug, kind, name, subject)";
+/** What the API can list: the sends of an app's own calls, unless it asks for others. */
+export const SEND_TYPES = ["transactional", "campaign", "automation", "all"] as const;
+export type SendType = (typeof SEND_TYPES)[number];
+export const isSendType = (v: unknown): v is SendType => (SEND_TYPES as readonly unknown[]).includes(v);
 type SendRow = {
   id: string;
   to_email: string;
@@ -341,7 +355,8 @@ type SendRow = {
   test: boolean;
   vars: Record<string, unknown> | null;
   tx_extra: Record<string, unknown> | null;
-  emails: { slug: string | null; subject: string | null };
+  log_type?: string;
+  emails: { slug: string | null; name: string; subject: string | null };
 };
 
 /** A send as the API shows it. With `events`: its data too (values over 100 characters shortened, hidden ones masked). */
@@ -352,6 +367,8 @@ function sendView(m: SendRow, events?: { kind: string; at: string }[]) {
   return {
     id: m.id,
     email: m.emails.slug,
+    // Only when the call asked for a type, so what it always answered stays the same.
+    ...(m.log_type ? { type: m.log_type, name: m.emails.name } : {}),
     to: m.to_email,
     status: apiStatus(m),
     test: m.test,
@@ -377,10 +394,16 @@ function sendView(m: SendRow, events?: { kind: string; at: string }[]) {
   };
 }
 
+/** The sends of one type, as the API reads them. Without one: the app's own, as always. */
+function ofType(db: SupabaseClient, ws: string, type?: SendType) {
+  const q = db.from("email_messages").select(type ? `${SEND_COLUMNS}, log_type` : SEND_COLUMNS).eq("workspace_id", ws);
+  return !type ? q.eq("tx", true) : type === "all" ? q : q.eq("log_type", type);
+}
+
 /** One send's state, for GET /api/v1/emails/<id> and /api/v1/emails/sends/<id>. */
-export async function txStatus(db: SupabaseClient, ws: string, id: string) {
+export async function txStatus(db: SupabaseClient, ws: string, id: string, type?: SendType) {
   if (!isUuid(id)) return null;
-  const { data } = await db.from("email_messages").select(SEND_COLUMNS).eq("workspace_id", ws).eq("id", id).eq("tx", true).maybeSingle();
+  const { data } = await ofType(db, ws, type).eq("id", id).maybeSingle();
   if (!data) return null;
   const m = data as unknown as SendRow;
   const { data: ev } = await db.from("email_events").select("kind, at, copy:data->copy").eq("workspace_id", ws).eq("message_id", id).order("at").limit(SHORT);
@@ -397,11 +420,12 @@ export async function txStatus(db: SupabaseClient, ws: string, id: string) {
 }
 
 /** Sends, newest first: GET /api/v1/emails/sends. The cursor is the last send's time and id. */
-export async function txList(db: SupabaseClient, ws: string, f: { email?: string; to?: string; status?: string; since?: string; limit: number; cursor?: string }) {
-  let q = db.from("email_messages").select(SEND_COLUMNS).eq("workspace_id", ws).eq("tx", true);
+export async function txList(db: SupabaseClient, ws: string, f: { type?: SendType; email?: string; to?: string; status?: string; since?: string; tag?: { name: string; value: string }; limit: number; cursor?: string }) {
+  let q = ofType(db, ws, f.type);
   if (f.email) q = isUuid(f.email) ? q.eq("email_id", f.email) : q.eq("emails.slug", f.email.toLowerCase());
   if (f.to) q = q.eq("to_email", f.to.toLowerCase());
   if (f.since) q = q.gte("created_at", f.since);
+  if (f.tag) q = q.contains("tx_extra", { tags: [f.tag] });
   const statusFilter: Record<string, (x: typeof q) => typeof q> = {
     queued: (x) => x.eq("status", "queued"),
     sending: (x) => x.eq("status", "sending"),
@@ -409,12 +433,12 @@ export async function txList(db: SupabaseClient, ws: string, f: { email?: string
     delivered: (x) => x.eq("status", "delivered"),
     opened: (x) => x.not("first_open_at", "is", null),
     clicked: (x) => x.not("first_click_at", "is", null),
-    suppressed: (x) => x.eq("status", "skipped").in("skip_reason", ["suppressed", "erased"]),
+    suppressed: (x) => x.eq("status", "skipped").in("skip_reason", ["suppressed", "erased", "topic"]),
     canceled: (x) => x.eq("status", "skipped").eq("skip_reason", "canceled"),
     bounced: (x) => x.eq("status", "bounced"),
     complained: (x) => x.eq("status", "complained"),
     // As apiStatus names them: a send skipped for any reason of its own, such as a domain that isn't ready, is failed too.
-    failed: (x) => x.or("status.in.(failed,rejected),and(status.eq.skipped,or(skip_reason.is.null,skip_reason.not.in.(canceled,suppressed,erased)))"),
+    failed: (x) => x.or("status.in.(failed,rejected),and(status.eq.skipped,or(skip_reason.is.null,skip_reason.not.in.(canceled,suppressed,erased,topic)))"),
   };
   if (f.status && statusFilter[f.status]) q = statusFilter[f.status]!(q);
   const cur = f.cursor ? readCursor(f.cursor) : null;

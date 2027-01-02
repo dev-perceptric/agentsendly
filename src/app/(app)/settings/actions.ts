@@ -98,8 +98,8 @@ export async function withdrawInvite(id: string) {
 export async function saveMemberRole(userId: string, role: Role) {
   return manage((ctx) => setMemberRole(ctx, userId, role));
 }
-export async function removeMemberFrom(userId: string) {
-  return manage((ctx) => removeMember(ctx, userId));
+export async function removeMemberFrom(userId: string, revokeKeys = false) {
+  return manage((ctx) => removeMember(ctx, userId, revokeKeys === true));
 }
 
 /** Remove an app connected with OAuth (Claude, an MCP client). It stops working at once. */

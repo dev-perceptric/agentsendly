@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkError, domainTag, missingLine, recordsText, removeLine, sendingHost, usedBy, type DomainView } from "../src/mail/lib/email/domainWords.ts";
-import { dataState, dayLine, filledSample, LOG_STATES, maskCodes, monthLine, pct, readSample, resentLine, searchWhere, sendState, subjectOf, timeline, usageTone, whyNot, type TxSend } from "../src/mail/lib/emails/txWords.ts";
+import { dataState, dayLine, filledSample, LOG_STATES, maskCodes, monthLine, pct, readSample, resentLine, searchWhere, sendState, subjectOf, timeline, typeWord, likeOf, usageTone, whyNot, type TxSend } from "../src/mail/lib/emails/txWords.ts";
 
 const NOW = Date.parse("2026-12-22T12:00:00Z");
 const send = (v: Partial<TxSend> = {}): TxSend => ({
@@ -154,4 +154,11 @@ test("a failed send says why; a search takes its marks as typed", () => {
   assert.equal(whyNot(send({ status: "failed", error: "The address was refused" })), "The address was refused");
   assert.equal(searchWhere('a_1"', ["e1", "e2"]), String.raw`to_email.ilike."%a\\_1\"%",tx_extra->>subject.ilike."%a\\_1\"%",email_id.in.(e1,e2)`);
   assert.ok(!searchWhere("a", []).includes("email_id"));
+});
+
+test("a person's own choices are in a send's story, with the topic", () => {
+  const m = { id: "1", to_email: "a@x.com", status: "sent", skip_reason: null, error: null, created_at: "2026-12-01T10:00:00Z", send_after: null, sent_at: "2026-12-01T10:00:01Z", delivered_at: null, first_open_at: null, first_click_at: null, bot_open: false, complained_at: null, bounced: null, test: false, email_id: "e", vars: null, tx_extra: null };
+  const t = timeline(m, [{ id: 1, kind: "unsubscribed", data: { topic: "Offers" }, at: "2026-12-01T11:00:00Z" }, { id: 2, kind: "resubscribed", data: { topic: "Offers" }, at: "2026-12-01T11:01:00Z" }], Date.parse("2026-12-02T00:00:00Z"));
+  assert.deepEqual(t.slice(-2).map((x) => [x.label, x.note]), [["Unsubscribed", "Offers"], ["Subscribed again", "Offers"]]);
+  assert.deepEqual([typeWord("campaign"), typeWord("automation"), likeOf("50%_a")], ["Campaign", "Automation", "%50\\%\\_a%"]);
 });

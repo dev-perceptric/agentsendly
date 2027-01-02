@@ -83,7 +83,7 @@ export const post: PostFile = {
         ["Campaigns, lists and segments", "10k plan, $15 a month"],
       ],
       good: ["$5 less than Pro for up to 10,000 emails", "Newsletters share the same allowance", "People who don’t code can edit the emails"],
-      improve: ["Almost double Resend’s price at 50,000 emails", "Only 100 free emails a month", "No code libraries and no automations"],
+      improve: ["Almost double Resend’s price at 50,000 emails", "Only 100 free emails a month", "No code libraries, and automations only once you pay"],
       pick: "you send fewer than 10,000 emails a month, some of them newsletters, and someone outside engineering writes them.",
       skip: "you’re a developer with 50,000 emails to send and templates already in React. Stay with Resend.",
       wrap: "The saving is small on receipts alone and larger once a newsletter joins them.",

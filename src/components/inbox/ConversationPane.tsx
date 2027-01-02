@@ -146,7 +146,7 @@ export function ConversationPane({ sb, session, ws, id, navigate, team }: ViewPr
       {error || read.error ? <ErrorNote message={error || read.error} className="mx-4 mt-4 md:mx-6" /> : null}
       <Thread c={c} team={team} me={me} navigate={navigate} onFile={download} onOriginal={setOriginal} />
       <Composer key={id} sb={sb} session={session} ws={ws} id={id} to={to} from={talk.from_email} stop={blocked && c.blocked !== "unsubscribed" && to === talk.email ? `${to} is in Blocked, so it can't be written to.` : null} onDone={(left) => (inboxChanged(), left && navigate("inbox"))} />
-      {person && c.contact && audience.data ? <PersonSheet sb={sb} ws={ws.id} audience={audience.data} id={c.contact.id} onClose={() => setPerson(false)} /> : null}
+      {person && c.contact && audience.data ? <PersonSheet sb={sb} ws={ws.id} audience={audience.data} id={c.contact.id} onOpen={(send) => navigate("emails", `logs/${send}`)} onClose={() => setPerson(false)} /> : null}
       {original ? (
         <Modal title={original.subject || "No subject"} wide onClose={() => setOriginal(null)}>
           <p className="text-[13px] text-muted">Pictures from the web and links are off.</p>

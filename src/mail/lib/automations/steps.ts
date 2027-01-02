@@ -1,6 +1,7 @@
 // An automation's steps: their shapes, and changes to them. A fork (a wait for a click, if and else, a split) holds two
 // lists of steps, and the step after a list's last one is the step after its fork. The database runs the same shape
 // (mail.automation_flow in 006_automations.sql). Pure: every change returns a new body.
+import type { Goal } from "../campaigns/goal.ts";
 import type { Cond } from "../contacts/rules.ts";
 
 export type Trigger = { kind: "list"; list_id: string } | { kind: "event"; name: string } | { kind: "click"; url: string };
@@ -26,6 +27,10 @@ export type Body = {
   again: number | null;
   /** An event that takes people out early; "" for none. */
   stop_event: string;
+  /** What counts as worked. */
+  goal?: Goal;
+  /** What its emails are about: people who turned this topic off don't get them. */
+  topic?: string;
   steps: Step[];
 };
 export type PathName = "yes" | "no";

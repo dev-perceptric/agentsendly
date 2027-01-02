@@ -1,4 +1,4 @@
-// API keys for the REST API and the CLI. A key is "as_" and 40 random characters; a test key is "as_test_" and 35
+// API keys for the REST API, SMTP and MCP. A key is "as_" and 40 random characters; a test key is "as_test_" and 35
 // characters. Only its SHA-256 is stored.
 
 import { createHash, randomBytes } from "node:crypto";

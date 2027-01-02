@@ -8,7 +8,8 @@ import type { Ctx, Role } from "./session";
 import { record } from "./auditActor";
 
 // The people in a workspace and the invites waiting for them. Owners and admins manage both (checked by callers).
-export type Member = { userId: string; name: string; email: string; role: Role };
+/** `keys` is how many working API keys they made here. */
+export type Member = { userId: string; name: string; email: string; role: Role; keys: number };
 export type Invite = { id: string; email: string; role: Role; expiresAt: string; link: string | null };
 
 const INVITE_ROLES: Role[] = ["admin", "member"];
@@ -22,13 +23,15 @@ export async function listMembers(workspaceId: string): Promise<Member[]> {
   const db = adminClient();
   const { data, error } = await db.from("members").select("user_id, role").eq("workspace_id", workspaceId).order("created_at");
   if (error) throw new Error(error.message);
+  const { data: made, error: e2 } = await db.schema("mail").from("api_keys").select("created_by").eq("workspace_id", workspaceId).is("revoked_at", null);
+  if (e2) throw new Error(e2.message);
   // Each person's email and name from Supabase Auth, all at once instead of one after another.
   return Promise.all(
     (data ?? []).map(async (m) => {
       const { data: u } = await db.auth.admin.getUserById(m.user_id as string);
       const email = u.user?.email ?? "";
       const name = (u.user?.user_metadata?.name as string | undefined) || email.split("@")[0] || "Member";
-      return { userId: m.user_id as string, name, email, role: m.role as Role };
+      return { userId: m.user_id as string, name, email, role: m.role as Role, keys: (made ?? []).filter((k) => k.created_by === m.user_id).length };
     }),
   );
 }
@@ -108,14 +111,20 @@ export async function setMemberRole(ctx: Ctx, userId: string, role: Role) {
   await record({ workspaceId: ctx.workspaceId, action: "member.role_changed", target: await memberTarget(userId), meta: { from: cur, to: role } }, ctx);
 }
 
-export async function removeMember(ctx: Ctx, userId: string) {
+/** Takes someone out. Their API keys may run an app, so they keep working unless `revokeKeys` says otherwise. */
+export async function removeMember(ctx: Ctx, userId: string, revokeKeys = false) {
   if (userId === ctx.userId) throw new Error("You can't remove yourself");
   const role = await memberRow(ctx.workspaceId, userId);
   if (role === "owner") throw new Error("The owner can't be removed");
   const target = await memberTarget(userId);
+  // Keys first: if that fails, the person is still listed and it can be tried again.
+  if (revokeKeys) {
+    const { error: e } = await adminClient().schema("mail").from("api_keys").update({ revoked_at: new Date().toISOString() }).eq("workspace_id", ctx.workspaceId).eq("created_by", userId).is("revoked_at", null);
+    if (e) throw new Error(e.message);
+  }
   const { error } = await adminClient().from("members").delete().eq("workspace_id", ctx.workspaceId).eq("user_id", userId);
   if (error) throw new Error(error.message);
-  await record({ workspaceId: ctx.workspaceId, action: "member.removed", target, meta: { role } }, ctx);
+  await record({ workspaceId: ctx.workspaceId, action: "member.removed", target, meta: { role, ...(revokeKeys ? { keys_revoked: true } : {}) } }, ctx);
 }
 
 export type OpenInvite = { id: string; workspaceId: string; workspaceName: string; email: string; role: Role; inviter: string | null; state: "open" | "accepted" | "expired" };

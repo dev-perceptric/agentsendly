@@ -63,7 +63,7 @@ export const post: PostFile = {
         "AgentSendly handles the emails for apps and AI agents. You make each one on a visual canvas, and your app asks for them by name. For someone who doesn’t read code, that puts half of the work back in a place you can see.",
         "It’s careful by habit. A message with a missing value isn’t sent. A label on each request (an idempotency key) keeps a repeated one from going out twice within 24 hours. Addresses that bounce or complain are blocked for you. And when the month’s emails are used up, it stops instead of billing you.",
         "You can connect it in two ways. Your AI builder can write the web request from the [docs](/docs), using a key you store as a secret. Or an assistant such as Claude or Cursor can use the MCP server, where you sign in with your browser and never handle a key. You choose what each connection may do.",
-        "There are honest gaps. The free plan has 100 emails a month, so a live app will soon want the $15 plan. There are no automatic sequences, and because it’s a young company, your AI won’t know its API from memory. Always give it the docs.",
+        "There are honest gaps. The free plan has 100 emails a month, so a live app will soon want the $15 plan. Automatic sequences start on that plan too, and because it’s a young company, your AI won’t know its API from memory. Always give it the docs.",
       ],
       features: [
         ["Visual editor", "Free"],
@@ -76,7 +76,7 @@ export const post: PostFile = {
       good: ["No surprise bill is possible", "Refusals say what’s missing in plain words", "You can see and change every email yourself"],
       improve: ["Free is for building, with little left for real users", "AI tools need the docs pasted in", "Follow-up series have to be built in your app"],
       pick: "you’d like to feel safe while you learn, and a clear “no” is more welcome than a silent mistake.",
-      skip: "you want a tool that writes and runs whole email sequences for you. Sequenzy and Loops both do.",
+      skip: "you want sequences on a free plan, or AI that writes the whole series for you. Look at Loops for the first and Sequenzy for the second.",
       wrap: "AgentSendly is a patient choice for a first app, with limits you’ll notice and mistakes you won’t have to apologize for.",
     },
     {

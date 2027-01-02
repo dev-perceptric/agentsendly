@@ -213,11 +213,11 @@ export const post: PostFile = {
       features: [
         ["SMTP on port 465, 100 emails a month", "Free"],
         ["Search every email by address", "Free"],
-        ["Unlimited domains and teammates", "Free"],
+        ["Unlimited teammates, up to 20 domains", "Free"],
         ["Visual editor for emails sent by API", "Free"],
         ["10,000 emails", "10k plan, $15 a month"],
       ],
-      good: ["No limit on teammates or domains", "Easy to look up one person’s email", "Bounced addresses blocked automatically"],
+      good: ["Unlimited teammates and up to 20 domains", "Easy to look up one person’s email", "Bounced addresses blocked automatically"],
       improve: ["The smallest monthly allowance here", "Works on port 465 only", "Pictures inside an SMTP email must be links"],
       pick: "you have a small internal app, and several people need to check what was sent.",
       skip: "you need free email for a public site. Brevo offers more in one day than this does in two months.",

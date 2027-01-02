@@ -12,7 +12,7 @@ import { Icon } from "./parts";
 // engines and people without JavaScript have them too (/features lists them all).
 
 type Open = "features" | "menu" | null;
-const LINKS: [href: string, name: string][] = [["#how", "How it works"], ["#agents", "Agents"], ["#developers", "Developers"], ["/docs", "Docs"], ["#pricing", "Pricing"], ["#faq", "FAQ"]];
+const LINKS: [href: string, name: string][] = [["#how", "How it works"], ["#agents", "Agents"], ["#developers", "Developers"], ["/docs", "Docs"], ["/pricing", "Pricing"], ["#faq", "FAQ"]];
 /** The panel's columns: Audience and AI are short, so they share one. */
 const COLUMNS: Group[][] = [["Email"], ["Audience", "AI"], ["Platform"]];
 const lineOf = (g: Group) => GROUPS.find((x) => x.name === g)!.line;

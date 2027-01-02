@@ -1,5 +1,6 @@
 // What an automation says about itself, and what's left to do before it goes live: the same list on its page and on the
 // server. The database checks the parts that must never be missed again (mail.automation_check). Pure.
+import { goalGap } from "../campaigns/goal.ts";
 import { unknownFields } from "../campaigns/ready.ts";
 import { ruleGap, ruleWords } from "../contacts/rules.ts";
 import { emailText } from "../design/email/compile.ts";
@@ -21,7 +22,7 @@ export type AutoEmail = {
   domain_ready: boolean;
 };
 type Named = { id: string; name: string };
-export type Names = { lists: Named[]; webhooks: { id: string; name: string; active: boolean }[]; /** The contacts' own fields. */ fields: string[] };
+export type Names = { lists: Named[]; webhooks: { id: string; name: string; active: boolean }[]; /** The contacts' own fields. */ fields: string[]; topics?: Named[] };
 
 export const EVENT_NAME = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,59}$/;
 export const STEP_NAME: Record<StepKind, string> = { email: "Send an email", wait: "Wait", click: "Wait for a click", branch: "If/else", split: "A/B split", list: "Change a list", webhook: "Send a webhook", end: "End" };
@@ -73,15 +74,16 @@ const whole = (x: unknown, from: number, to: number) => Number.isInteger(x) && (
 const PER_DAY = { minutes: 1440, hours: 24, days: 1 } as const;
 const YEAR = 365;
 
-export function triggerGap(b: Body, names: Pick<Names, "lists">): string {
+export function triggerGap(b: Body, names: Pick<Names, "lists" | "topics">): string {
   const t = b.trigger;
   if (t.kind === "list" && !t.list_id) return "Pick a list";
   if (t.kind === "list" && !nameOf(t.list_id, names.lists)) return "This list was deleted";
   if (t.kind === "event" && !t.name) return "Name the event";
   if (t.kind === "event" && !EVENT_NAME.test(t.name)) return "Use letters, digits, dots, dashes and underscores in the event's name";
   if (b.stop_event && !EVENT_NAME.test(b.stop_event)) return "Check the event that ends it early";
+  if (b.topic && names.topics && !nameOf(b.topic, names.topics)) return "This topic was deleted";
   if (b.again !== null && !whole(b.again, 1, YEAR)) return "People can start again after 1 to 365 days";
-  return "";
+  return goalGap(b.goal);
 }
 /** What an email still needs. `own` are the fields its {{names}} may use besides a contact's own. */
 export function emailGap(e: AutoEmail | undefined, own: string[]): string {
@@ -151,6 +153,6 @@ export function changedSince(a: { draft: unknown; live_body: unknown; live_revs:
 /** The same text for the same value, whatever order its keys came in: the database sorts them. */
 function stable(v: unknown): string {
   if (Array.isArray(v)) return `[${v.map(stable).join()}]`;
-  if (v && typeof v === "object") return `{${Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => `${JSON.stringify(k)}:${stable(x)}`).join()}}`;
+  if (v && typeof v === "object") return `{${Object.entries(v).filter(([, x]) => x !== undefined).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => `${JSON.stringify(k)}:${stable(x)}`).join()}}`;
   return JSON.stringify(v) ?? "null";
 }

@@ -39,6 +39,20 @@ export function stringToSign(m: SnsMessage): string {
     .join("");
 }
 
+/**
+ * The route's answer when a message can't be taken, or null when it's genuine. A certificate that can't be fetched is our
+ * trouble: 503, so SNS sends the event again. It gives up at once on a 4xx.
+ */
+export async function refuseSns(m: SnsMessage, topicArn: string, getCert?: CertFetch): Promise<Response | null> {
+  try {
+    const bad = await checkSns(m, topicArn, getCert);
+    return bad ? Response.json({ error: bad }, { status: 403 }) : null;
+  } catch (e) {
+    console.error("sns: couldn't check a signature:", (e as Error).message);
+    return Response.json({ error: "Couldn't check the signature. Try again." }, { status: 503, headers: { "retry-after": "30" } });
+  }
+}
+
 /** Null when the message is genuine and from our topic; otherwise why it was refused. */
 export async function checkSns(m: SnsMessage, topicArn: string, getCert: CertFetch = fetchCert): Promise<string | null> {
   if (!m || typeof m !== "object" || typeof m.Signature !== "string" || typeof m.MessageId !== "string") return "Not an SNS message";

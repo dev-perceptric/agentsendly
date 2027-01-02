@@ -4,11 +4,15 @@ import { useState } from "react";
 import { MultiSelect } from "../Select";
 import { Button, ErrorNote, Field, Input, Loading, Segmented, TextArea } from "../ui";
 import { errorText, must, useDebounced, type ViewProps } from "@/mail/components/app/ui";
+import { byWords, hoursWords, NEW_TEST, SHARES, WAITS, type Ab, type AbBy } from "@/mail/lib/campaigns/ab";
+import { goalGap, NEW_GOAL, type Goal } from "@/mail/lib/campaigns/goal";
 import { people, type Audience, type Part, type PartKey, type Setup } from "@/mail/lib/campaigns/ready";
 import { useSendingDomains } from "@/mail/components/app/emails/tx/shared";
 import { useInboxOn } from "../inbox/shared";
 import { Select } from "../Select";
-import type { Overview } from "../audience/shared";
+import { useSeenEvents } from "../automations/shared";
+import { GoalFields } from "../goals/GoalFields";
+import { useTopics, type Overview } from "../audience/shared";
 import { campaignsChanged, usePreview, type Campaign } from "./shared";
 
 // A draft's settings, one ruled row for each part: a square that fills when it's done, what it's set to, and its form
@@ -29,10 +33,10 @@ export function Parts({ parts, open, onOpen, ...rest }: Omit<Shared, "close"> & 
         return (
           <li key={x.key} className={on ? "dash-l bg-panel" : ""}>
             <button type="button" aria-expanded={x.key === "design" ? undefined : on} onClick={press} className="grid w-full grid-cols-[10px_1fr_auto] items-start gap-x-3 px-4 py-4 text-left transition-colors hover:bg-hover sm:grid-cols-[10px_110px_1fr_auto] md:pl-6">
-              <span aria-hidden className={`mt-1.5 size-2.5 ${x.ok ? "bg-ink" : "border border-line-strong"}`} />
+              <span aria-hidden className={`mt-1.5 size-2.5 ${x.ok && (!x.optional || x.value) ? "bg-ink" : "border border-line-strong"}`} />
               <span className="text-[14px] text-muted">
                 {x.label}
-                <span className="sr-only">{x.ok ? ", done" : ", not done"}</span>
+                <span className="sr-only">{x.optional && !x.value ? ", optional" : x.ok ? ", done" : ", not done"}</span>
               </span>
               <span className="col-start-2 row-start-2 min-w-0 sm:col-start-3 sm:row-start-1">
                 {x.value ? <span className="block text-[14px] wrap-anywhere text-ink">{x.value}</span> : null}
@@ -42,7 +46,7 @@ export function Parts({ parts, open, onOpen, ...rest }: Omit<Shared, "close"> & 
             </button>
             {on ? (
               <div className="px-4 pt-1 pb-5 sm:pl-[148px] md:pr-6 md:pl-[156px]">
-                {x.key === "to" ? <ToForm {...p} /> : x.key === "subject" ? <SubjectForm {...p} /> : x.key === "from" ? <FromForm {...p} /> : <AddressForm {...p} />}
+                {x.key === "to" ? <ToForm {...p} /> : x.key === "subject" ? <SubjectForm {...p} /> : x.key === "from" ? <FromForm {...p} /> : x.key === "goal" ? <GoalForm {...p} /> : x.key === "test" ? <AbForm {...p} /> : <AddressForm {...p} />}
               </div>
             ) : null}
           </li>
@@ -102,8 +106,10 @@ function ToForm(p: Shared) {
   const [who, setWho] = useState<"everyone" | "some">(a.everyone || (!a.lists?.length && !a.segments?.length && !options.length) ? "everyone" : "some");
   const [yes, setYes] = useState([...(a.lists ?? []).map((x) => L + x), ...(a.segments ?? []).map((x) => S + x)].filter(has));
   const [no, setNo] = useState([...(a.not_lists ?? []).map((x) => L + x), ...(a.not_segments ?? []).map((x) => S + x)].filter(has));
+  const topics = useTopics(p.sb, p.ws.id).data ?? [];
+  const [topic, setTopic] = useState(a.topic ?? "");
   const pick = (xs: string[], k: string) => xs.filter((x) => x.startsWith(k)).map((x) => x.slice(k.length));
-  const next: Audience = { ...(who === "everyone" ? { everyone: true } : { lists: pick(yes, L), segments: pick(yes, S) }), not_lists: pick(no, L), not_segments: pick(no, S) };
+  const next: Audience = { ...(who === "everyone" ? { everyone: true } : { lists: pick(yes, L), segments: pick(yes, S) }), not_lists: pick(no, L), not_segments: pick(no, S), ...(topic ? { topic } : {}) };
   const settled = useDebounced(JSON.stringify(next));
   const count = usePreview(p.sb, p.ws.id, JSON.parse(settled) as Audience);
   const s = useSave(p.close);
@@ -128,6 +134,11 @@ function ToForm(p: Shared) {
           <MultiSelect values={no} options={options} onChange={setNo} noun={["pick", "picks"]} ariaLabel="Leave out" placeholder="Nobody" />
         </Field>
       ) : null}
+      {topics.length || topic ? (
+        <Field label="Topic">
+          <TopicSelect value={topic} topics={topics} onChange={setTopic} />
+        </Field>
+      ) : null}
       <p aria-live="polite" className="font-mono text-[13px] text-muted tabular-nums">
         {count.error || (count.data ? `${people(count.data.people)}${count.data.skipped ? `, ${count.data.skipped.toLocaleString("en-US")} blocked and left out` : ""}` : "Counting…")}
       </p>
@@ -138,6 +149,12 @@ function ToForm(p: Shared) {
       </Foot>
     </div>
   );
+}
+
+/** What an email is about. People who turned a topic off don't get what's about it. */
+export function TopicSelect({ value, topics, onChange }: { value: string; topics: { id: string; name: string }[]; onChange: (id: string) => void }) {
+  const gone = value && !topics.some((t) => t.id === value);
+  return <Select value={value} options={[{ value: "", label: "No topic" }, ...topics.map((t) => ({ value: t.id, label: t.name })), ...(gone ? [{ value, label: "A deleted topic" }] : [])]} onChange={onChange} ariaLabel="Topic" className="w-full" />;
 }
 
 export function SubjectForm(p: EmailForm) {
@@ -161,6 +178,91 @@ export function SubjectForm(p: EmailForm) {
       </Field>
       <Foot {...s} disabled={!subject.trim()} onSave={go} close={p.close} />
     </form>
+  );
+}
+
+function GoalForm(p: Shared) {
+  const seen = useSeenEvents(p.sb, p.ws.id);
+  const [goal, setGoal] = useState<Goal>(p.c.goal ?? NEW_GOAL);
+  const s = useSave(p.close);
+  return (
+    <div className="flex max-w-lg flex-col gap-4">
+      <GoalFields goal={goal} seen={seen.data ?? []} onChange={setGoal} />
+      <p className="text-[13px] text-muted">Each person counts once.</p>
+      <Foot {...s} disabled={!!goalGap(goal)} onSave={() => void s.save(put(p, { goal }))} close={p.close}>
+        {p.c.goal ? (
+          <Button variant="plain" className="ml-auto" disabled={s.busy} onClick={() => void s.save(put(p, { goal: null }))}>
+            Remove goal
+          </Button>
+        ) : null}
+      </Foot>
+    </div>
+  );
+}
+
+type Split = "off" | Ab["split"];
+/** Version B's subject and design, and how the audience is split. Version B is made when this is first saved. */
+function AbForm(p: Shared) {
+  const { c, sb, ws } = p;
+  const was = c.b ? c.ab : null;
+  const [split, setSplit] = useState<Split>(was?.split ?? "test");
+  const [rule, setRule] = useState<Extract<Ab, { split: "test" }>>(was?.split === "test" ? was : NEW_TEST);
+  const [subject, setSubject] = useState(c.b?.subject ?? c.subject);
+  const [preheader, setPreheader] = useState(c.b?.preheader ?? c.preheader ?? "");
+  const s = useSave(p.close);
+  const go = (design = false) =>
+    void s.save(async () => {
+      const b = must(await sb.rpc("campaign_ab", { p_ws: ws.id, p_id: c.id, p_ab: split === "off" ? null : split === "half" ? { split } : rule })) as string | null;
+      if (b) must(await sb.rpc("campaign_save", { p_ws: ws.id, p_id: b, p_values: { subject, preheader } }));
+      if (design) p.navigate("campaigns", `${c.id}/design`, "version=b");
+    });
+  const bys = (["opens", "clicks", "goal"] as AbBy[]).map((value) => ({ value, label: byWords[value], disabled: value === "goal" && !c.goal }));
+  const nums = (xs: number[], now: number) => [...new Set([...xs, now])].sort((a, b) => a - b);
+  return (
+    <div className="flex max-w-lg flex-col gap-4">
+      <Segmented
+        label="A/B test"
+        value={split}
+        onChange={setSplit}
+        options={[
+          { value: "test", label: "Test, then the winner" },
+          { value: "half", label: "Half and half" },
+          ...(was ? [{ value: "off" as const, label: "Off" }] : []),
+        ]}
+      />
+      {split === "off" ? (
+        <p className="text-[14px] text-muted">Version B is deleted, and everyone gets version A.</p>
+      ) : (
+        <>
+          <Field label="Version B's subject">
+            <Input value={subject} maxLength={300} onChange={(e) => setSubject(e.target.value)} aria-label="Version B's subject" />
+          </Field>
+          <Field label="Version B's preview text">
+            <Input value={preheader} maxLength={200} onChange={(e) => setPreheader(e.target.value)} aria-label="Version B's preview text" />
+          </Field>
+          {split === "test" ? (
+            <div className="grid gap-4 sm:grid-cols-[5.5rem_1fr_1.4fr]">
+              <Field label="Test on">
+                <Select value={rule.share} options={nums(SHARES, rule.share).map((value) => ({ value, label: `${value}%` }))} onChange={(share) => setRule({ ...rule, share })} ariaLabel="Test on" className="w-full" />
+              </Field>
+              <Field label="Wait">
+                <Select value={rule.hours} options={nums(WAITS, rule.hours).map((value) => ({ value, label: hoursWords(value) }))} onChange={(hours) => setRule({ ...rule, hours })} ariaLabel="Wait" className="w-full" />
+              </Field>
+              <Field label="The winner has">
+                <Select value={rule.by} options={bys} onChange={(by) => setRule({ ...rule, by })} ariaLabel="The winner has" className="w-full" />
+              </Field>
+            </div>
+          ) : null}
+        </>
+      )}
+      <Foot {...s} disabled={split !== "off" && !subject.trim()} onSave={() => go()} close={p.close}>
+        {split === "off" ? null : (
+          <Button variant="plain" className="ml-auto" disabled={s.busy || !subject.trim()} onClick={() => go(true)}>
+            Save and design B
+          </Button>
+        )}
+      </Foot>
+    </div>
   );
 }
 

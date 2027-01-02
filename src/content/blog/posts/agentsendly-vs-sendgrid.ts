@@ -62,13 +62,13 @@ export const post: PostFile = {
       like: "Everyone can have a login, on the free plan and every plan above it",
       body: [
         "AgentSendly covers the core of what a small product needs: templates on a visual canvas, an API and SMTP for sending, a searchable record of what happened and webhooks to tell your app. There’s very little menu to get lost in, which people coming from SendGrid’s console may enjoy.",
-        "Its plans are unusually plain. The free plan and the $59 plan have the same editor, API, unlimited domains and unlimited teammates, so you never pay to add a colleague. Campaigns are the one exception, starting with the first paid plan. On SendGrid, a third person on the account means a jump from $19.95 to $89.95.",
+        "Its plans are unusually plain. The free plan and the $59 plan have the same editor, API, 20 domains and unlimited teammates, so you never pay to add a colleague. Campaigns and automations are the exceptions, starting with the first paid plan. On SendGrid, a third person on the account means a jump from $19.95 to $89.95.",
         "For AI agents, it does something SendGrid’s own server doesn’t. An assistant in Claude, ChatGPT or Cursor can send a template or check whether an email arrived, using a key whose permissions you picked. A test key goes through the motions without emailing customers, so you can watch how an agent behaves first.",
         "Its limits are clear as well. There’s no dedicated IP, no phone support and no code library. Automations are there, but they’re younger and simpler than SendGrid’s. New workspaces start at 1,000 emails a day and double weekly, so it won’t absorb a 50,000-email launch in its first week. A newer company also can’t show you years of reliability, and you should weigh that for critical mail.",
       ],
       features: [
         ["Visual editor, templates and custom HTML", "Free"],
-        ["Unlimited teammates and domains", "Free"],
+        ["Unlimited teammates, up to 20 domains", "Free"],
         ["Scoped keys and an MCP server that sends", "Free"],
         ["Search by address, with the status of each email", "Free"],
         ["API request logs for 30 days", "Free"],

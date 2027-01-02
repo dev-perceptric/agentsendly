@@ -97,7 +97,7 @@ export const post: PostFile = {
         "For receipts, codes and notices, the export itself is often the problem. Someone edits a template, someone else copies the HTML into the code, and a third person deploys it. AgentSendly removes those steps, because the template lives in the service that sends it.",
         "You design it on a canvas or start from a ready template, and mark the changing parts as `{{name}}` or `{{total}}`. If a value is missing at send time, the email is refused, so an untested template can’t greet a customer with an empty space. HTML that an assistant wrote can be sent as well, with one condition: it goes out exactly as given, so your code has to fill in the details first. For something you’ll reuse, take the assistant’s text and layout ideas and build them on the canvas.",
         "Assistants can use your finished templates too. Over MCP they see which emails exist and what data each one needs. In practice, a template you’ve made once becomes something your app, your colleague and your AI can all send in exactly the same form.",
-        "It’s the wrong choice if the template has to end up in another marketing platform, because the editor is there to feed its own sending. The free plan is full-featured and small at 100 emails a month. Paid plans start at $15 for 10,000. There’s no SDK, and it doesn’t offer automations.",
+        "It’s the wrong choice if the template has to end up in another marketing platform, because the editor is there to feed its own sending. The free plan is full-featured and small at 100 emails a month. Paid plans start at $15 for 10,000. There’s no SDK, and automations wait until you pay.",
       ],
       features: [
         ["Canvas editor and ready templates", "Free"],
@@ -108,7 +108,7 @@ export const post: PostFile = {
         ["10,000 emails and campaigns", "10k plan, $15 a month"],
       ],
       good: ["No copying HTML into your code", "Catches missing details for you", "Anyone on the team can edit"],
-      improve: ["Not made for exporting to other platforms", "HTML sent with a call can’t use the checked placeholders", "100 free emails a month", "No multi-step flows"],
+      improve: ["Not made for exporting to other platforms", "HTML sent with a call can’t use the checked placeholders", "100 free emails a month", "Multi-step flows need a paid plan"],
       pick: "you need templates for a product and want an edit to reach customers without a release.",
       skip: "you make newsletters for Mailchimp or HubSpot. Stripo and RGE Studio export there.",
       wrap: "For app emails, it turns a template from a file into something alive that your team can look after.",

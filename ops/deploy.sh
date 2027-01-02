@@ -21,10 +21,11 @@ sys.exit(0 if runs == {"test": "success", "build": "success"} else 1)' || exit 0
 
 room || die "not enough free memory to build right now; trying again in 5 minutes"
 # A backup first: a new version may change the database.
-"$SRC/ops/backup.sh" || die "the backup didn't work, so nothing was changed"
+"$SRC/ops/backup.sh" local || die "the backup didn't work, so nothing was changed"
 git -C "$SRC" reset -q --hard "$want"
 # From the new version's own files.
 if ! bash -c '. "$1"; release' _ "$SRC/ops/lib.sh"; then
   echo "$want" > "$DIR/failed"
+  sql -c "select mail.ops_fail('deploy', 'Update ${want:0:7}', 'not live')" >/dev/null 2>&1 || true
   die "${want:0:7} isn't live"
 fi

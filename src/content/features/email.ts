@@ -27,13 +27,16 @@ export const EMAIL: Feature[] = [
     facts: {
       title: "Good to know before you start",
       text: "Campaigns need a little more setup than a receipt, mostly because the law and the big inboxes ask for it.",
-      rows: [["Plan", "Any paid plan"], ["What you need", "A verified domain and a postal address"], ["Unsubscribe link", "In every campaign"], ["Schedule ahead", "Up to 30 days"], ["What it uses", "1 email for each person"], ["A new sender’s first day", "1,000, then double each week"]],
+      rows: [["Plan", "Any paid plan"], ["What you need", "A verified domain and a postal address"], ["Unsubscribe link", "In every campaign"], ["Schedule ahead", "Up to 30 days"], ["What it uses", "1 email for each person"], ["A goal counts for", "1 to 90 days after the email"], ["A new sender’s first day", "1,000, then double each week"]],
     },
     faq: [
-      ["Can I try campaigns on the Free plan?", "You can build one and send tests to people in your workspace. Sending to your contacts needs a paid plan."],
+      ["Can I try campaigns on the Free plan?", "You can build one, and once your domain is verified you can send tests to people in your workspace. Sending to your contacts needs a paid plan."],
       ["Why do I have to add a postal address?", "Laws in many countries, including CAN-SPAM in the United States, ask for one in marketing email. You add it once and it goes in each campaign."],
       ["Can I send to a list I bought?", "No. People on a bought list never asked to hear from you, so many of them report the email as spam, and that hurts how well your other emails arrive. Importing one is refused."],
-      ["Can I run an A/B test?", "In an automation, yes. For a campaign, you can send to one segment first, see how it does, and then send a second version to the rest."],
+      ["Can I run an A/B test?", "Yes. Write two subjects or two designs and send both to 5 to 50% of your people. After the time you pick, the one with more opens, more clicks or more people reaching your goal goes to everyone else. You can also split it half and half. Nobody gets both."],
+      ["Can I see who bought something after it?", "Yes, when your app sends an event for it. Name that event as the campaign’s goal, and the results show how many people reached it and what their orders add up to."],
+      ["Can people choose what they get?", "Yes. Make topics in Audience, like Product news or Offers, and pick one for a campaign or an automation. The unsubscribe page lists them, so someone can turn one off and keep the rest."],
+      ["What if someone unsubscribes by mistake?", "The page they land on has an Undo button, and the link in the email lets them come back later. It has to be them: no import, API call or teammate can sign them up again."],
     ],
     related: ["segments", "email-editor", "analytics"],
   },
@@ -69,7 +72,7 @@ export const EMAIL: Feature[] = [
     faq: [
       ["What happens to people already on my list?", "They stay as they are. An automation starts for people who join after it goes live, so an old list won’t suddenly get a welcome email."],
       ["Can someone get the same series twice?", "Only if you allow it. By default, a person goes through once. For things that can happen again, like a failed payment, you can let them back in after a number of days."],
-      ["Can I test two versions?", "Yes. An A/B split sends part of your people one way and the rest the other. Then you can compare how each email did and keep the one you like."],
+      ["Can I test two versions?", "Yes. An A/B split sends part of your people one way and the rest the other. Add a goal, like a paid order, and each path shows how many people reached it."],
       ["Does it send texts or push messages?", "No, it’s for email. A webhook step can tell your own app when someone reaches a point, and your app can take it from there."],
     ],
     docs: "events",
@@ -173,11 +176,12 @@ export const EMAIL: Feature[] = [
     facts: {
       title: "What it does today",
       text: "The Inbox is for answers to emails you send with AgentSendly. New emails that people write to your own address still go to the mailbox you have now.",
-      rows: [["Plan", "Every plan"], ["What it uses", "1 email for each answer you send"], ["Files they send", "Yes, up to 40 MB an email"], ["Files you send", "Not yet, so share a link"], ["Replies in one conversation", "Up to 500"], ["Out-of-office notes", "Never open a conversation"], ["Live chat", "No, it’s for email"]],
+      rows: [["Plan", "Every plan"], ["What it uses", "1 email for each answer you send"], ["Files they send", "Yes, up to 40 MB an email"], ["Files you send", "Not yet, so share a link"], ["Replies in one conversation", "Up to 500"], ["Out-of-office notes", "Never open a conversation"], ["Email when someone answers", "Yes, grouped and at most every 15 minutes"], ["Live chat", "No, it’s for email"]],
     },
     faq: [
       ["Do people see that we use a shared inbox?", "They see an answer from the address your first email came from. If they look closely at where their reply goes, they’ll find an address on our domain, which is how it gets back to you."],
       ["What happens if I turn it off?", "Your conversations stay. New campaigns and automations send answers to your reply address again, and answers to emails that already went out still come in."],
+      ["How do I know someone wrote back?", "We email whoever looks after the conversation, or the workspace’s owners when nobody does yet. Each person picks which ones they want in the Inbox menu."],
       ["Can I connect Gmail or Outlook?", "Not today. If your team is happy in a mailbox you already have, set it as the reply address and answers will go straight there."],
       ["Does it write answers for me?", "No, the words are yours. That can feel slower on a busy day, and it helps people feel that someone read what they wrote."],
     ],

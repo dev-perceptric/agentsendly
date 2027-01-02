@@ -42,6 +42,14 @@ export const useConversation = (sb: SupabaseClient, ws: string, id: string) => u
 export const useTeam = (sb: SupabaseClient, ws: string) => useQuery(`inbox_team:${ws}`, async () => must(await sb.rpc("workspace_people", { p_ws: ws })) as Mate[]);
 /** Whether answers to campaigns and automations come to the Inbox. */
 export const useInboxOn = (sb: SupabaseClient, ws: string) => useQuery(`inbox_on:${ws}`, async () => ({ on: !!(must(await sb.from("send_settings").select("inbox_on").eq("workspace_id", ws).maybeSingle()) as { inbox_on: boolean } | null)?.inbox_on }));
+/** Which new answers this person gets an email about. */
+export type Wants = "all" | "mine" | "none";
+export const WANTS: { value: Wants; label: string; said: string }[] = [
+  { value: "all", label: "Email me new answers", said: "You'll get an email when someone answers" },
+  { value: "mine", label: "Email me only mine", said: "You'll get an email about your own conversations" },
+  { value: "none", label: "Don't email me", said: "No more emails about new answers" },
+];
+export const useInboxNotify = (sb: SupabaseClient, ws: string) => useQuery(`inbox_notify:${ws}`, async () => ({ wants: must(await sb.rpc("inbox_notify_get", { p_ws: ws })) as Wants | null }));
 /** After anything changes, the list and the open conversation read again. */
 export const inboxChanged = () => invalidate((k) => k.startsWith("inbox_"));
 

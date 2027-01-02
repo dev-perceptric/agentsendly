@@ -183,7 +183,7 @@ export const post: PostFile = {
         "AgentSendly is for organizations with software of their own, such as a donor portal, a shift planner or a grant application form. It sends the automatic emails from that system, and a developer is needed to connect it.",
         "Receipts are where its checks matter. A donation receipt needs the right name, amount and date. If one of those is missing, the email is refused and flagged so somebody can fix it, and the donor never sees the gap. Every teammate can open the visual editor, with no limit on seats, so a new treasurer can update the wording in January.",
         "It also suits teams that use an AI assistant for admin work. Connected over MCP, Claude or ChatGPT can check whether a donor’s receipt was delivered. You decide what the assistant’s key can do, so it can be kept from sending anything.",
-        "On price, MailerSend is cheaper for nonprofits. AgentSendly publishes no discount and costs $15 a month for 10,000 emails after a free 100, against $4.90 for 5,000 there. Campaigns to supporters are possible from the $15 plan, but there are no sign-up forms or automated series, so your newsletter will be happier in MailerLite.",
+        "On price, MailerSend is cheaper for nonprofits. AgentSendly publishes no discount and costs $15 a month for 10,000 emails after a free 100, against $4.90 for 5,000 there. Campaigns to supporters are possible from the $15 plan, and so are automated series, but there are no sign-up forms, so your newsletter will be happier in MailerLite.",
       ],
       features: [
         ["Visual editor for receipts", "Free"],

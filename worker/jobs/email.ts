@@ -1,7 +1,7 @@
 // The jobs that send email and look after sending domains.
 //   send: one workspace at a time. Each second it claims up to the workspace's rate and hands them to Amazon SES one by
 //         one, or to Resend in one batch call (src/mail/lib/email/senders.ts picks), then records each answer. Runs
-//         about 50 seconds, then queues the next round if more wait. A rate limit ends the round and the rest go back
+//         about 50 seconds, or until another workspace waits for a free loop, then queues the next round if more wait. A rate limit ends the round and the rest go back
 //         in line without using a try.
 //   campaign_send: the same for a workspace's automations and campaigns, in the bulk lane, on its own so they never hold back a receipt.
 //   domain_check: makes the domain's SES identity and MAIL FROM and checks every DNS record; or does it on Resend, when
@@ -23,7 +23,7 @@ const LATER_S = 60;
 const NOT_SET = "Sending isn't set up on the worker (AWS_ACCESS_KEY_ID, or RESEND_API_KEY).";
 
 export type { Sender };
-export type SendOpts = { sender: Sender | null; base: string; secret?: string; /** Where answers come in (REPLY_DOMAIN). */ replyDomain?: string; roundMs?: number; sleep?: (ms: number) => Promise<void> };
+export type SendOpts = { sender: Sender | null; base: string; secret?: string; /** Where answers come in (REPLY_DOMAIN). */ replyDomain?: string; roundMs?: number; /** Stop after a second when another workspace waits for a loop. */ takeTurns?: boolean; sleep?: (ms: number) => Promise<void> };
 
 type Result = { id: string; outcome: Outcome; providerId: string | null; error: string | null; delayS?: number };
 
@@ -92,6 +92,9 @@ async function sendClaimed(rpc: Rpc, sender: Sender, o: SendOpts, batch: Claimed
   return later ? (later.delayS ?? LATER_S) : null;
 }
 
+/** Whether to give up the loop: another workspace's job is ready and nobody takes it. When that can't be read, no. */
+const othersWait = (rpc: Rpc, kind: string, ws: string) => call<boolean>(rpc, "jobs_waiting", { p_kind: kind, p_ws: ws }).catch(() => false);
+
 export const send =
   (rpc: Rpc, o: SendOpts): Handler =>
   async (job, signal) => {
@@ -102,11 +105,11 @@ export const send =
     const sleep = o.sleep ?? ((ms: number) => sleepFor(ms));
     const until = Date.now() + (o.roundMs ?? 50_000);
     let limit = 14;
+    let yieldNow = false;
     while (!signal.aborted) {
-      if (Date.now() >= until) {
-        // The rest of a long send in the bulk lane, a moment later; a new message for the workspace (enqueue_job
-        // from the database) joins this job and takes it back to the normal lane.
-        await call(rpc, "enqueue_job", { p_workspace: ws, p_kind: "send", p_key: ws, p_payload: { lane: "bulk" }, p_delay_s: 1, p_max_attempts: 3 });
+      if (yieldNow || Date.now() >= until) {
+        // The rest goes to the back of the line, so workspaces take turns.
+        await call(rpc, "enqueue_job", { p_workspace: ws, p_kind: "send", p_key: ws, p_payload: {}, p_delay_s: 0, p_max_attempts: 3 });
         return;
       }
       const started = Date.now();
@@ -121,12 +124,13 @@ export const send =
       }
       const wait = 1000 - (Date.now() - started);
       if (wait > 0) await sleep(wait);
+      yieldNow = !!o.takeTurns && (await othersWait(rpc, "send", ws));
     }
   };
 
 /**
- * A workspace's automations (006_automations.sql) and campaigns (005_campaigns.sql), always in the bulk lane, so receipts
- * go first. Each time round, one step of each (move people on; start what's due, queue the next few thousand people,
+ * A workspace's automations (006_automations.sql) and campaigns (005_campaigns.sql), in a queue of their own (worker/index.ts),
+ * so receipts go first. Each time round, one step of each (move people on; start what's due, queue the next few thousand people,
  * finish) and one second's worth of emails, the automations' before any campaign's.
  */
 export const campaignSend =
@@ -139,8 +143,9 @@ export const campaignSend =
     const until = Date.now() + (o.roundMs ?? 50_000);
     const again = (s: number) => call(rpc, "enqueue_job", { p_workspace: ws, p_kind: "campaign_send", p_key: ws, p_payload: { lane: "bulk" }, p_delay_s: s, p_max_attempts: 3 });
     let limit = 14;
+    let yieldNow = false;
     while (!signal.aborted) {
-      if (Date.now() >= until) return void (await again(1));
+      if (yieldNow || Date.now() >= until) return void (await again(0));
       const started = Date.now();
       const p = { p_ws: ws, p_limit: Math.min(limit, 100) };
       const moving = await call<boolean>(rpc, "automations_step", { p_ws: ws });
@@ -157,6 +162,7 @@ export const campaignSend =
       if (later !== null) return void (await again(later));
       const wait = 1000 - (Date.now() - started);
       if (wait > 0) await sleep(wait);
+      yieldNow = !!o.takeTurns && (await othersWait(rpc, "campaign_send", ws));
     }
   };
 

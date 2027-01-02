@@ -1,3 +1,4 @@
+import { textLimited } from "@/mail/lib/readLimited";
 import { readSystem } from "@/mail/lib/design/model";
 import { cleanTokens } from "@/mail/lib/design/tokens";
 import { requireUser, roleIn } from "@/mail/lib/serverAuth";
@@ -13,8 +14,8 @@ const MAX = 400_000;
 export async function POST(request: Request) {
   const auth = await requireUser(request);
   if ("denied" in auth) return auth.denied;
-  const text = await request.text();
-  if (text.length > MAX + 2000) return Response.json({ error: "This design is too large." }, { status: 413 });
+  const text = await textLimited(request, MAX * 3);
+  if (text === null || text.length > MAX + 2000) return Response.json({ error: "This design is too large." }, { status: 413 });
   const b = (JSON.parse(text || "{}") ?? {}) as { workspaceId?: unknown; kitId?: unknown; design?: unknown; rev?: unknown };
   if (!(await roleIn(auth, b.workspaceId))) return Response.json({ error: "Workspace not found." }, { status: 404 });
   if (typeof b.kitId !== "string" || !isUuid(b.kitId) || !Number.isInteger(b.rev)) return Response.json({ error: "Bad request." }, { status: 400 });

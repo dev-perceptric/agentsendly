@@ -10,8 +10,9 @@ import { toast } from "@/mail/components/app/Toaster";
 import { autoState, changedSince, gapsOf, type Names } from "@/mail/lib/automations/ready";
 import { copyOf, emailsIn, find, insert, move, newStep, nudge, remove, replace, walk, type At, type Body, type Step, type StepKind } from "@/mail/lib/automations/steps";
 import type { Setup } from "@/mail/lib/campaigns/ready";
+import { pct } from "@/mail/lib/emails/txWords";
 import { fmtNum } from "@/lib/format";
-import { useAudience, type Overview } from "../audience/shared";
+import { useAudience, useTopics, type Overview } from "../audience/shared";
 import { AddressForm } from "../campaigns/Parts";
 import { PausedNote } from "../campaigns/PausedNote";
 import { campaignsChanged, sampleOf, useSetup } from "../campaigns/shared";
@@ -59,6 +60,7 @@ function Loaded({ sb, session, ws, role, navigate, id, a, reload, setup, audienc
   const asked = useSearchParams().get("email");
   const d = useDraft(sb, ws.id, a, reload);
   const { body } = d;
+  const topics = useTopics(sb, ws.id);
   const stats = useStats(sb, ws.id, id, a.live_version !== null);
   // Back from the editor, the email's step is open again.
   const [open, setOpen] = useState<string | null>(() => (asked ? (walk(a.draft.steps).find((w) => w.step.kind === "email" && w.step.email_id === asked)?.step.id ?? null) : null));
@@ -71,7 +73,7 @@ function Loaded({ sb, session, ws, role, navigate, id, a, reload, setup, audienc
   // An email or a condition can use what the event carries as well as the contact's own fields.
   const event = body.trigger.kind === "event" ? body.trigger.name : "";
   const props = seen.find((e) => e.name === event)?.props ?? [];
-  const names: Names = { lists: audience.lists, webhooks: hooks, fields: [...new Set([...audience.fields, ...props])] };
+  const names: Names = { lists: audience.lists, webhooks: hooks, fields: [...new Set([...audience.fields, ...props])], topics: topics.data ?? undefined };
   const gaps = gapsOf(body, names, a.emails);
   const left = Object.keys(gaps).length;
   const live = a.status === "live";
@@ -173,6 +175,7 @@ function Loaded({ sb, session, ws, role, navigate, id, a, reload, setup, audienc
   const step = open && open !== "trigger" ? (find(body.steps, open)?.step ?? null) : null;
   const panel = tab === "steps" && (open === "trigger" || step);
   const n = stats.data;
+  const goal = !!a.live_body?.goal || !!n?.converted;
   return (
     <Page
       title={a.name}
@@ -249,11 +252,16 @@ function Loaded({ sb, session, ws, role, navigate, id, a, reload, setup, audienc
                     ["Inside now", n.inside],
                     ["Finished", n.done],
                     ["Left early", n.left],
+                    ...(goal ? ([["Reached the goal", n.converted, pct(n.converted, n.entered)]] as const) : []),
+                    ...(goal && Number(n.value) ? ([["Added up", Number(n.value)]] as const) : []),
                   ] as const
-                ).map(([k, v]) => (
+                ).map(([k, v, rate]) => (
                   <div key={k} className="flex items-baseline gap-2">
                     <dt className="text-muted">{k}</dt>
-                    <dd className="font-mono text-[13px] tabular-nums">{fmtNum(v)}</dd>
+                    <dd className="font-mono text-[13px] tabular-nums">
+                      {fmtNum(v, 2)}
+                      {rate ? <span className="text-muted">, {rate}</span> : null}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -265,6 +273,7 @@ function Loaded({ sb, session, ws, role, navigate, id, a, reload, setup, audienc
                 emails={a.emails}
                 gaps={gaps}
                 stats={n?.entered ? n : null}
+                goal={goal}
                 open={open}
                 busy={busy}
                 onOpen={(x) => setOpen(x === open ? null : x)}

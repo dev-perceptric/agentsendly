@@ -47,7 +47,7 @@ export const AUDIENCE: Feature[] = [
       items: [
         { title: "One address, one person", text: "Importing someone twice updates them. An empty cell doesn’t wipe what you already know." },
         { title: "Unsubscribes travel with you", text: "Tell us which people left in your old tool, and they’re blocked here from the start." },
-        { title: "A page for each person", text: "See their details, their lists and the last 50 emails you sent them, which helps when they write in." },
+        { title: "A page for each person", text: "See their details, their lists and the last 50 emails you sent them. Open any of those to follow what happened to it." },
         { title: "Your app can keep it fresh", text: "Add or update up to 1,000 contacts with one API request, so a new customer shows up without an export." },
       ],
     },
@@ -62,7 +62,7 @@ export const AUDIENCE: Feature[] = [
     facts: {
       title: "The numbers",
       text: "Contacts don’t change your price. You pay for the emails you send.",
-      rows: [["Contacts", "Up to 1,000,000"], ["Lists", "Up to 200"], ["Your own fields", "Up to 50 for each contact"], ["By API", "1,000 contacts a request"], ["Bought or rented lists", "Refused"]],
+      rows: [["Contacts", "Up to 1,000,000"], ["Lists", "Up to 200"], ["Topics people can turn off", "Up to 20"], ["Your own fields", "Up to 50 for each contact"], ["By API", "1,000 contacts a request"], ["Bought or rented lists", "Refused"]],
     },
     faq: [
       ["Do I pay for contacts I don’t email?", "No. Plans are based on emails sent, so you can keep people you only write to once a year."],

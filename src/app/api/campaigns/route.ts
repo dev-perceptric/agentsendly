@@ -8,8 +8,8 @@ import { serviceClient } from "@/mail/lib/serviceClient";
 import { isUuid } from "@/mail/lib/uuid";
 
 // Sending a campaign, from the app: the design is built here, then handed to the database, which checks the rest and
-// queues it (005_campaigns.sql).
-//   POST { workspaceId, id, action: "send", rev, at?: ISO time } → { status, people }
+// queues it (005_campaigns.sql, and 010_goals.sql for an A/B test).
+//   POST { workspaceId, id, action: "send", rev, revB?: version B's, at?: ISO time } → { status, people }
 //   POST { workspaceId, id, action: "test", to: [addresses] } → { sent: [{ id, to }] }, for an automation's email too
 
 type Row = { doc: unknown; subject: string; draft_rev: number; status: string; sample_data: Record<string, unknown> | null };
@@ -22,7 +22,7 @@ const uuid = (v: unknown) => (typeof v === "string" && isUuid(v) ? v : null);
 export async function POST(request: Request) {
   const auth = await requireUser(request);
   if ("denied" in auth) return auth.denied;
-  const b = (await bodyOf(request)) as { workspaceId?: unknown; id?: unknown; action?: unknown; rev?: unknown; at?: unknown; to?: unknown };
+  const b = (await bodyOf(request)) as { workspaceId?: unknown; id?: unknown; action?: unknown; rev?: unknown; revB?: unknown; at?: unknown; to?: unknown };
   const [ws, id] = [uuid(b.workspaceId), uuid(b.id)];
   if (!ws || !(await roleIn(auth, ws))) return bad("Workspace not found.", 404);
   if (!id) return bad("Campaign not found.", 404);
@@ -46,7 +46,18 @@ export async function POST(request: Request) {
       const to = (Array.isArray(b.to) ? b.to : []).filter((x): x is string => typeof x === "string" && !!x.trim());
       return Response.json({ sent: must(await db.rpc("campaign_test", { p_ws: ws, p_id: id, p_to: to, p_vars: e.sample_data ?? {}, p_build })) });
     }
-    return Response.json(must(await db.rpc("campaign_send", { p_ws: ws, p_id: id, p_by: auth.user.id, p_send_at: at?.toISOString() ?? null, p_build })));
+    // Version B goes through the same checks.
+    const c = must(await db.from("campaigns").select("b_email_id").eq("workspace_id", ws).eq("email_id", id).maybeSingle()) as { b_email_id: string | null } | null;
+    let other: object | null = null;
+    if (c?.b_email_id) {
+      const v = must(await db.from("emails").select("doc, subject, draft_rev, status, sample_data").eq("workspace_id", ws).eq("id", c.b_email_id).maybeSingle()) as Row | null;
+      if (!v || b.revB !== v.draft_rev) return bad("This campaign changed since you opened it. Look it over, then send.", 409);
+      if (!v.doc) return bad("Design version B first.");
+      const made = await buildForSend(db, ws, readEmailDoc(v.doc), { subject: v.subject });
+      if ("error" in made) return bad(`Version B: ${made.error}`);
+      other = { rev: v.draft_rev, ...made };
+    }
+    return Response.json(must(await db.rpc("campaign_send", { p_ws: ws, p_id: id, p_by: auth.user.id, p_send_at: at?.toISOString() ?? null, p_build: other ? { ...p_build, b: other } : p_build })));
   } catch (e) {
     return fail(e);
   }

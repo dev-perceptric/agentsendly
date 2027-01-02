@@ -20,6 +20,9 @@ export type Person = {
 };
 
 export const useAudience = (sb: SupabaseClient, ws: string) => useQuery(`audience:${ws}`, async () => must(await sb.rpc("audience_overview", { p_ws: ws })) as Overview);
+/** What campaigns and automations can be about; `off` is how many people turned it off. */
+export type Topic = { id: string; name: string; description: string; off: number };
+export const useTopics = (sb: SupabaseClient, ws: string) => useQuery(`audience:${ws}:topics`, async () => must(await sb.rpc("topics_overview", { p_ws: ws })) as Topic[]);
 /** After people, lists or segments change, every screen that shows them reads again. */
 export const audienceChanged = () => invalidate((k) => k.startsWith("audience:") || k.startsWith("people:") || k.startsWith("person:") || k.startsWith("campaign") || k.startsWith("automation"));
 

@@ -2,6 +2,7 @@
 // in the database and queues a webhook_deliver job. A try signs the saved body with the endpoint's secret and POSTs
 // it; every retry sends the same bytes and id, so receivers can drop repeats.
 
+import { readUpTo } from "../readLimited.ts";
 import { safeFetch } from "../safeFetch.ts";
 import { createHmac, randomBytes } from "node:crypto";
 import { hostIsPrivate } from "../privateNet.ts";
@@ -100,7 +101,7 @@ export type SendResult =
 
 async function headOf(res: Response): Promise<string> {
   try {
-    return (await res.text()).slice(0, HEAD_BYTES);
+    return new TextDecoder().decode((await readUpTo(res, HEAD_BYTES)).bytes);
   } catch {
     return "";
   }
@@ -181,8 +182,11 @@ const sampleEmail = (event: string, iso: string) => {
   };
 };
 
+/** A person's own choice as contact_emit (012) sends it. `topic` is null when it's about every email. */
+const sampleContact = () => ({ email: "ada@example.com", topic: { id: ZERO, name: "Product news" }, send_id: ZERO, email_name: "June news" });
+
 /** A sample body for "Send test", shaped like a real one (as webhook_emit, 206, sends it). */
 export function sampleBody(event: WebhookEvent, ws: string, at = new Date()): Body {
   const iso = at.toISOString();
-  return { id: `evt_test_${at.getTime()}`, type: event, event, created_at: iso, workspace_id: ws, test: true, data: sampleEmail(event, iso) };
+  return { id: `evt_test_${at.getTime()}`, type: event, event, created_at: iso, workspace_id: ws, test: true, data: event.startsWith("contact.") ? sampleContact() : sampleEmail(event, iso) };
 }

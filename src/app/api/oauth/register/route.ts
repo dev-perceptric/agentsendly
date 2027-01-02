@@ -1,3 +1,4 @@
+import { textLimited } from "@/mail/lib/readLimited";
 import { cleanRegistration } from "@/lib/oauth/rules";
 import { registerClient } from "@/lib/oauth/store";
 import { oauthJson, preflight } from "@/lib/oauth/http";
@@ -14,7 +15,7 @@ export async function POST(req: Request) {
   if (wait) return oauthJson({ error: "temporarily_unavailable", error_description: "Too many registrations. Try again later." }, 429, { "retry-after": String(wait) });
   let body: unknown;
   try {
-    body = JSON.parse((await req.text()).slice(0, 20000));
+    body = JSON.parse((await textLimited(req, 20_000)) ?? "");
   } catch {
     return oauthJson({ error: "invalid_client_metadata", error_description: "Send the registration as JSON" }, 400);
   }

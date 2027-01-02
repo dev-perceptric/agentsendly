@@ -115,6 +115,16 @@ if ready; then put SIGNUPS_CLOSED false; else
   put SIGNUPS_CLOSED true; put SMTP_HOST ""; put SMTP_PORT 465; put SMTP_USER "hello@$DOMAIN"; put SMTP_PASS ""
 fi
 
+# ─── who hears when something breaks ───
+if ! grep -q '^OPS_EMAIL=' "$DIR/app.env"; then
+  say "Where should it write when something breaks (an update, a backup, Amazon pausing your email)?"
+  a=$(ask "  Your email (Enter to skip)")
+  # Skipped: the empty lines stay, so it isn't asked again. Server errors and failed jobs are two settings.
+  case "$a" in ""|*@*.*) case "$a" in *[\'\"\$\\]*) die "that isn't an email address" ;; esac ;; *) die "that isn't an email address" ;; esac
+  grep -q '^ALERT_EMAIL=' "$DIR/app.env" || printf 'ALERT_EMAIL=%s\n' "$a" >> "$DIR/app.env"
+  printf 'OPS_EMAIL=%s\n' "$a" >> "$DIR/app.env"
+fi
+
 # ─── start it ───
 docker network inspect "$T_NET" >/dev/null 2>&1 || docker network create "$T_NET" >/dev/null
 say "starting the database"
@@ -155,7 +165,7 @@ C
 chmod 644 /etc/cron.d/agentsendly
 
 for _ in $(seq 1 24); do
-  code=$(curl -s -o /dev/null -m 10 -w '%{http_code}' ${CURL_TEST:-} "https://$DOMAIN/api/health" || true)
+  code=$(curl -s -o /dev/null -m 10 -w '%{http_code}' ${CURL_TEST:-} "https://$DOMAIN/api/health?for=web" || true)
   [ "$code" = 200 ] && { say "done: https://$DOMAIN is live"; [ -n "$(get SES_SNS_TOPIC_ARN)" ] || say "next, connect Amazon SES so it can send: sudo bash $DIR/src/ops/emails.sh"; exit 0; }
   sleep 5
 done

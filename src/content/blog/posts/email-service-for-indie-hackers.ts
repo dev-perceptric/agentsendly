@@ -75,15 +75,15 @@ export const post: PostFile = {
     {
       tool: "agentsendly",
       best: "Builders who work with AI assistants and juggle several small apps",
-      like: "Unlimited domains, even before you pay",
+      like: "Room for 20 domains, even before you pay",
       body: [
         "AgentSendly was made with AI agents in mind as well as people. If you build with Cursor, Claude or ChatGPT, you can connect it over MCP and have your assistant set up a welcome email, send it and tell you whether it arrived. Each connection has scopes, so you choose whether it may only read or also send.",
-        "For a serial builder, unlimited domains are the part to notice. Project four doesn’t need a second account or a bigger plan. Emails live in a visual editor instead of your repository, which means you can fix a typo from a borrowed laptop without redeploying anything.",
+        "For a serial builder, the 20 domains on every plan are the part to notice. Project four doesn’t need a second account or a bigger plan. Emails live in a visual editor instead of your repository, which means you can fix a typo from a borrowed laptop without redeploying anything.",
         "You should know the free plan is the smallest among the senders here: 100 emails a month across everything. It’s enough to build with and to serve a very small app. The $15 plan brings 10,000 emails and campaigns for your waitlist, five dollars less than Resend’s first step, though Resend gives you 50,000 for that extra five.",
-        "Launches need planning too. A new workspace may send 1,000 emails a day at first, doubling each week, so open it two weeks before a big announcement. There’s no library to install, no automated series and nobody covering a phone. What you get in return is a bill that can’t surprise you while you’re asleep.",
+        "Launches need planning too. A new workspace may send 1,000 emails a day at first, doubling each week, so open it two weeks before a big announcement. There’s no library to install, automated series need a paid plan, and nobody is covering a phone. What you get in return is a bill that can’t surprise you while you’re asleep.",
       ],
       features: [
-        ["Unlimited domains", "Free"],
+        ["Up to 20 domains", "Free"],
         ["MCP server with scopes you choose", "Free"],
         ["Visual editor and templates", "Free"],
         ["Test key that can’t reach customers", "Free"],
@@ -322,7 +322,7 @@ export const post: PostFile = {
   faq: [
     ["What’s the cheapest way to send email from a side project?", "A free plan is hard to beat: Resend gives you 3,000 a month and Sequenzy 2,500. Once you outgrow that, Amazon SES at $0.16 per 1,000 is the lowest price, if you’re willing to set up the parts around it."],
     ["How do I email my waitlist without landing in spam?", "Write within a few days of people joining, and at least monthly after that, so they remember you. Verify your domain, keep the design plain, include an unsubscribe link and remind readers in the first line where they signed up."],
-    ["Can I use one email account for several projects?", "Yes. AgentSendly and Sequenzy don’t limit domains, and Resend includes three for free. Use a separate domain and key for each project so a problem in one stays there."],
+    ["Can I use one email account for several projects?", "Yes. Sequenzy doesn’t limit domains, AgentSendly allows 20 on any plan, and Resend includes three for free. Use a separate domain and key for each project so a problem in one stays there."],
     ["Do I need a company or postal address to send emails?", "You can send sign-in emails without one. Marketing email in the US has to carry a valid postal address, and similar rules exist elsewhere. Many solo founders rent a PO box or virtual mailbox to keep their home private."],
     ["Should I self-host my email to save money?", "Usually not while you’re alone. The software may be free, but a server, updates and the sender underneath still need paying for or looking after. It makes sense if you enjoy the work or have firm privacy needs."],
     ["When should an indie hacker start paying for email?", "When the free plan makes you change something for users, such as holding back a launch note or sending fewer updates. If the project earns anything at all, $10 to $20 a month is a fair price for not thinking about it."],

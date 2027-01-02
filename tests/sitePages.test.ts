@@ -12,7 +12,7 @@ const SRC = join(import.meta.dirname, "../src");
 
 test("every address is on the public address", () => {
   const urls = siteUrls("https://agentsendly.com");
-  assert.deepEqual(urls.slice(0, SITE_PAGES.length), ["https://agentsendly.com/", "https://agentsendly.com/docs", "https://agentsendly.com/features", "https://agentsendly.com/blog", "https://agentsendly.com/privacy", "https://agentsendly.com/terms"]);
+  assert.deepEqual(urls.slice(0, SITE_PAGES.length), ["https://agentsendly.com/", "https://agentsendly.com/docs", "https://agentsendly.com/features", "https://agentsendly.com/pricing", "https://agentsendly.com/blog", "https://agentsendly.com/privacy", "https://agentsendly.com/terms"]);
   assert.equal(urls.length, SITE_PAGES.length + FEATURES.length + livePosts().length);
   assert.deepEqual(
     POSTS.filter((p) => urls.includes(`https://agentsendly.com/blog/${p.slug}`)).map((p) => p.slug),

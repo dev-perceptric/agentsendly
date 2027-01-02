@@ -179,14 +179,14 @@ export const post: PostFile = {
       like: "The price you see is the most you’ll pay",
       body: [
         "On price alone, AgentSendly belongs in the lower half of this table. At 10,000 emails its $15 matches SMTP2GO. At 50,000 it’s $39, the highest here, and at 100,000 it’s $59. If all you need is a relay for a fixed program, others do that for less.",
-        "What the price includes is the reason to consider it. The same subscription covers a visual email editor, an API and an MCP server for AI agents, with unlimited domains and teammates. If you’re paying for a template tool as well as a relay today, add those two bills together before you compare.",
+        "What the price includes is the reason to consider it. The same subscription covers a visual email editor, an API and an MCP server for AI agents, with 20 domains and unlimited teammates. If you’re paying for a template tool as well as a relay today, add those two bills together before you compare.",
         "The bill never varies. You aren’t charged for going over, because sending stops at the limit until you upgrade or a new month begins. That’s comforting for a budget and less so for a program that can’t tell you it was refused. Keep an eye on the count near the end of a busy month.",
         "For SMTP you’ll need port 465 with TLS from the start. Images inside a message have to be linked. A new workspace may send 1,000 emails a day at first, and that figure doubles each week.",
       ],
       features: [
         ["SMTP, API and MCP server", "Free"],
         ["Visual email editor", "Free"],
-        ["Unlimited domains and teammates", "Free"],
+        ["Unlimited teammates, up to 20 domains", "Free"],
         ["10,000 emails with campaigns", "10k plan, $15 a month"],
         ["50,000 emails", "50k plan, $39 a month"],
         ["100,000 emails", "100k plan, $59 a month"],

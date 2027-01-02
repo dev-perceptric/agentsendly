@@ -45,7 +45,7 @@ export const post: PostFile = {
               ["MailerSend", "Domains, with roles for people", "Starter, $35", "10, or unlimited on Professional"],
               ["SMTP2GO", "Subaccounts", "Starter, $15", "Unlimited verified senders"],
               ["RGE Studio", "Workspaces for designs", "Business, $160", "Doesn’t send"],
-              ["AgentSendly", "Domains and keys with limited scopes", "Free", "Unlimited"],
+              ["AgentSendly", "Domains and keys with limited scopes", "Free", "20 on every plan"],
             ],
           },
         },
@@ -225,16 +225,16 @@ export const post: PostFile = {
     {
       tool: "agentsendly",
       best: "Small agencies that build apps and use AI assistants",
-      like: "No charge for extra domains or teammates on any plan",
+      like: "Up to 20 domains and any number of teammates on every plan",
       body: [
         "AgentSendly is an email service for apps, with a visual editor for the emails themselves. Your developer connects a client’s site once, and after that a colleague can change the wording or the logo on a canvas without a new release. For an agency that bills small edits, that saves time on both sides.",
-        "Domains and teammates are unlimited on every plan, including the free one, and prices follow volume alone: $15 a month for 10,000 emails, $39 for 50,000 and $59 for 100,000. Keys have scopes you choose, so each client’s site can hold one that only does what it needs.",
+        "Every plan, including the free one, has unlimited teammates and room for 20 domains, and prices follow volume alone: $15 a month for 10,000 emails, $39 for 50,000 and $59 for 100,000. Keys have scopes you choose, so each client’s site can hold one that only does what it needs.",
         "Its MCP server connects Claude, ChatGPT or Cursor to the account. An account manager could ask whether a customer’s receipt arrived and get the answer without opening a dashboard. A send with missing data is refused, which protects clients from an email that greets “Hi” and nobody.",
         "Separation is lighter than at SendGrid or SMTP2GO, and that’s the main reason it sits last here. It has no subaccounts, white-label login or client billing to offer. New workspaces begin at 1,000 emails a day, there’s no dedicated IP, and at the monthly limit sending stops until you upgrade, which would affect every client at once.",
       ],
       features: [
         ["Visual editor and templates", "Free"],
-        ["Unlimited domains and teammates", "Free"],
+        ["Unlimited teammates, up to 20 domains", "Free"],
         ["API keys with chosen scopes", "Free"],
         ["API, SMTP and MCP server", "Free"],
         ["Search by address with delivery status", "Free"],

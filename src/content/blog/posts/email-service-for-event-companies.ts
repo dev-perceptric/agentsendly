@@ -131,7 +131,7 @@ export const post: PostFile = {
         "AgentSendly delivers the emails your ticket shop produces: the ticket itself, the seat change, the refund. You design them in a visual editor, so they can match the event’s poster, and your site fills in the name, seat and code. PDF tickets can be attached, up to five files and 10 MB in all.",
         "On the door, search is the feature you’ll use. A visitor says the ticket never came; whoever’s at the desk types in the address and sees “bounced” or “delivered at 14:02”. Logins are unlimited, so temporary staff can have one for the weekend. A blank `{{seat}}` stops the send, which prevents a very particular kind of queue.",
         "Now the caution, and it’s an important one for events. New workspaces start at 1,000 emails a day, doubling each week, so to message 8,000 ticket holders in one day you’d need to have been sending for about three weeks. Set it up a month or two before the first on-sale date.",
-        "It’s also email alone. A power cut at 7:40 calls for text messages, which must come from elsewhere. Campaigns for promotion begin on the $15 plan, although without sign-up forms or automated reminders. Many organizers will want Mailchimp or Brevo for the selling and AgentSendly for the tickets.",
+        "It’s also email alone. A power cut at 7:40 calls for text messages, which must come from elsewhere. Campaigns for promotion begin on the $15 plan, and so do automations, although there are no sign-up forms. Many organizers will want Mailchimp or Brevo for the selling and AgentSendly for the tickets.",
       ],
       features: [
         ["Ticket designs with your own fields", "Free"],

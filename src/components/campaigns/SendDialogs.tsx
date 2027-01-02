@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "@/mail/components/app/Toaster";
 import { errorText, must, postJson, useQuery, type ViewProps } from "@/mail/components/app/ui";
+import { abLine } from "@/mail/lib/campaigns/ab";
 import { people, sendLines, type Preview, type Setup } from "@/mail/lib/campaigns/ready";
 import { fmtDateTime } from "@/lib/format";
 import { Modal } from "../Overlay";
@@ -30,7 +31,7 @@ export function SendDialog({ session, ws, c, setup, preview, later, onClose }: P
     setBusy(true);
     setError("");
     try {
-      const r = await postJson<{ status: string; people: number }>(session, "/api/campaigns", { workspaceId: ws.id, id: c.id, action: "send", rev: c.draft_rev, ...(at ? { at: at.toISOString() } : {}) });
+      const r = await postJson<{ status: string; people: number }>(session, "/api/campaigns", { workspaceId: ws.id, id: c.id, action: "send", rev: c.draft_rev, revB: c.b?.draft_rev, ...(at ? { at: at.toISOString() } : {}) });
       campaignsChanged();
       toast(r.status === "scheduled" ? `Scheduled for ${fmtDateTime(at)}` : `Sending to ${people(r.people)}`);
       onClose();
@@ -72,6 +73,7 @@ export function SendDialog({ session, ws, c, setup, preview, later, onClose }: P
         {sendLines(preview, setup).map((l) => (
           <li key={l}>{l}</li>
         ))}
+        {c.ab && c.b ? <li>{abLine(c.ab, preview.people)}</li> : null}
         {later ? null : <li>Once an email has gone out, it can&apos;t be taken back.</li>}
       </ul>
       <ErrorNote message={error} />
@@ -80,7 +82,7 @@ export function SendDialog({ session, ws, c, setup, preview, later, onClose }: P
 }
 
 /** A test to people in the workspace. */
-export function TestDialog({ sb, session, ws, c, onClose }: Omit<Props, "c"> & { c: Pick<Campaign, "id"> }) {
+export function TestDialog({ sb, session, ws, c, title = "Send a test", onClose }: Omit<Props, "c"> & { c: Pick<Campaign, "id">; title?: string }) {
   const team = useQuery(`campaign_team:${ws.id}`, async () => must(await sb.rpc("workspace_people", { p_ws: ws.id })) as { id: string; email: string }[]);
   const me = session.user?.email?.toLowerCase() ?? "";
   const [to, setTo] = useState([me]);
@@ -100,7 +102,7 @@ export function TestDialog({ sb, session, ws, c, onClose }: Omit<Props, "c"> & {
   };
   return (
     <Modal
-      title="Send a test"
+      title={title}
       onClose={onClose}
       footer={
         <>

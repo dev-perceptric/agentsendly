@@ -5,6 +5,7 @@ import { featurePath, FEATURES } from "../content/features/index.ts";
 import { API_ROUTES } from "../mail/lib/api/spec.ts";
 import { SERVER, VERSIONS } from "./api/mcp.ts";
 import { shownTool, TOOLS } from "./api/mcpTools.ts";
+import { PAID, PLANS } from "./plans.ts";
 import { SCOPE, mcpUrlOf, resourceMetadataUrl } from "./oauth/rules.ts";
 
 export const DESCRIPTION = "Email for apps and AI agents: design it, send it with one API call, and see what happened to it.";
@@ -29,6 +30,10 @@ export function llmsTxt(origin: string): string {
     "",
     ...FEATURES.map((f) => `- [${f.name}](${origin}${featurePath(f.slug)}): ${f.seo.description}`),
     "",
+    "## Pricing",
+    "",
+    `- [Pricing](${origin}/pricing): ${PLANS.free.emails} emails a month free, then from $${PLANS[PAID[0]].price} a month for ${PLANS[PAID[0]].emails.toLocaleString("en-US")}. Every plan refuses sends past its month, so there are no extra charges.`,
+    "",
     "## Connect",
     "",
     `- REST API base: ${origin}/api/v1`,
@@ -37,13 +42,15 @@ export function llmsTxt(origin: string): string {
     "",
     "## Sign in",
     "",
-    "- API key: make one in API keys. Send it as Authorization: Bearer as_... A key can be limited by scope, sending domain and end date. A key starting as_test_ sends nothing.",
-    `- OAuth: apps that sign people in use OAuth 2.1 with PKCE and dynamic registration: ${authServerUrl(origin)}. Access tokens work wherever a key does.`,
+    "- API key: make one in API keys. Send it as Authorization: Bearer as_... A key can be limited by scope, sending domain and end date. A key starting as_test_ checks everything, emails nobody outside the workspace and changes no contacts.",
+    `- OAuth: apps that sign people in use OAuth 2.1 with PKCE and dynamic registration: ${authServerUrl(origin)}. Access tokens work wherever a key does. The person picks read only, full access, or full access and setup, which also designs emails and adds lists and domains.`,
     "",
     "## Rules",
     "",
     "- Send only to people who expect the email: receipts, sign-in codes, alerts, or news they asked for. Cold email and bought lists aren't allowed.",
     "- Give each send its own idempotency_key and reuse it when you retry, so nothing goes out twice.",
+    "- Preview an email before you send it, and ask before you change one an app already sends.",
+    "- Campaigns are sent by a person, in the app. So is removing a domain or an email.",
     "- Verify the signature of every webhook before you trust it.",
     "",
     "## REST API",

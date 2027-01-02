@@ -201,7 +201,7 @@ export const post: PostFile = {
         "AgentSendly is an email service for apps, so its part here is the message alone. You leave the retries with Stripe or another billing system, switch off that system’s standard email, and send your own when the failure webhook arrives.",
         "The visual editor is a comfortable place to work on the tone. The person who knows your customers best can write it, and your app fills in `{{amount}}`, `{{card_last4}}` and `{{update_link}}`. If the update link is missing, the email is refused, and that’s welcome, since a payment request with no way to pay helps nobody.",
         "Billing webhooks can arrive more than once. Use the invoice number and attempt as the idempotency key, such as `in_481-attempt-2`, and a repeat within 24 hours won’t reach the customer. A follow-up can be scheduled up to 7 days ahead and cancelled by your app when the money comes in. Replies can be passed to your app too, which matters because people do write back with “sorry, new card, one minute”.",
-        "It has no automatic series, no texts and no card page of its own; you’d link to Stripe’s. In exchange it’s inexpensive. Most small apps have a few dozen failed payments a month, which fits the 100 free emails, and $15 covers 10,000.",
+        "Paid plans also include a ready-made automation for failed payments, which stops when your app reports the money. There are no texts and no card page of its own; you’d link to Stripe’s. In exchange it’s inexpensive. Most small apps have a few dozen failed payments a month, which fits the 100 free emails if your app does the timing, and $15 covers 10,000 with automations.",
       ],
       features: [
         ["Visual editor for the wording and design", "Free"],
@@ -212,7 +212,7 @@ export const post: PostFile = {
         ["10,000 emails a month", "10k plan, $15 a month"],
       ],
       good: ["You decide on every word", "A failed payment flow may fit the free plan", "Replies can reach a person"],
-      improve: ["No retries, card page or recovery reports", "A developer has to connect the webhooks", "Your app must cancel follow-ups itself"],
+      improve: ["No retries, card page or recovery reports", "A developer has to connect the webhooks", "On Free, your app must time and cancel follow-ups itself"],
       pick: "you have a small product, retries that already work, and a standard email that doesn’t sound like you.",
       skip: "you want one tool to charge, chase and report. Baremetrics or Churnkey do all three.",
       wrap: "A low-cost way to say it in your own voice, standing next to a billing system that does the charging.",

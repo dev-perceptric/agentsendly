@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { usePathname } from "next/navigation";
-import { Ban, Check, ChevronsUpDown, Globe, Inbox, KeyRound, LogOut, Mail, Megaphone, PanelLeftClose, PanelLeftOpen, ScrollText, Settings, UsersRound, Webhook, Workflow } from "lucide-react";
+import { Ban, Check, ChevronsUpDown, Globe, Inbox, KeyRound, ListChecks, LogOut, Mail, Megaphone, PanelLeftClose, PanelLeftOpen, ScrollText, Settings, UsersRound, Webhook, Workflow } from "lucide-react";
 import { Avatar, IconButton, Input } from "./ui";
 import { Floating, HoverTip } from "./Floating";
 import { tell } from "./Dialogs";
@@ -88,9 +88,17 @@ function NavLink({ href, label, icon }: { href: string; label: string; icon: Rea
   );
 }
 
-export type SidebarProps = { name: string; email: string; workspace: string; workspaceId: string; workspaces: { id: string; name: string }[] };
+export type SidebarProps = {
+  name: string;
+  email: string;
+  workspace: string;
+  workspaceId: string;
+  workspaces: { id: string; name: string }[];
+  /** Shows "Get started" on top, until the workspace is live or its owner skips it. */
+  setup?: boolean;
+};
 
-export function Sidebar({ name, email, workspace, workspaceId, workspaces }: SidebarProps) {
+export function Sidebar({ name, email, workspace, workspaceId, workspaces, setup = false }: SidebarProps) {
   const rail = useRail();
   return (
     <aside className="relative z-10 flex shrink-0 flex-col gap-2 border-b border-line bg-paper px-3 pt-2.5 pb-2 md:w-[244px] md:gap-3 md:border-r md:border-b-0 md:pt-0 md:pb-3 rail:w-[64px] rail:px-2">
@@ -111,6 +119,7 @@ export function Sidebar({ name, email, workspace, workspaceId, workspaces }: Sid
         <WorkspaceSwitcher current={workspaceId} name={workspace} all={workspaces} />
       </div>
       <nav aria-label="Main" className="-mx-3 flex gap-1 overflow-x-auto px-3 pb-0.5 [scrollbar-width:none] md:mx-0 md:min-h-0 md:flex-1 md:flex-col md:gap-0.5 md:overflow-y-auto md:px-0 md:pt-1 md:pb-0">
+        {setup ? <NavLink href="/welcome" label="Get started" icon={<ListChecks />} /> : null}
         {ITEMS.map((n) => (
           <NavLink key={n.href} {...n} />
         ))}

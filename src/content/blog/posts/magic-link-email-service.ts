@@ -211,7 +211,7 @@ export const post: PostFile = {
         ["REST API and SMTP", "Free"],
         ["Refusal of sends with a missing value", "Free"],
         ["Search by address and signed webhooks", "Free"],
-        ["Unlimited domains and teammates", "Free"],
+        ["Unlimited teammates, up to 20 domains", "Free"],
         ["10,000 emails a month", "10k plan, $15 a month"],
       ],
       good: ["Design freedom without an extra fee", "A test key for automated login tests that emails nobody", "You’re never billed for going over"],

@@ -40,7 +40,11 @@ export function MembersSection({ team }: { team: MembersInfo }) {
   const { run, busy } = useRun();
   const [inviting, setInviting] = useState(false);
   const remove = async (m: Member) => {
-    if (await askConfirm(`Remove ${m.name}?`, { body: `${m.email} loses access to this workspace.`, ok: "Remove", danger: true })) run(() => removeMemberFrom(m.userId), "Couldn't remove");
+    if (!(await askConfirm(`Remove ${m.name}?`, { body: `${m.email} loses access to this workspace.`, ok: "Remove", danger: true }))) return;
+    // Their keys may be running an app, so stopping those is a choice of its own.
+    const keys = m.keys === 1 ? "API key" : `${m.keys} API keys`;
+    const revoke = m.keys > 0 && (await askConfirm(`Revoke ${m.name}'s ${keys} too?`, { body: "They may have a copy. Anything using it stops sending.", ok: "Revoke", cancel: "Keep working", danger: true }));
+    run(() => removeMemberFrom(m.userId, revoke), "Couldn't remove");
   };
   const withdraw = async (i: Invite) => {
     if (await askConfirm(`Withdraw the invite for ${i.email}?`, { ok: "Withdraw", danger: true })) run(() => withdrawInvite(i.id), "Couldn't withdraw");

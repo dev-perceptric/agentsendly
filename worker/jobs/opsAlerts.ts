@@ -1,5 +1,5 @@
 // Failure emails for the people who run AgentSendly. ops_failures counts what failed by kind and
-// name: a job that gave up or a scheduled step. Every five minutes what's new goes
+// name: a job that gave up, a scheduled step, Amazon SES pausing or filling up (sesWatch.ts), a backup. Every five minutes what's new goes
 // to OPS_EMAIL in one email, each kind and name at most once an hour. It holds counts and codes, never customer data.
 // Without OPS_EMAIL they go to the log only.
 import type { Rpc } from "../../src/mail/lib/jobs.ts";
@@ -10,7 +10,7 @@ import type { Mailer } from "./mailer.ts";
 export type OpsRow = { kind: string; name: string; code: string; fresh: number; n: number; last_at: string };
 export type OpsDeps = { mailer: Mailer | null; from: string; to: string[]; log: (m: string, x?: Record<string, unknown>) => void };
 
-const KIND: Record<string, string> = { job: "Job failed", step: "Scheduled step failed" };
+const KIND: Record<string, string> = { job: "Job failed", step: "Scheduled step failed", ses: "Sending", sns: "Events that didn't arrive", backup: "Backup", deploy: "Update" };
 
 export const opsEmails = (env: NodeJS.ProcessEnv = process.env) => (env.OPS_EMAIL ?? "").split(",").map((x) => x.trim()).filter((x) => x.includes("@"));
 

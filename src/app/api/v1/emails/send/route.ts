@@ -1,7 +1,8 @@
 import { apiError, apiJson, rateHeaders } from "@/mail/lib/api/errors";
 import { sendParsed } from "@/mail/lib/emails/transactional";
-import { begin, notJson, txFail } from "@/mail/lib/emails/txApi";
+import { begin, notJson, tooBig, txFail } from "@/mail/lib/emails/txApi";
 import { parseSend } from "@/mail/lib/emails/txInput";
+import { anyJson, TOO_BIG } from "@/mail/lib/body";
 import { logged } from "@/mail/lib/api/log";
 
 // Send one transactional email (docs/transactional-build.md T1, T6, T13). POST with a key that has
@@ -15,7 +16,8 @@ async function post_(request: Request) {
   const v = await begin(request, "emails:send");
   if ("denied" in v) return v.denied;
   const { c, rid } = v;
-  const body = await request.json().catch(() => undefined);
+  const body = await anyJson(request);
+  if (body === TOO_BIG) return tooBig(rid, 20);
   if (body === undefined) return notJson(rid);
   const parsed = parseSend(body, { headerKey: request.headers.get("idempotency-key") });
   if ("errors" in parsed) return apiError("validation_error", "invalid_fields", parsed.errors[0]!.message, { errors: parsed.errors, requestId: rid });

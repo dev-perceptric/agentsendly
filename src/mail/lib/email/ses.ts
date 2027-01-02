@@ -59,6 +59,8 @@ export function rateBucket(o: { rate: () => number; now?: () => number; sleep?: 
 }
 
 export type Ses = ReturnType<typeof sesClient>;
+/** How the account is doing: whether Amazon lets it send, how it stands (HEALTHY, PROBATION or SHUTDOWN) and its day. */
+export type SesAccount = { sending: boolean; enforcement: string; quota: { max: number; used: number } | null };
 
 export function sesFromEnv(env: NodeJS.ProcessEnv = process.env, fetchFn: typeof fetch = fetch): Ses | null {
   const id = env.AWS_ACCESS_KEY_ID?.trim();
@@ -120,17 +122,22 @@ export function sesClient(o: { region: string; creds: Creds; configSet?: string 
     throw new SendError(msg, { status: res.status, code, invalid: res.status === 400 });
   }
 
+  type Account = { SendingEnabled?: boolean; EnforcementStatus?: string; SendQuota?: { MaxSendRate?: number; Max24HourSend?: number; SentLast24Hours?: number } };
+  const quotaOf = (r: Account) => {
+    const [max, used] = [Number(r.SendQuota?.Max24HourSend), Number(r.SendQuota?.SentLast24Hours)];
+    // -1 is no limit.
+    return max > 0 && used >= 0 ? { max, used } : null;
+  };
+
   /** The account's MaxSendRate and daily quota, read at most once in 10 minutes; a failed read keeps what we have. */
   async function freshRate(): Promise<void> {
     if (now() - rateAt < QUOTA_MS) return;
     rateAt = now();
     try {
-      const r = await call<{ SendQuota?: { MaxSendRate?: number; Max24HourSend?: number; SentLast24Hours?: number } }>("GET", "/v2/email/account", undefined, true);
+      const r = await call<Account>("GET", "/v2/email/account", undefined, true);
       const v = Number(r.SendQuota?.MaxSendRate);
       if (Number.isFinite(v) && v > 0) rate = v;
-      const [max, used] = [Number(r.SendQuota?.Max24HourSend), Number(r.SendQuota?.SentLast24Hours)];
-      // -1 is no limit.
-      quota = max > 0 && used >= 0 ? { max, used } : null;
+      quota = quotaOf(r);
     } catch {
       // Keep the last rate.
     }
@@ -178,6 +185,10 @@ export function sesClient(o: { region: string; creds: Creds; configSet?: string 
     region: o.region,
     /** The send rate in use now. */
     rate: () => rate,
+    async account(): Promise<SesAccount> {
+      const r = await call<Account>("GET", "/v2/email/account", undefined, true);
+      return { sending: r.SendingEnabled !== false, enforcement: r.EnforcementStatus ?? "HEALTHY", quota: quotaOf(r) };
+    },
     /** Send one email. Returns SES's message id. */
     async send(m: SesMail): Promise<string> {
       const utf8 = (Data: string) => ({ Data, Charset: "UTF-8" });

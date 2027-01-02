@@ -5,7 +5,7 @@ import { requireUser, roleIn } from "@/mail/lib/serverAuth";
 import { serviceClient } from "@/mail/lib/serviceClient";
 import { addWebhook, changeWebhook, deleteWebhook, listWebhooks, Refused, resendWebhook, rollSecret, testWebhook, webhookSends, type Actor } from "@/mail/lib/webhooks/manage";
 
-// Settings › Webhooks (206, T4). POST { workspaceId, action, ... }; owners change things:
+// Settings › Webhooks (206, T4). POST { workspaceId, action, ... }; owners and admins change things:
 //   list     the endpoints and the events there are
 //   add      { endpoint: { url, events, description } }: the new id and the secret, shown once
 //   change   { id, endpoint: { url?, events?, description?, active? } }

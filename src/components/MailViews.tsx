@@ -52,6 +52,6 @@ export const WebhooksView = () => (
 );
 export const KeysView = () => (
   <Page title="API keys">
-    <MailScreen>{(p) => <KeysPanel sb={p.sb} session={p.session} ws={p.ws} />}</MailScreen>
+    <MailScreen>{(p) => <KeysPanel sb={p.sb} session={p.session} ws={p.ws} role={p.role} />}</MailScreen>
   </Page>
 );

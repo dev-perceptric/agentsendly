@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { checkEndpoint, newSecret, openEndpoint, sealEndpoint, WEBHOOK_EVENTS } from "./endpoints.ts";
+import { pageCursor, type PageEnd } from "../api/cursor.ts";
 import { isUuid } from "../uuid.ts";
 
 // The webhook endpoints through the API (T4): GET/POST /api/v1/webhooks, PATCH/DELETE /api/v1/webhooks/<id>. The same
@@ -100,9 +101,10 @@ export async function deleteHook(sb: SupabaseClient, ws: string, id: string) {
 }
 
 /** GET /api/v1/webhook-events: every endpoint's sends, newest first. */
-export async function hookEvents(sb: SupabaseClient, ws: string, o: { endpoint: string | null; status: string | null; before: string | null; limit: number }) {
+export async function hookEvents(sb: SupabaseClient, ws: string, o: { endpoint: string | null; status: string | null; before: PageEnd | null; limit: number }) {
   if (o.endpoint && !isUuid(o.endpoint)) throw new HookError(404, "not_found", "Endpoint not found.");
   if (o.status && !["pending", "retrying", "done", "failed"].includes(o.status)) throw new HookError(400, "invalid_status", "status is pending, retrying, done or failed.");
-  const rows = await rpc<{ created_at: string }[]>(sb, "webhook_events_page", { p_ws: ws, p_endpoint: o.endpoint, p_status: o.status, p_before: o.before, p_limit: o.limit });
-  return { data: rows, next_cursor: rows.length === o.limit ? rows[rows.length - 1]!.created_at : null };
+  const rows = await rpc<PageEnd[]>(sb, "webhook_events_page", { p_ws: ws, p_endpoint: o.endpoint, p_status: o.status, p_before: o.before?.created_at ?? null, p_before_id: o.before?.id ?? null, p_limit: o.limit + 1 });
+  const page = rows.slice(0, o.limit);
+  return { data: page, next_cursor: rows.length > o.limit ? pageCursor(page[page.length - 1]!) : null };
 }

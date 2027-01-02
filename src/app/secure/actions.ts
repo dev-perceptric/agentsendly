@@ -50,7 +50,7 @@ async function removeAccessSince(userId: string, device: string): Promise<number
   // Codes first: one still open could turn into an app after the apps are removed. They last minutes.
   const codes = await db.from("oauth_codes").delete().eq("user_id", userId).is("used_at", null);
   const [keys, apps] = await Promise.all([
-    db.from("api_keys").delete().eq("user_id", userId).gte("created_at", since).select("id"),
+    db.schema("mail").from("api_keys").update({ revoked_at: new Date().toISOString() }).eq("created_by", userId).gte("created_at", since).is("revoked_at", null).select("id"),
     db.from("oauth_grants").update({ revoked_at: new Date().toISOString() }).eq("user_id", userId).gte("created_at", since).is("revoked_at", null).select("id"),
   ]);
   if (codes.error || keys.error || apps.error) {

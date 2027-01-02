@@ -53,7 +53,7 @@ export type TableSpec = {
 
 const AUDIT = ["id", "workspace_id", "actor_id", "actor_kind", "actor_label", "action", "target_type", "target_id", "target_label", "meta", "created_at"];
 const GRANT = ["id", "client_id", "workspace_id", "user_id", "access", "created_at", "last_used_at", "revoked_at"];
-const KEY = ["id", "workspace_id", "created_by", "name", "scopes", "from_domain", "test", "expires_at", "created_at", "last_used_at", "revoked_at"];
+const KEY = ["id", "workspace_id", "created_by", "name", "scopes", "from_domain", "allowed_ips", "test", "expires_at", "created_at", "last_used_at", "revoked_at"];
 const ws = (col = "workspace_id"): Scope => ({ col, by: "workspace" });
 const me = (col: string): Scope => ({ col, by: "user" });
 const mail = "mail" as const;
@@ -67,23 +67,27 @@ export const WORKSPACE_TABLES: TableSpec[] = [
   { table: "emails", schema: mail, columns: ["id", "workspace_id", "name", "slug", "status", "subject", "preheader", "html", "text", "from_name", "from_email", "reply_to", "doc", "sample_data", "created_by", "created_at", "updated_at"], order: ["id"], scope: ws() },
   { table: "email_versions", schema: mail, columns: ["id", "workspace_id", "ref", "subject", "note", "by_ai", "doc", "created_by", "created_at"], order: ["id"], scope: ws() },
   { table: "email_comments", schema: mail, columns: ["id", "workspace_id", "email_id", "element_id", "thread_id", "author", "body", "created_at", "resolved_at", "resolved_by"], order: ["id"], scope: ws() },
-  { table: "email_messages", schema: mail, file: "sent_emails", columns: ["id", "workspace_id", "email_id", "to_email", "status", "skip_reason", "error", "test", "created_at", "sent_at", "delivered_at", "bounced", "complained_at", "first_open_at", "first_click_at"], order: ["id"], scope: ws() },
+  { table: "email_messages", schema: mail, file: "sent_emails", columns: ["id", "workspace_id", "email_id", "to_email", "status", "skip_reason", "error", "test", "log_type", "created_at", "sent_at", "delivered_at", "bounced", "complained_at", "first_open_at", "first_click_at"], order: ["id"], scope: ws() },
   { table: "email_events", schema: mail, columns: ["id", "workspace_id", "message_id", "kind", "data", "at"], order: ["id"], scope: ws() },
   { table: "contacts", schema: mail, columns: ["id", "workspace_id", "email", "first_name", "last_name", "company", "title", "fields", "source", "created_at", "updated_at"], order: ["id"], scope: ws() },
   { table: "lists", schema: mail, columns: ["id", "workspace_id", "name", "created_by", "created_at", "updated_at"], order: ["id"], scope: ws() },
   { table: "list_members", schema: mail, columns: ["workspace_id", "list_id", "contact_id", "added_at"], order: ["list_id", "contact_id"], scope: ws() },
   { table: "segments", schema: mail, columns: ["id", "workspace_id", "name", "rule", "created_by", "created_at", "updated_at"], order: ["id"], scope: ws() },
-  { table: "campaigns", schema: mail, columns: ["email_id", "workspace_id", "audience", "send_at", "paused", "paused_why", "recipients", "sent_by", "started_at", "finished_at", "stopped_at", "created_at"], order: ["email_id"], scope: ws() },
+  { table: "campaigns", schema: mail, columns: ["email_id", "workspace_id", "audience", "send_at", "paused", "paused_why", "recipients", "sent_by", "started_at", "finished_at", "stopped_at", "created_at", "goal", "ab", "b_email_id", "ab_sent", "ab_ends_at", "winner"], order: ["email_id"], scope: ws() },
   { table: "automations", schema: mail, columns: ["id", "workspace_id", "name", "status", "paused_why", "draft", "live_version", "again_days", "created_by", "created_at", "updated_at"], order: ["id"], scope: ws() },
   { table: "automation_versions", schema: mail, columns: ["automation_id", "version", "workspace_id", "body", "created_by", "created_at"], order: ["automation_id", "version"], scope: ws() },
   { table: "automation_runs", schema: mail, columns: ["id", "workspace_id", "automation_id", "version", "contact_id", "status", "at_step", "data", "why", "entered_at", "ended_at"], order: ["id"], scope: ws() },
   { table: "automation_log", schema: mail, columns: ["run_id", "step_id", "automation_id", "workspace_id", "at", "result", "message_id"], order: ["run_id", "step_id"], scope: ws() },
+  { table: "goal_hits", schema: mail, file: "goals_reached", columns: ["message_id", "workspace_id", "run_id", "value", "at"], order: ["message_id"], scope: ws() },
   { table: "app_events", schema: mail, columns: ["id", "workspace_id", "name", "email", "data", "started", "at"], order: ["id"], scope: ws() },
   { table: "inbox_conversations", schema: mail, columns: ["id", "workspace_id", "message_id", "to_email", "from_email", "from_name", "email", "name", "subject", "state", "assignee", "last_at", "created_at"], order: ["id"], scope: ws() },
   { table: "inbox_messages", schema: mail, columns: ["id", "workspace_id", "conversation_id", "kind", "message_id", "author", "from_email", "from_name", "to_email", "subject", "text", "html", "verified", "spam", "auto", "created_at"], order: ["id"], scope: ws() },
   // Each row also says where its file is in the ZIP (`file`), like the pictures.
   { table: "inbox_files", schema: mail, columns: ["id", "workspace_id", "item_id", "name", "type", "size", "path", "created_at"], order: ["id"], scope: ws() },
-  { table: "suppressions", schema: mail, file: "blocked_addresses", columns: ["workspace_id", "email_clean", "reason", "source", "at"], order: ["email_clean"], scope: ws() },
+  { table: "inbox_notify", schema: mail, file: "inbox_emails", columns: ["workspace_id", "user_id", "wants", "updated_at"], order: ["user_id"], scope: ws() },
+  { table: "topics", schema: mail, columns: ["id", "workspace_id", "name", "description", "created_by", "created_at"], order: ["id"], scope: ws() },
+  { table: "topic_optouts", schema: mail, columns: ["workspace_id", "topic_id", "email_clean", "at"], order: ["topic_id", "email_clean"], scope: ws() },
+  { table: "suppressions", schema: mail, file: "blocked_addresses", columns: ["workspace_id", "email_clean", "reason", "source", "at", "left_at"], order: ["email_clean"], scope: ws() },
   { table: "sending_domains", schema: mail, columns: ["id", "workspace_id", "domain", "mail_from", "tracking_host", "status", "records", "ses_records", "created_by", "created_at", "verified_at"], order: ["id"], scope: ws() },
   { table: "send_settings", schema: mail, columns: ["workspace_id", "from_name", "from_email", "reply_to", "address", "timezone", "utm_on", "utm_source", "utm_medium", "utm_scope", "inbox_on", "updated_at"], order: ["workspace_id"], scope: ws() },
   { table: "snippets", schema: mail, columns: ["id", "workspace_id", "name", "kind", "doc", "text", "created_by", "created_at", "updated_at"], order: ["id"], scope: ws() },

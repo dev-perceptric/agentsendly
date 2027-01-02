@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { PowerOff } from "lucide-react";
 import { askConfirm } from "@/mail/components/app/Dialogs";
-import { errorText, postJson, useDebounced, usePoll, useQuery, type ViewProps } from "@/mail/components/app/ui";
+import { errorText, must, postJson, useDebounced, usePoll, useQuery, type ViewProps } from "@/mail/components/app/ui";
+import { toast } from "@/mail/components/app/Toaster";
 import { fmtDate, fmtTime } from "@/lib/format";
-import { MenuButton, MenuItem } from "../Menu";
+import { MenuButton, MenuItem, MenuLine } from "../Menu";
 import { ToolIntro } from "../ToolIntro";
 import { Button, Empty, ErrorNote, Loading, Page, Search, TabNav } from "../ui";
 import { ConversationPane } from "./ConversationPane";
-import { inboxChanged, mateName, PAGE, readList, useTeam, type Row, type Tab } from "./shared";
+import { inboxChanged, mateName, PAGE, readList, useInboxNotify, useTeam, WANTS, type Row, type Tab } from "./shared";
 
 // The Inbox: what people answered, on the left, and the open conversation on the right. On a phone, one at a time.
 
@@ -27,6 +28,7 @@ export function InboxPage(p: ViewProps) {
   const [error, setError] = useState("");
   const term = useDebounced(q.trim());
   const team = useTeam(sb, ws.id);
+  const notify = useInboxNotify(sb, ws.id);
   const list = useQuery(
     `inbox_list:${ws.id}:${tab}:${term}:${pages}`,
     async () => {
@@ -54,6 +56,16 @@ export function InboxPage(p: ViewProps) {
       setBusy(false);
     }
   };
+  const follow = async (w: (typeof WANTS)[number]) => {
+    setError("");
+    try {
+      must(await sb.rpc("inbox_notify_set", { p_ws: ws.id, p_wants: w.value }));
+      toast(w.said);
+      notify.reload();
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
   const pick = (t: Tab) => (setTab(t), setPages(1));
   const problem = error || list.error;
   const started = !!d && (d.on || d.any);
@@ -79,6 +91,12 @@ export function InboxPage(p: ViewProps) {
       actions={
         started && d.on ? (
           <MenuButton label="Inbox options" disabled={busy}>
+            {WANTS.map((w) => (
+              <MenuItem key={w.value} checked={notify.data?.wants === w.value} disabled={!notify.data} onClick={() => void follow(w)}>
+                {w.label}
+              </MenuItem>
+            ))}
+            <MenuLine />
             <MenuItem icon={<PowerOff />} onClick={() => void turn(false)}>
               Turn off
             </MenuItem>

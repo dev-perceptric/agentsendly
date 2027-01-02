@@ -60,7 +60,7 @@ test("a click goes to its address, and counts only when a person made it", async
 test("unsubscribing stops optional emails and never a receipt; from a test it changes no one", async () => {
   const s = await setup();
   const tip = await put(s, "ana@example.com", { optional: true });
-  assert.deepEqual((await q(`select email_unsubscribe_info($1) r`, [tip.id]))[0].r, { from: "Juniper", done: false });
+  assert.deepEqual((await q(`select email_unsubscribe_info($1) r`, [tip.id]))[0].r, { from: "Juniper", to: "a***@example.com", done: false, topic: null, topics: [] });
   assert.equal((await q(`select email_unsubscribe($1) r`, [tip.id]))[0].r, true);
   assert.equal((await q(`select email_unsubscribe_info($1) r`, [tip.id]))[0].r.done, true);
   assert.equal((await put(s, "ana@example.com", { optional: true })).status, "skipped");

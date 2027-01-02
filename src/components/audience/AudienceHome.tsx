@@ -1,22 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { ListFilter, ListPlus, Pencil, Trash2, Upload, UserPlus } from "lucide-react";
+import { ListFilter, ListPlus, Pencil, Tags, Trash2, Upload, UserPlus } from "lucide-react";
 import { askConfirm, askText } from "@/mail/components/app/Dialogs";
 import { errorText, must, timeAgo, type ViewProps } from "@/mail/components/app/ui";
 import { ruleWords } from "@/mail/lib/contacts/rules";
 import { fmtNum } from "@/lib/format";
-import { MenuButton, MenuItem, SplitButton } from "../Menu";
+import { MenuButton, MenuItem, MenuLine, SplitButton } from "../Menu";
 import { ToolIntro } from "../ToolIntro";
 import { Button, ErrorNote, Loading, Page } from "../ui";
 import { ImportSheet } from "./ImportSheet";
 import { PersonSheet } from "./PersonSheet";
 import { SegmentSheet } from "./SegmentSheet";
+import { TopicsSheet } from "./TopicsSheet";
 import { audienceChanged, NUM, TD, TH, useAudience, type List, type Segment } from "./shared";
 
 // Audience: everyone you can send a campaign to, then the lists and segments made of them.
 
-type Open = { kind: "import" } | { kind: "person" } | { kind: "segment"; segment: Segment | null } | null;
+type Open = { kind: "import" } | { kind: "person" } | { kind: "segment"; segment: Segment | null } | { kind: "topics" } | null;
 
 export function AudienceHome({ sb, ws, navigate }: ViewProps) {
   const audience = useAudience(sb, ws.id);
@@ -90,6 +91,10 @@ export function AudienceHome({ sb, ws, navigate }: ViewProps) {
                 </MenuItem>
                 <MenuItem icon={<ListFilter />} onClick={() => setOpen({ kind: "segment", segment: null })}>
                   New segment
+                </MenuItem>
+                <MenuLine />
+                <MenuItem icon={<Tags />} onClick={() => setOpen({ kind: "topics" })}>
+                  Topics
                 </MenuItem>
               </>
             }
@@ -186,6 +191,7 @@ export function AudienceHome({ sb, ws, navigate }: ViewProps) {
       )}
       {open?.kind === "import" && a ? <ImportSheet sb={sb} ws={ws.id} audience={a} onDone={(list) => navigate("audience", list ?? "everyone")} onClose={() => setOpen(null)} /> : null}
       {open?.kind === "person" && a ? <PersonSheet sb={sb} ws={ws.id} audience={a} id={null} onClose={() => setOpen(null)} /> : null}
+      {open?.kind === "topics" ? <TopicsSheet sb={sb} ws={ws.id} onClose={() => setOpen(null)} /> : null}
       {open?.kind === "segment" && a ? <SegmentSheet sb={sb} ws={ws.id} audience={a} segment={open.segment} onSaved={(id) => navigate("audience", id)} onClose={() => setOpen(null)} /> : null}
     </Page>
   );
