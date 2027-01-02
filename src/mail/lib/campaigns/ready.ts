@@ -5,6 +5,8 @@ import { emailText } from "../design/email/compile.ts";
 import type { EmailDoc } from "../design/email/doc.ts";
 import { dataKey, dataTokens } from "../emails/merge.ts";
 import { sendCheck } from "../emails/sendCheck.ts";
+import { abWords, isTesting, type Ab, type Version } from "./ab.ts";
+import { goalGap, goalWords, type Goal } from "./goal.ts";
 
 export type Audience = { everyone?: boolean; lists?: string[]; segments?: string[]; not_lists?: string[]; not_segments?: string[] };
 export type Preview = { people: number; skipped: number };
@@ -22,8 +24,8 @@ export type Setup = {
   paused_reason: string | null;
 };
 type Named = { id: string; name: string };
-export type PartKey = "to" | "subject" | "from" | "address" | "design";
-export type Part = { key: PartKey; label: string; ok: boolean; /** What it's set to. */ value: string; /** What to fix, or what to look at when it's ok. */ note: string };
+export type PartKey = "to" | "subject" | "from" | "address" | "design" | "goal" | "test";
+export type Part = { key: PartKey; label: string; ok: boolean; /** What it's set to. */ value: string; /** What to fix, or what to look at when it's ok. */ note: string; /** Fine to leave empty. */ optional?: boolean };
 
 const n = (x: number) => x.toLocaleString("en-US");
 export const people = (x: number) => `${n(x)} ${x === 1 ? "person" : "people"}`;
@@ -47,6 +49,28 @@ export function unknownFields(text: string, own: string[]): string[] {
   return [...new Set(dataTokens(text).filter((t) => !BUILT_IN.has(t.key) && t.fallback === undefined && !known.has(dataKey(t.key))).map((t) => `{{${t.key}}}`))];
 }
 
+/** What's wrong with a subject and its preview text, or "". */
+function subjectGap(subject: string, preheader: string, fields: string[]): string {
+  const lost = unknownFields(`${subject}\n${preheader}`, fields);
+  return !subject.trim() ? "Add a subject" : lost.length ? `Your contacts don't have ${and(lost.slice(0, 2))}` : "";
+}
+/** What stops a design from going out, or "", and what to look at. */
+function designGap(doc: EmailDoc | null, fields: string[]): { stop: string; warn: string } {
+  if (!doc?.sections.some((x) => x.columns.some((c) => c.blocks.some((b) => b.type !== "footer")))) return { stop: "Design the email", warn: "" };
+  const check = sendCheck(doc, "");
+  const gaps = unknownFields(emailText(doc), fields);
+  return { stop: check.stops[0] ?? (gaps.length ? `Your contacts don't have ${and(gaps.slice(0, 2))}` : ""), warn: check.warns[0] ?? "" };
+}
+
+export type TestEmail = { subject: string; preheader: string; doc: EmailDoc | null };
+/** What a test still misses, or "". */
+function testGap(a: TestEmail, b: TestEmail, ab: Ab, goal: Goal | null, fields: string[]): string {
+  const gap = subjectGap(b.subject, b.preheader, fields) || designGap(b.doc, fields).stop;
+  if (gap) return `Version B: ${gap.charAt(0).toLowerCase()}${gap.slice(1)}`;
+  if (a.subject === b.subject && a.preheader === b.preheader && JSON.stringify(a.doc) === JSON.stringify(b.doc)) return "Change version B's subject or design";
+  return ab.split === "test" && ab.by === "goal" && !goal ? "Add a goal first, or let opens or clicks decide" : "";
+}
+
 export function campaignParts(o: {
   subject: string;
   preheader: string;
@@ -59,6 +83,9 @@ export function campaignParts(o: {
   previewError?: string;
   fields: string[];
   setup: Setup;
+  goal?: Goal | null;
+  ab?: Ab | null;
+  b?: TestEmail | null;
 }): Part[] {
   const { preview: p, setup: s } = o;
   const left = Math.max(s.cap - s.used, 0);
@@ -70,9 +97,8 @@ export function campaignParts(o: {
     ok: !!o.audience && !!p && p.people > 0 && !o.previewError && (!s.paid || p.people <= left),
     note: o.previewError || (!o.audience ? "Pick who gets it" : !p ? "" : !p.people ? blocked || "Nobody is in it yet" : s.paid && p.people > left ? `Your plan has ${n(left)} emails left this month` : blocked),
   };
-  const words = `${o.subject}\n${o.preheader}`;
-  const lost = unknownFields(words, o.fields);
-  const subject: Part = { key: "subject", label: "Subject", value: o.subject.trim(), ok: !!o.subject.trim() && !lost.length, note: !o.subject.trim() ? "Add a subject" : lost.length ? `Your contacts don't have ${and(lost.slice(0, 2))}` : "" };
+  const wrong = subjectGap(o.subject, o.preheader, o.fields);
+  const subject: Part = { key: "subject", label: "Subject", value: o.subject.trim(), ok: !wrong, note: wrong };
   const host = o.from.email.split("@").at(-1) ?? "";
   const from: Part = {
     key: "from",
@@ -82,21 +108,22 @@ export function campaignParts(o: {
     note: !o.from.email ? "Pick who it's from" : o.domainReady ? "" : `${host} isn't verified in Domains`,
   };
   const address: Part = { key: "address", label: "Postal address", value: s.address?.trim() ?? "", ok: !!s.address?.trim(), note: s.address?.trim() ? "" : "Add it. The law asks for one in every campaign." };
-  const blocks = o.doc?.sections.some((x) => x.columns.some((c) => c.blocks.some((b) => b.type !== "footer")));
-  const check = o.doc && blocks ? sendCheck(o.doc, "") : null;
-  const gaps = o.doc && blocks ? unknownFields(emailText(o.doc), o.fields) : [];
-  const stop = check?.stops[0] ?? (gaps.length ? `Your contacts don't have ${and(gaps.slice(0, 2))}` : "");
-  const design: Part = { key: "design", label: "Design", value: blocks && !stop ? "Ready" : "", ok: !!blocks && !stop, note: !blocks ? "Design the email" : stop || (check?.warns[0] ?? "") };
-  return [to, subject, from, address, design];
+  const { stop, warn } = designGap(o.doc, o.fields);
+  const design: Part = { key: "design", label: "Design", value: stop ? "" : "Ready", ok: !stop, note: stop || warn };
+  const off = goalGap(o.goal);
+  const goal: Part = { key: "goal", label: "Goal", optional: true, value: o.goal ? goalWords(o.goal) : "", ok: !off, note: off || (o.goal ? "" : "Count what people do after the email") };
+  const gap = o.ab && o.b ? testGap(o, o.b, o.ab, o.goal ?? null, o.fields) : "";
+  const test: Part = { key: "test", label: "A/B test", optional: true, value: o.ab && o.b ? abWords(o.ab) : "", ok: !gap, note: gap || (o.ab && o.b ? (o.b.subject === o.subject ? "" : `B: ${o.b.subject}`) : "Try two subjects or designs") };
+  return [to, subject, from, address, design, goal, test];
 }
 
 export type State = { label: string; tone: "gray" | "brand" | "amber" | "green" };
-export function campaignState(c: { status: string; paused: boolean; stopped_at: string | null }): State {
+export function campaignState(c: { status: string; paused: boolean; stopped_at: string | null; testing?: boolean; ab?: Ab | null; b?: unknown; winner?: Version | null }): State {
   if (c.status === "draft") return { label: "Draft", tone: "gray" };
   if (c.status === "sent") return c.stopped_at ? { label: "Stopped", tone: "gray" } : { label: "Sent", tone: "green" };
   if (c.paused) return { label: "Paused", tone: "amber" };
   if (c.status === "scheduled") return { label: "Scheduled", tone: "brand" };
-  return c.stopped_at ? { label: "Stopping", tone: "gray" } : { label: "Sending", tone: "brand" };
+  return c.stopped_at ? { label: "Stopping", tone: "gray" } : { label: c.testing || isTesting(c) ? "Testing" : "Sending", tone: "brand" };
 }
 
 /** What a send uses of the plan, and how long it takes for a sender who can only send so many a day. */

@@ -18,8 +18,8 @@ export type Automation = {
   live_revs: Record<string, number>;
   emails: AutoEmail[];
 };
-export type StepStats = { reached: number; here: number; yes: number; no: number; sent: number; delivered: number; opened: number; clicked: number; bounced: number; unsubscribed: number };
-export type Stats = { entered: number; inside: number; done: number; left: number; steps: Record<string, StepStats> };
+export type StepStats = { reached: number; here: number; yes: number; no: number; sent: number; delivered: number; opened: number; clicked: number; bounced: number; unsubscribed: number; converted: number; value: number; yes_converted: number; yes_value: number; no_converted: number; no_value: number };
+export type Stats = { entered: number; inside: number; done: number; left: number; /** Times through that reached the goal, and what they add up to. */ converted: number; value: number; steps: Record<string, StepStats> };
 export type Run = { id: string; email: string; name: string | null; status: "active" | "done" | "left" | "failed"; why: string | null; waits: "email" | "time" | "click" | null; entered_at: string; ended_at: string | null; next_at: string | null; step: Step | null };
 export type SeenEvent = { name: string; times: number; last_at: string; props: string[] };
 export type Hook = { id: string; name: string; active: boolean };

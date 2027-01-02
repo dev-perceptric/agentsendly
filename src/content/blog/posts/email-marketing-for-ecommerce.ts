@@ -155,7 +155,7 @@ export const post = guide({
       title: "Running store email with AgentSendly",
       blocks: [
         { p: "AgentSendly covers the emails in this plan through [automations](/features/automations), campaigns and transactional email. Your store sends an event such as an order or an abandoned cart, and the matching automation starts for that customer. [Segments](/features/segments) can use fields that your app keeps up to date, for example the last product bought. Campaigns and automations need a paid plan." },
-        { p: "It takes some technical work, because the store has to send those events and fields through the API, and AgentSendly doesn’t report revenue. If you’d prefer a ready-made connection to your shop system with sales figures included, a dedicated tool such as Klaviyo or Omnisend may suit you better. The comparison of [email services for ecommerce stores](/blog/email-service-for-ecommerce-stores) describes the choices." },
+        { p: "It takes some technical work, because the store has to send those events and fields through the API. Once it does, an order can be a campaign’s goal, and the results add up what people spent. If you’d prefer a ready-made connection to your shop system with sales figures included, a dedicated tool such as Klaviyo or Omnisend may suit you better. The comparison of [email services for ecommerce stores](/blog/email-service-for-ecommerce-stores) describes the choices." },
       ],
     },
   ],

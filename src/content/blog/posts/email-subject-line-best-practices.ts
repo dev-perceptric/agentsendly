@@ -153,7 +153,7 @@ export const post = guide({
       title: "Working on subject lines in AgentSendly",
       blocks: [
         { p: "When you prepare a [campaign](/features/campaigns) in AgentSendly, you can send a test to up to five teammates and ask them what they expect from the subject. Look at it on a phone, too, so you see how much of it fits. If you design an email [with AI](/features/ai-email-design), it suggests a subject line, which you can use as one of your five versions." },
-        { p: "Campaigns don’t have a built-in A/B test. You can send one version to a segment first and a second version to the rest, while [automations](/features/automations) do offer an A/B split. Sending either one needs a paid plan." },
+        { p: "Campaigns have a built-in A/B test. Two subjects go to part of your people first, and the one that does better goes to the rest. [Automations](/features/automations) have an A/B split too. Sending either one needs a paid plan." },
       ],
     },
   ],

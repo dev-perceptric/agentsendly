@@ -10,6 +10,7 @@ import { toast } from "@/mail/components/app/Toaster";
 import { autoState, changedSince, gapsOf, type Names } from "@/mail/lib/automations/ready";
 import { copyOf, emailsIn, find, insert, move, newStep, nudge, remove, replace, walk, type At, type Body, type Step, type StepKind } from "@/mail/lib/automations/steps";
 import type { Setup } from "@/mail/lib/campaigns/ready";
+import { pct } from "@/mail/lib/emails/txWords";
 import { fmtNum } from "@/lib/format";
 import { useAudience, type Overview } from "../audience/shared";
 import { AddressForm } from "../campaigns/Parts";
@@ -173,6 +174,7 @@ function Loaded({ sb, session, ws, role, navigate, id, a, reload, setup, audienc
   const step = open && open !== "trigger" ? (find(body.steps, open)?.step ?? null) : null;
   const panel = tab === "steps" && (open === "trigger" || step);
   const n = stats.data;
+  const goal = !!a.live_body?.goal || !!n?.converted;
   return (
     <Page
       title={a.name}
@@ -249,11 +251,16 @@ function Loaded({ sb, session, ws, role, navigate, id, a, reload, setup, audienc
                     ["Inside now", n.inside],
                     ["Finished", n.done],
                     ["Left early", n.left],
+                    ...(goal ? ([["Reached the goal", n.converted, pct(n.converted, n.entered)]] as const) : []),
+                    ...(goal && Number(n.value) ? ([["Added up", Number(n.value)]] as const) : []),
                   ] as const
-                ).map(([k, v]) => (
+                ).map(([k, v, rate]) => (
                   <div key={k} className="flex items-baseline gap-2">
                     <dt className="text-muted">{k}</dt>
-                    <dd className="font-mono text-[13px] tabular-nums">{fmtNum(v)}</dd>
+                    <dd className="font-mono text-[13px] tabular-nums">
+                      {fmtNum(v, 2)}
+                      {rate ? <span className="text-muted">, {rate}</span> : null}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -265,6 +272,7 @@ function Loaded({ sb, session, ws, role, navigate, id, a, reload, setup, audienc
                 emails={a.emails}
                 gaps={gaps}
                 stats={n?.entered ? n : null}
+                goal={goal}
                 open={open}
                 busy={busy}
                 onOpen={(x) => setOpen(x === open ? null : x)}
