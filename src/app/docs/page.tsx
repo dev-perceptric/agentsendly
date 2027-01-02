@@ -41,6 +41,8 @@ const EVENTS: Record<WebhookEvent, string> = {
   "email.suppressed": "Not sent, because the address is blocked.",
   "email.failed": "It couldn’t be sent.",
   "email.replied": "The recipient answered. The reply is in data.",
+  "contact.unsubscribed": "Someone used the unsubscribe link in an email. data has their address and the topic they turned off, or null for every email.",
+  "contact.resubscribed": "They turned a topic, or every email, back on.",
 };
 const REFUSALS: [string, string][] = [
   ["missing_data · 400", "The email uses a value that isn’t in data."],
@@ -286,12 +288,26 @@ function sections(app: string): LegalSection[] {
       ),
     },
     {
+      id: "unsubscribes",
+      title: "Unsubscribes and topics",
+      body: (
+        <>
+          <p>
+            Every campaign and automation email has an unsubscribe link, and the one-click button in mail apps works too. Someone who unsubscribes can undo it on that page, or come back later through the same link. Only they can: no import, API call or teammate can sign them up again.
+          </p>
+          <p>
+            Make topics in <Out href="/audience">Audience</Out> and pick one for a campaign or an automation. The unsubscribe page then lists them, so people can turn one off and keep the rest. Someone who unsubscribed from everything gets none of them.
+          </p>
+        </>
+      ),
+    },
+    {
       id: "inbox",
       title: "Inbox",
       body: (
         <>
           <p>
-            Turn on the <Out href="/inbox">Inbox</Out> and your team can read and answer replies together. It takes the answers to new campaigns and automations, and to anything your app sends with <C>replies: true</C>. An email with a reply address of its own keeps using that address.
+            Turn on the <Out href="/inbox">Inbox</Out> and your team can read and answer replies together. It takes the answers to new campaigns and automations, and to anything your app sends with <C>replies: true</C>. An email with a reply address of its own keeps using that address. When someone answers, whoever looks after the conversation gets an email, or the owners when nobody does. Each person can change that in the Inbox menu.
           </p>
           <p>
             Each conversation starts from the email someone answered. Give it to a teammate, leave a note that only your team sees, or mark it done. It opens again when they write back. Out-of-office notes don’t open anything, and likely spam waits in its own tab.

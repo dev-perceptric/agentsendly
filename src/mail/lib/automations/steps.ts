@@ -29,6 +29,8 @@ export type Body = {
   stop_event: string;
   /** What counts as worked. */
   goal?: Goal;
+  /** What its emails are about: people who turned this topic off don't get them. */
+  topic?: string;
   steps: Step[];
 };
 export type PathName = "yes" | "no";

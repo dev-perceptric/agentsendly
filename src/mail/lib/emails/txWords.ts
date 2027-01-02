@@ -109,6 +109,15 @@ export function tabWhere(tab: LogTab, now: number): string | null {
   return tab === "scheduled" ? `and(status.eq.queued,error.is.null,send_after.gt.${new Date(now + SOON_MS).toISOString()})` : null;
 }
 
+/** What a send was (email_messages.log_type in 012): what the app sent, a campaign's or an automation's. */
+export type LogType = "transactional" | "campaign" | "automation";
+export const LOG_TYPES: { value: LogType; label: string; one: string }[] = [
+  { value: "transactional", label: "Transactional", one: "Transactional" },
+  { value: "campaign", label: "Campaigns", one: "Campaign" },
+  { value: "automation", label: "Automations", one: "Automation" },
+];
+export const typeWord = (t: string) => LOG_TYPES.find((x) => x.value === t)?.one ?? t;
+
 /** How far back Logs looks. `words` ends "No sends …". */
 export const LOG_RANGES: { value: string; label: string; days: number | null; words: string }[] = [
   { value: "1", label: "Last 24 hours", days: 1, words: "in the last 24 hours" },
@@ -123,9 +132,11 @@ const QUOTED = /[\\"]/g;
 // The wildcards of ilike, taken as typed. Matches "_" in "ana_1"; rejects "ana1".
 // https://regex101.com/?regex=%5B%25_%5C%5C%5D&flags=g
 const WILD = /[%_\\]/g;
+/** A search as ilike reads it: anywhere in the text, with its own % and _ as typed. */
+export const likeOf = (q: string) => `%${q.replace(WILD, "\\$&")}%`;
 /** A search of the address and the subject, in PostgREST's `or` words. `emails` are the ones whose own subject has it. */
 export function searchWhere(q: string, emails: string[]): string {
-  const like = `"%${q.replace(WILD, "\\$&").replace(QUOTED, "\\$&")}%"`;
+  const like = `"${likeOf(q).replace(QUOTED, "\\$&")}"`;
   return [`to_email.ilike.${like}`, `tx_extra->>subject.ilike.${like}`, ...(emails.length ? [`email_id.in.(${emails.join(",")})`] : [])].join(",");
 }
 
@@ -178,7 +189,7 @@ export function subjectOf(m: Pick<TxLog, "tx_extra" | "vars">, subject: string):
   return fillData(subject, Object.fromEntries(Object.keys(m.vars ?? {}).map((k) => [k, MASK])));
 }
 
-const EVENT_LABEL: Record<string, string> = { delivered: "Delivered", bounced: "Bounced", complained: "Marked as spam", rejected: "Rejected", delayed: "Delayed", clicked: "Clicked", unsubscribed: "Unsubscribed", opened: "Opened" };
+const EVENT_LABEL: Record<string, string> = { delivered: "Delivered", bounced: "Bounced", complained: "Marked as spam", rejected: "Rejected", delayed: "Delayed", clicked: "Clicked", unsubscribed: "Unsubscribed", resubscribed: "Subscribed again", opened: "Opened" };
 export type Step = { key: string; label: string; at: string; note?: string; bad?: boolean };
 
 /** Every change of one send with its time: from its own row, then each event that adds something. */
@@ -197,7 +208,7 @@ export function timeline(m: TxSend, events: TxEvent[], now: number): Step[] {
     // The first click is on the row already; an event with its link says more, and takes its place below.
     .filter((e) => !(e.kind === "clicked" && !e.data?.url && seen.has("clicked")))
     .map((e): Step => {
-      const note = e.data?.copy === true ? "A cc or bcc address" : [e.data?.url, e.data?.reason].find((x): x is string => typeof x === "string");
+      const note = e.data?.copy === true ? "A cc or bcc address" : [e.data?.url, e.data?.reason, e.data?.topic].find((x): x is string => typeof x === "string");
       return { key: `ev:${e.id}`, label: EVENT_LABEL[e.kind] ?? e.kind, at: e.at, ...(note ? { note } : {}), ...(["bounced", "rejected", "complained"].includes(e.kind) ? { bad: true } : {}) };
     });
   const named = more.some((e) => e.label === "Clicked");

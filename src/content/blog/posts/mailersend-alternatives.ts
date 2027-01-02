@@ -61,7 +61,7 @@ export const post: PostFile = {
         "AgentSendly is a transactional email service with a visual editor, an API, SMTP and an MCP server. It appeals to the same mixed teams as MailerSend, and it keeps the thing they’d miss most: a designer can build and correct an email without asking a developer.",
         "The difference is in what gets counted. MailerSend measures emails, requests, templates, users, domains and webhooks. AgentSendly’s plans differ by email volume, and even Free has unlimited teammates and 20 domains. You’d notice that most between 5,000 and 10,000 emails, where the $15 plan costs about the same as Hobby with extras.",
         "Delivery questions are answered by searching for the customer’s address, which shows what happened to each email. Your app hears the same news through signed webhooks, so there’s no reason to keep asking the API.",
-        "Some things don’t carry over. There’s no SMS or WhatsApp, split testing works in automations but not in campaigns, and there’s no code library, where MailerSend has seven. A new workspace has a daily limit of its own, 1,000 emails at first and doubling each week. At 50,000 emails it costs $39, four dollars more than Starter, and it can’t promise storage in Belgium as MailerSend does.",
+        "Some things don’t carry over. There’s no SMS or WhatsApp, and there’s no code library, where MailerSend has seven. A new workspace has a daily limit of its own, 1,000 emails at first and doubling each week. At 50,000 emails it costs $39, four dollars more than Starter, and it can’t promise storage in Belgium as MailerSend does.",
       ],
       features: [
         ["Visual editor and templates", "Free"],

@@ -13,7 +13,7 @@ import { NEW_GOAL } from "@/mail/lib/campaigns/goal";
 import type { Setup } from "@/mail/lib/campaigns/ready";
 import { Conditions } from "../audience/Conditions";
 import type { Overview } from "../audience/shared";
-import { FromForm, SubjectForm } from "../campaigns/Parts";
+import { FromForm, SubjectForm, TopicSelect } from "../campaigns/Parts";
 import { TestDialog } from "../campaigns/SendDialogs";
 import { EventName, GoalFields } from "../goals/GoalFields";
 import { MenuButton, MenuItem } from "../Menu";
@@ -97,6 +97,11 @@ function TriggerForm({ body, names, seen, navigate, onBody }: PanelProps) {
         )}
       </Field>
       <EventName label="Take them out early when your app sends" value={body.stop_event} seen={seen} placeholder="Nothing" onChange={(stop_event) => onBody({ stop_event })} />
+      {names.topics?.length || body.topic ? (
+        <Field label="Topic">
+          <TopicSelect value={body.topic ?? ""} topics={names.topics ?? []} onChange={(topic) => onBody({ topic: topic || undefined })} />
+        </Field>
+      ) : null}
       <section aria-label="Goal" className="flex flex-col gap-5 border-t border-line pt-5">
         <div className="flex items-center gap-2">
           <h3 className="flex-1 text-[14px] font-medium">Goal</h3>

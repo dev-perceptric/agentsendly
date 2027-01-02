@@ -71,6 +71,7 @@ const PAGE: ApiParam[] = [
   { name: "cursor", in: "query", type: "string", description: "The next_cursor from the previous page." },
   { name: "limit", in: "query", type: "integer", description: "1 to 100." },
 ];
+const SEND_TYPE: ApiParam = { name: "type", in: "query", type: "string", description: "transactional, campaign, automation or all. Without it you get transactional sends. With it, each send also has its type and the email's name." };
 const IDEMPOTENCY: ApiParam = { name: "Idempotency-Key", in: "header", type: "string", description: "Repeating a key within 24 hours returns the original response without another send." };
 
 export const API_ROUTES: ApiRoute[] = [
@@ -146,6 +147,7 @@ export const API_ROUTES: ApiRoute[] = [
   {
     method: "GET", path: "/api/v1/emails/sends", group: "Emails", scope: "emails:read", summary: "List sends, newest first",
     params: [
+      SEND_TYPE,
       { name: "email", in: "query", type: "string", description: "The email's ID." },
       { name: "to", in: "query", type: "string", description: "The recipient's email address." },
       { name: "status", in: "query", type: "string", description: "queued, sending, sent, delivered, opened, clicked, suppressed, canceled, bounced, complained or failed." },
@@ -155,7 +157,7 @@ export const API_ROUTES: ApiRoute[] = [
     ],
     answer: { status: HTTP.ok, example: { data: [SEND_STATE], next_cursor: null } },
   },
-  { method: "GET", path: "/api/v1/emails/sends/{id}", group: "Emails", scope: "emails:read", summary: "Retrieve a send, with its data and events", params: [ID("send")], answer: { status: HTTP.ok, example: SEND_STATE } },
+  { method: "GET", path: "/api/v1/emails/sends/{id}", group: "Emails", scope: "emails:read", summary: "Retrieve a send, with its data and events", params: [ID("send"), SEND_TYPE], answer: { status: HTTP.ok, example: SEND_STATE } },
   { method: "DELETE", path: "/api/v1/emails/sends/{id}", group: "Emails", scope: "emails:send", summary: "Cancel a queued send", params: [ID("send")], answer: { status: HTTP.ok, example: { id: SEND_ANSWER.id, status: "canceled" } } },
   // Contacts
   {

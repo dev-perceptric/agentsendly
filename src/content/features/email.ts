@@ -35,6 +35,8 @@ export const EMAIL: Feature[] = [
       ["Can I send to a list I bought?", "No. People on a bought list never asked to hear from you, so many of them report the email as spam, and that hurts how well your other emails arrive. Importing one is refused."],
       ["Can I run an A/B test?", "Yes. Write two subjects or two designs and send both to 5 to 50% of your people. After the time you pick, the one with more opens, more clicks or more people reaching your goal goes to everyone else. You can also split it half and half. Nobody gets both."],
       ["Can I see who bought something after it?", "Yes, when your app sends an event for it. Name that event as the campaign’s goal, and the results show how many people reached it and what their orders add up to."],
+      ["Can people choose what they get?", "Yes. Make topics in Audience, like Product news or Offers, and pick one for a campaign or an automation. The unsubscribe page lists them, so someone can turn one off and keep the rest."],
+      ["What if someone unsubscribes by mistake?", "The page they land on has an Undo button, and the link in the email lets them come back later. It has to be them: no import, API call or teammate can sign them up again."],
     ],
     related: ["segments", "email-editor", "analytics"],
   },
@@ -174,11 +176,12 @@ export const EMAIL: Feature[] = [
     facts: {
       title: "What it does today",
       text: "The Inbox is for answers to emails you send with AgentSendly. New emails that people write to your own address still go to the mailbox you have now.",
-      rows: [["Plan", "Every plan"], ["What it uses", "1 email for each answer you send"], ["Files they send", "Yes, up to 40 MB an email"], ["Files you send", "Not yet, so share a link"], ["Replies in one conversation", "Up to 500"], ["Out-of-office notes", "Never open a conversation"], ["Live chat", "No, it’s for email"]],
+      rows: [["Plan", "Every plan"], ["What it uses", "1 email for each answer you send"], ["Files they send", "Yes, up to 40 MB an email"], ["Files you send", "Not yet, so share a link"], ["Replies in one conversation", "Up to 500"], ["Out-of-office notes", "Never open a conversation"], ["Email when someone answers", "Yes, grouped and at most every 15 minutes"], ["Live chat", "No, it’s for email"]],
     },
     faq: [
       ["Do people see that we use a shared inbox?", "They see an answer from the address your first email came from. If they look closely at where their reply goes, they’ll find an address on our domain, which is how it gets back to you."],
       ["What happens if I turn it off?", "Your conversations stay. New campaigns and automations send answers to your reply address again, and answers to emails that already went out still come in."],
+      ["How do I know someone wrote back?", "We email whoever looks after the conversation, or the workspace’s owners when nobody does yet. Each person picks which ones they want in the Inbox menu."],
       ["Can I connect Gmail or Outlook?", "Not today. If your team is happy in a mailbox you already have, set it as the reply address and answers will go straight there."],
       ["Does it write answers for me?", "No, the words are yours. That can feel slower on a busy day, and it helps people feel that someone read what they wrote."],
     ],

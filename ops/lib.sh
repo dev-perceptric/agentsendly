@@ -39,7 +39,8 @@ migrations_known() {
         ('004_audience.sql', to_regclass('mail.contacts') is not null),
         ('005_campaigns.sql', to_regclass('mail.campaigns') is not null),
         ('006_automations.sql', to_regclass('mail.automations') is not null),
-        ('007_inbox.sql', to_regclass('mail.inbox_conversations') is not null)) v(name, ran) where v.ran") || return 1
+        ('007_inbox.sql', to_regclass('mail.inbox_conversations') is not null),
+        ('008_access.sql', to_regprocedure('mail.tx_reserve(uuid)') is not null)) v(name, ran) where v.ran") || return 1
     fi
   fi
   {

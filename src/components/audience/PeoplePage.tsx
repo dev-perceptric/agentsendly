@@ -231,7 +231,7 @@ export function PeoplePage({ sb, ws, navigate, id }: ViewProps) {
         <Empty title={list ? "No one is on this list" : "No people yet"} figure="cabinet" action={<Button onClick={() => setOpen({ kind: "import" })}>Import people</Button>} />
       )}
       {open?.kind === "import" && a ? <ImportSheet sb={sb} ws={ws.id} audience={a} list={list?.id} onDone={(to) => (to && to !== id ? navigate("audience", to) : setOpen(null))} onClose={() => setOpen(null)} /> : null}
-      {open?.kind === "person" && a ? <PersonSheet key={open.id ?? "new"} sb={sb} ws={ws.id} audience={a} id={open.id} list={list?.id} onClose={() => setOpen(null)} /> : null}
+      {open?.kind === "person" && a ? <PersonSheet key={open.id ?? "new"} sb={sb} ws={ws.id} audience={a} id={open.id} list={list?.id} onOpen={(send) => navigate("emails", `logs/${send}`)} onClose={() => setOpen(null)} /> : null}
       {open?.kind === "segment" && a && segment ? <SegmentSheet sb={sb} ws={ws.id} audience={a} segment={segment} onSaved={() => setOpen(null)} onClose={() => setOpen(null)} /> : null}
     </Page>
   );

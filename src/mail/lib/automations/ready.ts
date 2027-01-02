@@ -22,7 +22,7 @@ export type AutoEmail = {
   domain_ready: boolean;
 };
 type Named = { id: string; name: string };
-export type Names = { lists: Named[]; webhooks: { id: string; name: string; active: boolean }[]; /** The contacts' own fields. */ fields: string[] };
+export type Names = { lists: Named[]; webhooks: { id: string; name: string; active: boolean }[]; /** The contacts' own fields. */ fields: string[]; topics?: Named[] };
 
 export const EVENT_NAME = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,59}$/;
 export const STEP_NAME: Record<StepKind, string> = { email: "Send an email", wait: "Wait", click: "Wait for a click", branch: "If/else", split: "A/B split", list: "Change a list", webhook: "Send a webhook", end: "End" };
@@ -74,13 +74,14 @@ const whole = (x: unknown, from: number, to: number) => Number.isInteger(x) && (
 const PER_DAY = { minutes: 1440, hours: 24, days: 1 } as const;
 const YEAR = 365;
 
-export function triggerGap(b: Body, names: Pick<Names, "lists">): string {
+export function triggerGap(b: Body, names: Pick<Names, "lists" | "topics">): string {
   const t = b.trigger;
   if (t.kind === "list" && !t.list_id) return "Pick a list";
   if (t.kind === "list" && !nameOf(t.list_id, names.lists)) return "This list was deleted";
   if (t.kind === "event" && !t.name) return "Name the event";
   if (t.kind === "event" && !EVENT_NAME.test(t.name)) return "Use letters, digits, dots, dashes and underscores in the event's name";
   if (b.stop_event && !EVENT_NAME.test(b.stop_event)) return "Check the event that ends it early";
+  if (b.topic && names.topics && !nameOf(b.topic, names.topics)) return "This topic was deleted";
   if (b.again !== null && !whole(b.again, 1, YEAR)) return "People can start again after 1 to 365 days";
   return goalGap(b.goal);
 }

@@ -29,23 +29,26 @@ const formOf = (c: Person | null, lists: string[], known: string[]): Form => ({
   lists,
 });
 
-export function PersonSheet({ sb, ws, audience, id, list, onClose }: { sb: SupabaseClient; ws: string; audience: Overview; id: string | null; /** The list it was opened from, for a new person. */ list?: string; onClose: () => void }) {
+export function PersonSheet({ sb, ws, audience, id, list, onOpen, onClose }: { sb: SupabaseClient; ws: string; audience: Overview; id: string | null; /** Opens one of their emails in Logs. */ onOpen?: (send: string) => void; /** The list it was opened from, for a new person. */ list?: string; onClose: () => void }) {
   const got = useQuery(id ? `person:${ws}:${id}` : null, async () => must(await sb.rpc("contact_activity", { p_ws: ws, p_id: id })) as Activity);
   const who = got.data?.contact;
   return (
     <Sheet open over wide label={who ? fullName(who) || who.email : "Add a person"} title={id ? (who ? fullName(who) || who.email : "Person") : "Add a person"} onClose={onClose}>
-      {id && !got.data ? got.error ? <ErrorNote message={got.error} className="m-5" /> : <Loading /> : <Body key={who?.id ?? "new"} sb={sb} ws={ws} audience={audience} data={got.data} start={formOf(who ?? null, got.data ? got.data.lists.map((l) => l.id) : list ? [list] : [], audience.fields)} onClose={onClose} />}
+      {id && !got.data ? got.error ? <ErrorNote message={got.error} className="m-5" /> : <Loading /> : <Body key={who?.id ?? "new"} sb={sb} ws={ws} audience={audience} data={got.data} start={formOf(who ?? null, got.data ? got.data.lists.map((l) => l.id) : list ? [list] : [], audience.fields)} onOpen={onOpen} onClose={onClose} />}
     </Sheet>
   );
 }
 
-function Body({ sb, ws, audience, data, start, onClose }: { sb: SupabaseClient; ws: string; audience: Overview; data: Activity | null; start: Form; onClose: () => void }) {
+function Body({ sb, ws, audience, data, start, onOpen, onClose }: { onOpen?: (send: string) => void; sb: SupabaseClient; ws: string; audience: Overview; data: Activity | null; start: Form; onClose: () => void }) {
   const [form, setForm] = useState(start);
   const [first] = useState(start);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (p: Partial<Form>) => setForm((f) => ({ ...f, ...p }));
   const id = data?.contact.id ?? null;
+  const topics = useQuery(data ? `person:${ws}:${id}:topics` : null, async () =>
+    ((must(await sb.from("topic_optouts").select("topics(name)").eq("workspace_id", ws).eq("email_clean", data!.contact.email)) ?? []) as unknown as { topics: { name: string } | null }[]).flatMap((t) => t.topics?.name ?? []).sort(),
+  );
   const off = data?.blocked ? (BLOCKED[data.blocked] ?? BLOCKED.manual!) : null;
 
   const save = async () => {
@@ -71,6 +74,9 @@ function Body({ sb, ws, audience, data, start, onClose }: { sb: SupabaseClient; 
     } catch (e) {
       setError(errorText(e));
     }
+  };
+  const openSend = async (send: string) => {
+    if (JSON.stringify(form) === JSON.stringify(first) || (await askConfirm("Leave without saving?", { body: "Your changes to this person aren't saved yet.", ok: "Leave" }))) onOpen?.(send);
   };
   const unblock = async () => {
     if (!(await askConfirm(`Unblock ${form.email}?`, { body: "This address can get emails again.", ok: "Unblock" }))) return;
@@ -99,6 +105,7 @@ function Body({ sb, ws, audience, data, start, onClose }: { sb: SupabaseClient; 
             ) : null}
           </div>
         ) : null}
+        {topics.data?.length ? <p className="text-[13px] text-muted">Turned off {topics.data.join(", ")}</p> : null}
         <Field label="Email">
           <Input autoFocus={!id} type="email" value={form.email} onChange={(e) => set({ email: e.target.value })} autoCapitalize="none" spellCheck={false} aria-label="Email" />
         </Field>
@@ -145,12 +152,14 @@ function Body({ sb, ws, audience, data, start, onClose }: { sb: SupabaseClient; 
           <Field label="Emails sent to them">
             <ul className="divide-y divide-line border-y border-line">
               {data.emails.map((m) => (
-                <li key={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-[14px]">
+                <li key={m.id}>
+                  <button type="button" disabled={!onOpen} onClick={() => void openSend(m.id)} className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-left text-[14px] transition-colors enabled:hover:bg-hover">
                   <span className="min-w-0 flex-1 truncate">{m.name}</span>
                   <Badge tone={m.status === "bounced" || m.status === "complained" || m.status === "failed" || m.status === "rejected" ? "red" : m.clicked_at || m.opened_at ? "green" : "gray"}>
                     {m.clicked_at ? "Clicked" : m.opened_at ? "Opened" : STATUS[m.status] ?? m.status}
                   </Badge>
                   <span className="font-mono text-[12px] text-faint tabular-nums">{fmtDateTime(m.at)}</span>
+                  </button>
                 </li>
               ))}
             </ul>

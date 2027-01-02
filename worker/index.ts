@@ -12,6 +12,7 @@ import { routedMailer, sendersFromEnv, sesMoveOn } from "../src/mail/lib/email/s
 import { Beat, BEAT_MS, healthServer } from "./beat.ts";
 import { deadFromEnv, deadLetters } from "./jobs/deadLetters.ts";
 import { campaignSend, domainCheck, domainRemove, send } from "./jobs/email.ts";
+import { inboxNote } from "./jobs/inboxNote.ts";
 import { mailerFromEnv, systemFrom } from "./jobs/mailer.ts";
 import { opsAlerts, opsEmails } from "./jobs/opsAlerts.ts";
 import { sendingNote } from "./jobs/sendingNote.ts";
@@ -49,6 +50,8 @@ const care = {
   domain_remove: domainRemove(pool, resend, { ses }),
   // A domain's records went missing or it was turned off, or sending was paused or used up: the owners hear about it.
   sending_note: sendingNote(rpc, mail),
+  // Someone answered: the people who look after the Inbox hear about it.
+  inbox_note: inboxNote(rpc, { ...mail, replyDomain }),
   // An endpoint was turned off.
   webhook_off_email: webhookOff(rpc, mail),
 };

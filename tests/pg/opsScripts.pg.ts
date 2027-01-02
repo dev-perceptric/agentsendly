@@ -110,7 +110,7 @@ test("a migration that fails leaves nothing behind and runs again next time", as
 test("a backup goes back over newer data, all or nothing, and what may have gone isn't sent again", async () => {
   const db = await database(names.length);
   await admin(`alter database ${db} set search_path = mail, public`);
-  const dir = home();
+  const dir = home(names);
   assert.ok(bash(db, dir, "migrate").ok);
   const ws = randomUUID();
   const c = new pg.Client({ connectionString: at(db) });
