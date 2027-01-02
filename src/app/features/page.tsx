@@ -18,9 +18,9 @@ export default function Features() {
       <section>
         <div className="in px fthero">
           <div className="hh">
-            <h1>Everything you need to send good email.</h1>
+            <h1>One platform for all your email.</h1>
             <div>
-              <p className="lead">Write to one customer or to thousands, from your code, your AI agent or your browser. Each page shows how a part works and where its limits are, so you can tell if it fits.</p>
+              <p className="lead">Send transactional email and campaigns from your code, your AI agent or your browser. Each page explains how a feature works and what its limits are.</p>
               <div className="row">
                 <Link className="btn k" href="/signup">
                   Start free

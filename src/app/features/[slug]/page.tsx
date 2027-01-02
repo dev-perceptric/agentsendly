@@ -150,7 +150,7 @@ export default async function FeaturePage({ params }: Props) {
       <section>
         <div className="in px faq">
           <div>
-            <h2>Questions people ask</h2>
+            <h2>Frequently asked questions</h2>
             <div className="fig">
               <Hairline name="query" walk="loop" />
             </div>
@@ -172,7 +172,7 @@ export default async function FeaturePage({ params }: Props) {
       <section>
         <div className="in px">
           <div className="grp">
-            <h2>Goes well with</h2>
+            <h2>Related features</h2>
           </div>
           <div className="cards last">
             {f.related.map((slug) => (
