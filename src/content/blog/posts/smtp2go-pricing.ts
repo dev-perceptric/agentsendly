@@ -110,7 +110,7 @@ export const post: PostFile = {
         ["Newsletters to lists and segments", "10k plan, $15 a month"],
         ["100,000 emails", "$59 a month"],
       ],
-      good: ["$16 a month less at 100,000 emails", "Templates can be edited without a developer", "Unlimited domains and teammates"],
+      good: ["$16 a month less at 100,000 emails", "Templates can be edited without a developer", "Unlimited teammates and up to 20 domains"],
       improve: ["$9 more at 50,000 emails", "Sending stops at the limit", "No phone line and no SMS"],
       pick: "you run a product with emails that customers see, and you’d like to design and send them in one place.",
       skip: "you’re connecting printers, servers and office software. SMTP2GO was made for that job.",

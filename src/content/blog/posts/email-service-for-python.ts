@@ -68,7 +68,7 @@ export const post: PostFile = {
         ["Search by address, from sent to bounced", "Free"],
         ["Contacts, segments and campaigns", "10k plan, $15 a month"],
       ],
-      good: ["Same few lines for sync and async code", "A blank value can’t slip through into a customer’s email", "Unlimited domains and teammates on every plan"],
+      good: ["Same few lines for sync and async code", "A blank value can’t slip through into a customer’s email", "20 domains and unlimited teammates on every plan"],
       improve: ["No Python package, so you write a small client yourself", "A new workspace can send 1,000 emails a day at first, with the ceiling doubling each week", "10 MB of attachments is on the low side for reports"],
       pick: "you’d like short Python code and an email that a teammate can reword on their own.",
       skip: "you send big files or want a ready-made client. Mailgun takes messages up to 25 MB and has an official library.",

@@ -180,7 +180,7 @@ export const post: PostFile = {
         "AgentSendly is an email service for apps. If you’ve built your own booking system, for a clinic, a tutoring site or a gym, it gives you an API to send reminders and a visual editor for the message. Anyone on your team can adjust the wording there.",
         "You can ask for an email to go out at a set time, up to 7 days ahead. For a haircut on Friday, you’d schedule Thursday’s reminder at the moment of booking. If the client cancels, your app cancels the scheduled send through the API. For appointments further away, a small daily job in your app can look up next week’s visits and schedule each one.",
         "Time zones are your code’s responsibility. You give an exact moment, and you pass the readable time as a value, such as “3:00 pm, Madrid time”. If `{{time}}` or `{{address}}` is missing, the send is refused, so nobody gets a reminder with the important part left out. Replies can reach your app as webhooks, and “I’m running late” can appear on the front desk’s screen.",
-        "Expect some building. There are no texts, no booking page and no automatic series, so a two-step reminder means two scheduled sends. The $15 plan covers 10,000 emails, or about 3,300 appointments with a confirmation and two reminders.",
+        "Expect some building. There are no texts and no booking page. Automations on paid plans wait a set time after an event, and they can’t count back from an appointment’s date, so a two-step reminder usually means two scheduled sends. The $15 plan covers 10,000 emails, or about 3,300 appointments with a confirmation and two reminders.",
       ],
       features: [
         ["Scheduling up to 7 days ahead", "Free"],

@@ -155,7 +155,7 @@ export const post: PostFile = {
         ["Signed webhooks", "Free"],
         ["10,000 emails, contacts and campaigns", "10k plan, $15 a month"],
       ],
-      good: ["Safe with .NET’s default retry behavior", "Emails can change while the app stays deployed", "Domains and teammates aren’t limited"],
+      good: ["Safe with .NET’s default retry behavior", "Emails can change while the app stays deployed", "20 domains and unlimited teammates, even on Free"],
       improve: ["You write the client, since no NuGet package exists", "Support doesn’t include a phone line", "50,000 emails cost more than at Resend or SendGrid"],
       pick: "your emails change more often than your code and you’d like someone else to edit them.",
       skip: "you’re replacing Azure at high volume on a tight budget. Amazon SES or SendGrid will cost less.",

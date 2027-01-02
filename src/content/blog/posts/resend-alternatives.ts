@@ -64,7 +64,7 @@ export const post: PostFile = {
         ["REST API, SMTP and MCP server", "Free"],
         ["Refusal of sends with a missing value", "Free"],
         ["Signed webhooks, including replies", "Free"],
-        ["Unlimited teammates and domains", "Free"],
+        ["Unlimited teammates, up to 20 domains", "Free"],
         ["Contacts, segments and campaigns", "10k plan, $15 a month"],
       ],
       good: ["Wording changes don’t need a deploy", "The editor and API are the same on every plan", "Contacts and campaigns are part of the $15 plan, with no separate marketing bill"],

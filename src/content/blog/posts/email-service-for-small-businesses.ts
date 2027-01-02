@@ -153,7 +153,7 @@ export const post: PostFile = {
         "AgentSendly is for the automatic emails a website sends: order confirmations, booking notes, form replies. They’re often the plainest thing a small business puts its name on, because changing them meant paying someone. Here they’re laid out in a visual editor, with your logo and colors, and you can edit the words yourself.",
         "It needs connecting once. If your site or booking software has a box for SMTP settings (a server name, username and password), you or a helpful friend can paste them in. Anything more tailored uses an API, and that’s a job for whoever built the site. After that day, everyday changes are yours.",
         "When a customer rings to say nothing arrived, type in their address and you’ll see whether the email was delivered, opened or bounced. If you already use ChatGPT or Claude, you can also connect it and ask in plain words, with the key limited to what you allow.",
-        "As a newsletter tool, it’s basic. Campaigns with unsubscribe links come with the $15 plan, up to that plan’s 10,000 emails a month. There are no sign-up forms and no automated series, which are two things most owners want early. The free plan’s 100 emails a month will do for a quiet contact form and little else.",
+        "As a newsletter tool, it’s basic. Campaigns with unsubscribe links come with the $15 plan, up to that plan’s 10,000 emails a month. Automated series are included there too. There are no sign-up forms, which most owners want early. The free plan’s 100 emails a month will do for a quiet contact form and little else.",
       ],
       features: [
         ["Visual editor for automatic emails", "Free"],
@@ -164,9 +164,9 @@ export const post: PostFile = {
         ["Contact lists and campaigns", "10k plan, $15 a month"],
       ],
       good: ["Your confirmations can finally match your brand", "It never bills you for going over", "Staff can check on an email without disturbing you"],
-      improve: ["You may need help for the first connection", "No sign-up forms or automatic welcome series", "There’s no phone line to call"],
+      improve: ["You may need help for the first connection", "No sign-up forms to collect subscribers", "There’s no phone line to call"],
       pick: "you have a website that sends orders, bookings or inquiries and you’re tired of how those emails look.",
-      skip: "you mainly want a newsletter. MailerLite has the forms and automations you’d miss here.",
+      skip: "you mainly want a newsletter. MailerLite has the forms you’d miss here, and some free automations.",
       wrap: "It’s a good partner to a newsletter tool, looking after the emails that go out while you’re serving customers.",
     },
     {

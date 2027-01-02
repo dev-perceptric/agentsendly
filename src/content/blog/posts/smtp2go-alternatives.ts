@@ -203,7 +203,7 @@ export const post: PostFile = {
         ["SMTP, REST API and MCP server", "Free"],
         ["Visual editor and templates", "Free"],
         ["Replies and delivery news by signed webhook", "Free"],
-        ["Unlimited domains and teammates", "Free"],
+        ["Unlimited teammates, up to 20 domains", "Free"],
         ["10,000 emails, with campaigns", "10k plan, $15 a month"],
       ],
       good: ["Old software and new code can share one account", "Emails can be improved without touching the system that sends them", "No extra charges if you reach your limit"],

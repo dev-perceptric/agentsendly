@@ -162,7 +162,7 @@ export const post: PostFile = {
       ],
       features: [
         ["Canvas editor, templates and custom HTML", "Free"],
-        ["Unlimited teammates and domains", "Free"],
+        ["Unlimited teammates, up to 20 domains", "Free"],
         ["API, SMTP and an MCP server", "Free"],
         ["Automatic blocking of bounced addresses", "Free"],
         ["Test key that can’t reach customers", "Free"],

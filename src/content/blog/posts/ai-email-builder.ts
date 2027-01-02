@@ -59,7 +59,7 @@ export const post: PostFile = {
         ["Campaigns to contacts", "10k plan, $15 a month"],
       ],
       good: ["The AI fills in details while the design stays put", "Building and sending are one product", "Every plan has the full editor"],
-      improve: ["Emails written in a chat don’t become canvas designs", "No automations or multi-step flows", "Only 100 emails a month for free"],
+      improve: ["Emails written in a chat don’t become canvas designs", "Automations only on paid plans", "Only 100 emails a month for free"],
       pick: "you send receipts, codes and notices from a product and want AI to help without redesigning them each time.",
       skip: "you design marketing emails for another platform. RGE Studio and Stripo are made for exporting.",
       wrap: "A practical pairing of AI and approved designs for app email, and a poor fit for campaign design alone.",

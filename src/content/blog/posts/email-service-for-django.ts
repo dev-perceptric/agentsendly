@@ -166,7 +166,7 @@ export const post: PostFile = {
         ["REST API with idempotency keys", "Free"],
         ["Visual editor and templates", "Free"],
         ["Signed webhooks for events and replies", "Free"],
-        ["Unlimited domains, handy for several sites", "Free"],
+        ["Up to 20 domains, handy for several sites", "Free"],
         ["Campaigns with unsubscribe links", "10k plan, $15 a month"],
       ],
       good: ["Empty variables are caught before sending", "Non-developers can own the design", "Bad addresses are blocked for you automatically"],

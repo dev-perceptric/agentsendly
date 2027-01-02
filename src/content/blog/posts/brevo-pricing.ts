@@ -85,7 +85,7 @@ export const post: PostFile = {
         ["50,000 emails", "$39 a month"],
       ],
       good: ["Lower than Starter at every paid size from 10,000 up", "The whole team can log in at no charge", "App emails take priority over campaigns"],
-      improve: ["No automated sequences or sign-up forms", "Email only, with no text messages", "A very small free plan next to Brevo’s"],
+      improve: ["No sign-up forms, and no automations on Free", "Email only, with no text messages", "A very small free plan next to Brevo’s"],
       pick: "you run an app that sends mostly transactional email and a simple newsletter now and then.",
       skip: "you’re building a marketing program with journeys and forms. Brevo Standard or MailerLite will serve you better.",
       wrap: "Cheaper than Brevo because it does less, and a good deal if that’s all you need.",

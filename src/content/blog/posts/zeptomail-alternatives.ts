@@ -149,7 +149,7 @@ export const post: PostFile = {
         ["Replies delivered to your app", "Free"],
         ["Campaigns to lists and segments", "10k plan, $15 a month"],
       ],
-      good: ["Marketing and app emails can share one account", "Your team can edit designs without a developer", "Any number of domains and teammates on every plan"],
+      good: ["Marketing and app emails can share one account", "Your team can edit designs without a developer", "Unlimited teammates and up to 20 domains on every plan"],
       improve: ["Six times the cost of a Zoho credit at 10,000 emails", "No phone line, where Zoho has one at all hours", "New workspaces are limited to 1,000 emails a day at first"],
       pick: "you want to own the look and wording of your emails, or let an AI agent work with them.",
       skip: "you need the lowest price or support by phone. SES covers the first, SMTP2GO the second.",

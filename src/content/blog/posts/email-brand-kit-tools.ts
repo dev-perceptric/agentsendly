@@ -150,7 +150,7 @@ export const post: PostFile = {
         "Marketing emails get the brand attention, and yet customers see far more receipts, codes and alerts. Those are often written by a developer, in plain black text with a blue link, and forgotten for years. AgentSendly is for that half of your email.",
         "Designs live on a visual canvas that the whole team can open, since teammates are unlimited on every plan. Your code or AI assistant sends an email by its ID and passes the details. It has no way to change the colors, the logo or the wording of that design, so consistency follows from how the thing is built.",
         "When the brand changes, you edit the emails and the next ones carry the new look, with no release of your app. A practical method is to finish one email first, agree on it with whoever minds the brand, and use it as the model for the others.",
-        "Set your expectations fairly. It has no approval workflow, so a colleague with access can edit a live design. It isn’t a design tool for other platforms, and it doesn’t do forms or automations. Free covers 100 emails a month and paid plans begin at $15. For brand control over a large marketing team, Knak or RGE Studio are the better answer.",
+        "Set your expectations fairly. It has no approval workflow, so a colleague with access can edit a live design. It isn’t a design tool for other platforms, and it has no forms. Automations come with paid plans. Free covers 100 emails a month and paid plans begin at $15. For brand control over a large marketing team, Knak or RGE Studio are the better answer.",
       ],
       features: [
         ["Visual canvas and templates", "Free"],

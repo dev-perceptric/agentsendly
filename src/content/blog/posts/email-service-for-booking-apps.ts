@@ -72,7 +72,7 @@ export const post: PostFile = {
         ["10,000 emails and campaigns", "10k plan, $15 a month"],
       ],
       good: ["Missing details stop the email before a customer sees it", "Front-desk staff can keep instructions up to date", "Both sides of the booking get their own design at no extra cost"],
-      improve: ["Seven days is too short to schedule far-off appointments", "No texts for last-minute changes", "There are no automated flows, so your app times each reminder"],
+      improve: ["Seven days is too short to schedule far-off appointments", "No texts for last-minute changes", "Automations can’t count back from a booking date, so your app times each reminder"],
       pick: "you run bookings from your own app and the wording changes with every season, teacher or venue.",
       skip: "you need SMS from the same account. MailerSend includes it from $35 a month.",
       wrap: "A good match for studios, clinics and tours that care how the email reads as much as when it lands.",

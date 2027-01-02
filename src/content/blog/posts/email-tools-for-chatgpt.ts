@@ -48,7 +48,7 @@ export const post: PostFile = {
         "AgentSendly sends the emails that belong to an app or an order: receipts, sign-in codes, delivery updates. Your team designs them in a visual editor, and ChatGPT connects through a hosted server, picks the right design and fills in the details.",
         "On Monday morning you might ask, “Did all of Friday’s order confirmations arrive?” and then, “Send Leo his again, his address was missing a letter.” ChatGPT looks up the first, prepares the second and waits for your yes. Because the design is fixed, it can’t decide to add a cheerful paragraph about a sale.",
         "Permissions are set when you connect. A connection that only reads is a gentle way to begin, and it already answers most support questions. If ChatGPT leaves out something the email needs, such as the order total, nothing is sent and it’s told what’s missing.",
-        "There are clear edges. You add it by pasting its web address, so check that your ChatGPT plan allows custom servers before you start. Campaigns to your contacts exist from the $15 plan, but a person sets them up in the app and ChatGPT can’t launch them. The free plan has 100 emails a month, so it’s a trial more than a home. It’s also a new name beside Brevo or Klaviyo, and you won’t find sign-up forms or automations in it.",
+        "There are clear edges. You add it by pasting its web address, so check that your ChatGPT plan allows custom servers before you start. Campaigns to your contacts exist from the $15 plan, but a person sets them up in the app and ChatGPT can’t launch them. The free plan has 100 emails a month, so it’s a trial more than a home. It’s also a new name beside Brevo or Klaviyo, and you won’t find sign-up forms in it. ChatGPT can start an automation by sending an event, but you build and switch it on yourself.",
       ],
       features: [
         ["Hosted connection for ChatGPT", "Free"],
@@ -60,7 +60,7 @@ export const post: PostFile = {
       good: ["ChatGPT fills in facts and leaves your design alone", "Reading and sending are separate permissions", "The connection is part of the free plan"],
       improve: ["You need a ChatGPT plan that accepts custom servers", "100 emails a month on Free", "No newsletters from the chat", "A shorter track record than most of this list"],
       pick: "you have an app, a booking site or a shop, and want ChatGPT to handle single emails and questions about them.",
-      skip: "you’re after newsletters or automations. Brevo and MailerLite are better homes for those.",
+      skip: "you want ChatGPT to build newsletters or automations with you. Brevo and MailerLite are better homes for those.",
       wrap: "A calm way to let ChatGPT near your customer emails.",
     },
     {

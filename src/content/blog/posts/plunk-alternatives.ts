@@ -39,7 +39,7 @@ export const post: PostFile = {
         {
           list: [
             "**Can you remove the attachments?** Replace an attached invoice with a link to a page behind your login. The email then counts once, it’s lighter to deliver, and you may not need to move at all.",
-            "**Do you use workflows?** This is the feature that’s hardest to replace. Loops and Sequenzy have full versions. useSend, listmonk and AgentSendly don’t offer them.",
+            "**Do you use workflows?** This is the feature that’s hardest to replace. Loops and Sequenzy have full versions. AgentSendly has automations on its paid plans. useSend and listmonk don’t offer them.",
             "**Is open source a requirement or a preference?** If a client or a policy demands it, your list is useSend and listmonk. If you mainly want to avoid being stuck, check that you can export contacts and templates, which most hosted tools allow.",
             "**How long do you need old emails?** Plunk clears the HTML of sent emails after 90 days and API logs after 30. That’s better than several rivals, so check you aren’t moving backwards.",
             "**Do you need a human to call on?** No phone line or uptime promise was found for Plunk. If your business now depends on email arriving, that may be the best reason to move.",
@@ -128,7 +128,7 @@ export const post: PostFile = {
       best: "Small teams that want a shared editor and a bill that can’t rise",
       like: "A send with a missing value is stopped before a customer sees it",
       body: [
-        "AgentSendly is a hosted service for app email. It’s closed source and has no workflows, so it won’t replace the whole of Plunk. It fits the reader who uses Plunk for receipts, codes and an occasional campaign, and wants more certainty around those.",
+        "AgentSendly is a hosted service for app email. It’s closed source, and its version of workflows, called automations, starts on the $15 plan. It fits the reader who uses Plunk mostly for receipts, codes and an occasional campaign, and wants more certainty around those.",
         "The certainty comes in a few forms. If your template asks for `{{invoice_number}}` and the value isn’t there, the send is refused and your app is told. If your server retries a request, an idempotency key keeps it to one email. And because sending stops at the plan’s limit, a bug that loops overnight can’t produce a large invoice. Plunk offers spend limits for that last worry too.",
         "Attachments don’t cost extra. You can add five files and 10 MB in all to an email, and it still counts as one. For an app that sends 10,000 PDF receipts a month, Plunk would charge about €20 and AgentSendly $15.",
         "Without attachments, Plunk is cheaper at 10,000 emails (€10 against $15), and AgentSendly is cheaper at 50,000 ($39 against €50) and 100,000 ($59 against €100). The free plan is tiny at 100 emails a month. The service sends through Amazon SES, has no dedicated IPs, and is new enough that you should weigh its short track record.",
@@ -142,10 +142,10 @@ export const post: PostFile = {
         ["Contacts and campaigns", "10k plan, $15 a month"],
       ],
       good: ["Emails with attachments count once", "Price per email falls as you grow", "Keys with scopes, handy when an AI agent does the sending"],
-      improve: ["No workflows, so sequences stay in your own code", "It can’t be self-hosted", "One tenth of Plunk’s free allowance"],
-      pick: "you send documents or receipts, don’t use workflows, and want teammates to edit the emails safely.",
-      skip: "you need automated sequences or open code. Plunk has both, and Sequenzy has the first.",
-      wrap: "A tidy choice for app email with attachments, and a poor one for marketing automation.",
+      improve: ["No automations on the free plan", "It can’t be self-hosted", "One tenth of Plunk’s free allowance"],
+      pick: "you send documents or receipts, and want teammates to edit the emails safely.",
+      skip: "you need open code, or sequences without paying. Plunk has both.",
+      wrap: "A tidy choice for app email with attachments, with automations there when you need them.",
     },
     {
       tool: "brevo",
@@ -272,7 +272,7 @@ export const post: PostFile = {
               ["Resend", "Yes", "Yes, priced by contact", "Yes", "Not found"],
               ["Loops", "Yes", "Yes", "Not found", "Not found"],
               ["useSend", "Not found", "Yes", "Not found", "Yes"],
-              ["AgentSendly", "No", "Yes, from $15", "Replies, by webhook", "No"],
+              ["AgentSendly", "Yes, from $15", "Yes, from $15", "Replies, by webhook", "No"],
               ["Brevo", "Standard and up", "Yes", "Yes", "Not found"],
               ["listmonk", "Not found", "Yes", "Not found", "Yes, the only way"],
               ["Sequenzy", "Yes", "Yes", "Team inbox for replies", "Not found"],

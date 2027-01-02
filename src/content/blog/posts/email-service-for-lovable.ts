@@ -84,7 +84,7 @@ export const post: PostFile = {
         ["Contacts and campaigns", "10k, $15 a month"],
       ],
       good: ["Text changes don’t use up Lovable messages", "Missing values stop the send before a customer sees them", "A paid plan at $15 when you’ve outgrown free", "Keys can be limited to sending only"],
-      improve: ["100 free emails a month won’t carry a live app far", "It’s a newer name, so the AI has seen fewer examples", "No sign-up forms or automatic email sequences"],
+      improve: ["100 free emails a month won’t carry a live app far", "It’s a newer name, so the AI has seen fewer examples", "No sign-up forms, and automatic sequences only on paid plans"],
       pick: "you care how your emails look, you’ll change the wording often, and $15 a month is fine once people start using the app.",
       skip: "you need to stay free with real users. Resend and Brevo give you far more room before you pay.",
       wrap: "AgentSendly suits a builder who thinks in screens and wants emails to work the same way.",

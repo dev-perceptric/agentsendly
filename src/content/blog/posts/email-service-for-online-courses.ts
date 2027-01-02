@@ -150,7 +150,7 @@ export const post: PostFile = {
       body: [
         "AgentSendly looks after the emails a self-hosted course sends to one student at a time: your login, your receipt, your certificate is ready. If you built your course site yourself or with an AI coding tool, it connects by API or SMTP and gives you a visual editor for how those emails look.",
         "Launch night is when that separation helps. Campaigns go out behind transactional email here, so 5,000 closing reminders can be on their way while each new student’s login goes straight ahead. If a login doesn’t show up, you can search the address and read what happened while the student is still in chat with you.",
-        "A certificate can be attached, up to 10 MB in all. Lessons on a timer are possible, although you’d do the timing: sends can be scheduled up to seven days ahead, or your site can trigger each one. There are no automated sequences, which is the feature course creators miss first, so Kit or MailerLite is the natural partner.",
+        "A certificate can be attached, up to 10 MB in all. Lessons on a timer are possible from the $15 plan: your site reports an enrollment, and an automation sends each email after the wait you set. Every one of those carries an unsubscribe link. There’s nothing for selling the course or collecting sign-ups, so Kit or MailerLite is still the natural partner.",
         "If you’d like to send the launch itself from here, campaigns start with the $15 plan, and 50,000 emails cost $39. Sending stops at the plan limit, with no surprise bill, so upgrade before the final day. A new workspace also begins at 1,000 emails a day and doubles weekly. Open it a month before launch.",
       ],
       features: [
@@ -162,10 +162,10 @@ export const post: PostFile = {
         ["50,000 emails a month", "50k plan, $39 a month"],
       ],
       good: ["Student logins are sent ahead of bulk mail", "50,000 launch emails for $39, whatever the list size", "A co-teacher or assistant can have a login free"],
-      improve: ["No drip sequences or tags driven by behavior", "No landing pages or sign-up forms for a free guide", "The early daily limit needs planning before a launch"],
+      improve: ["No course or checkout tools, so your site has to report each enrollment", "No landing pages or sign-up forms for a free guide", "The early daily limit needs planning before a launch"],
       pick: "you run your own course site and the emails students depend on aren’t good enough yet.",
-      skip: "you want lesson sequences ready to use. Kit is the better first purchase.",
-      wrap: "It handles the moment after “buy”, and leaves the weeks of teaching and selling to a creator tool.",
+      skip: "you want lessons, sign-ups and sales in one tool. Kit is the better first purchase.",
+      wrap: "It handles the moment after “buy”, can time the lessons too, and leaves the selling to a creator tool.",
     },
     {
       tool: "drip",

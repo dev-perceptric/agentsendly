@@ -176,7 +176,7 @@ export const post: PostFile = {
         "AgentSendly sends email for apps, automations and AI agents. Every message is designed in a visual editor and holds `{{variables}}`, so a Zap only has to pass along the order number or the name.",
         "There isn’t a listed Zapier app, and it’s fair to know that before you start. You’d use Webhooks by Zapier with a POST request to the send address in the [docs](/docs), your key in an Authorization header, and the values as data. That step needs a paid Zapier plan. SMTP by Zapier is the other road, using the server name, port 465 and a key as the password, though the text then gets written in Zapier.",
         "What you gain is a guard against bad data. If a form field was renamed and the name arrives empty, the send is refused, and the Zap shows an error you can fix. You can also send an idempotency key, such as the order number, so replaying a failed Zap within 24 hours won’t email the customer twice.",
-        "It has no multi-step automations, so each email is one task. Free covers 100 emails a month and the next plan is $15 for 10,000, with lists and campaigns included from there.",
+        "Each email you send this way is one task. On a paid plan, a single Zap step can report an event instead, and an automation inside AgentSendly sends the whole series. Free covers 100 emails a month and the next plan is $15 for 10,000, with campaigns and automations included.",
       ],
       features: [
         ["API and SMTP for Zapier’s general steps", "Free"],
@@ -187,7 +187,7 @@ export const post: PostFile = {
         ["Contacts and campaigns", "10k, $15 a month"],
       ],
       good: ["Broken form fields are caught before customers notice", "Replaying a Zap is safe", "The Zap stays short because the design lives elsewhere"],
-      improve: ["No ready app, so the first setup takes longer", "The API route needs Zapier Professional", "No automations to save you tasks"],
+      improve: ["No ready app, so the first setup takes longer", "The API route needs Zapier Professional", "Automations, which save tasks, need a paid plan"],
       pick: "you already pay for Zapier, you care how your notices look, and copying a request from a help page doesn’t bother you.",
       skip: "you’d like to click a logo and sign in. Brevo and Postmark both work that way.",
       wrap: "It takes ten more minutes to connect, and it’s careful with your customers afterwards.",

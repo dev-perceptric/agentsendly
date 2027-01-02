@@ -201,7 +201,7 @@ export const post: PostFile = {
         "AgentSendly is for the third group in our table: emails that come from something built specially for your store. A wholesale portal that approves buyers, a repair tracker and a warranty form are typical cases. It needs a developer to connect, and it doesn’t replace Shopify’s order emails or a marketing app.",
         "The usual setup is short to describe. Shopify tells your developer’s app that something happened, and the app sends the details to AgentSendly by API. The email itself lives in a visual editor that you can open too, so changing “3 days” to “5 days” in the repair email doesn’t need a new release.",
         "Shopify sometimes announces the same event twice. An idempotency key, such as the repair number, makes sure the customer still gets one email. A message with a missing value is refused, so nobody reads “Hello ,” above their approval.",
-        "It’s the wrong tool for sales campaigns with cart recovery. Campaigns to a list are possible from the $15 plan, but there are no automations and no Shopify app to install. The free 100 emails a month will only cover testing or a very quiet portal.",
+        "It’s the wrong tool for sales campaigns with cart recovery. Campaigns and automations come with the $15 plan, but there’s no Shopify app to install, so a developer would have to report each abandoned cart. The free 100 emails a month will only cover testing or a very quiet portal.",
       ],
       features: [
         ["REST API and SMTP", "Free"],
@@ -212,7 +212,7 @@ export const post: PostFile = {
         ["MCP server, so an AI assistant can help", "Free"],
       ],
       good: ["You can fix the text of a custom email yourself", "Safeguards against double and half-filled messages", "A fixed monthly price with no overage"],
-      improve: ["No ready-made Shopify connection", "No cart or welcome automations", "Developers call the API directly, because there’s no code library"],
+      improve: ["No ready-made Shopify connection", "Cart and welcome automations depend on events from your own code", "Developers call the API directly, because there’s no code library"],
       pick: "you’ve paid for a custom app and want its emails to look as good as the rest of your store.",
       skip: "you don’t have a developer. Any of the six marketing tools above will be more useful to you.",
       wrap: "A specialist here, and a pleasant one if you have custom emails to look after.",

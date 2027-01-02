@@ -17,7 +17,7 @@ export const post: PostFile = {
       title: "Choose by who owns the email",
       blocks: [
         { p: "**Resend is the better choice for most teams made up of developers.** It costs $20 for 50,000 emails where AgentSendly costs $39. Its free plan covers 3,000 emails a month against 100, and it has official libraries and inboxes an AI agent can work in, which AgentSendly doesn’t offer." },
-        { p: "**AgentSendly is worth its higher price when non-developers look after the words.** A changed sentence doesn’t need a release, and a send is refused if a value like the customer’s name is missing, so nobody receives “Hi {{first_name}}”. Every plan has unlimited domains and teammates, which helps agencies and studios." },
+        { p: "**AgentSendly is worth its higher price when non-developers look after the words.** A changed sentence doesn’t need a release, and a send is refused if a value like the customer’s name is missing, so nobody receives “Hi {{first_name}}”. Every plan has unlimited teammates and up to 20 domains, which helps small agencies and studios." },
         { p: "Price and people are the two levers here. If yours point in different directions, the sections on editing and cost should help you weigh them." },
       ],
     },
@@ -32,7 +32,7 @@ export const post: PostFile = {
               ["How you design", "Visual canvas, templates or your own HTML", "React Email, dashboard templates or your own HTML"],
               ["Free plan", "100 emails a month", "3,000 a month, up to 100 a day"],
               ["Connecting", "REST API, SMTP, MCP server", "REST API, SMTP, MCP server, SDKs in 9 languages"],
-              ["Domains", "Unlimited on every plan", "3 on Free, 10 on Pro, 1,000 on Scale"],
+              ["Domains", "20 on every plan", "3 on Free, 10 on Pro, 1,000 on Scale"],
               ["Scheduling", "Up to 7 days ahead", "Up to 30 days ahead"],
               ["Batch size", "100 emails", "100 emails"],
               ["Automations", "Included, from the $15 plan", "Included, with 10,000 runs on Free"],
@@ -61,7 +61,7 @@ export const post: PostFile = {
       features: [
         ["Visual editor and templates", "Free"],
         ["REST API, SMTP and MCP server", "Free"],
-        ["Unlimited domains and teammates", "Free"],
+        ["Unlimited teammates, up to 20 domains", "Free"],
         ["Signed webhooks and replies sent to your app", "Free"],
         ["Keys with scopes, plus a test key", "Free"],
         ["Audience and campaigns", "10k plan, $15 a month"],

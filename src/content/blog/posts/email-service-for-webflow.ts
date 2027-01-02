@@ -141,7 +141,7 @@ export const post: PostFile = {
         ["Unlimited teammates", "Free"],
         ["Campaigns to a list", "10k plan, $15 a month"],
       ],
-      good: ["Design freedom without writing email code", "Agencies can add as many client domains as they need", "You can look up one visitor and see what they received"],
+      good: ["Design freedom without writing email code", "Agencies can add up to 20 client domains", "You can look up one visitor and see what they received"],
       improve: ["You’ll need a developer, or real comfort with automation tools", "No sign-up forms to place on a page", "A free plan of 100 emails is small"],
       pick: "you have a designer’s eye, a developer you can call and a form that deserves a proper reply.",
       skip: "you’re working alone and want a newsletter. MailerLite or Kit will get you there without code.",
