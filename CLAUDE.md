@@ -21,7 +21,7 @@ Email for apps: design it on a canvas, send it with one API call as a campaign t
 ## Words
 - People read "email" for a design and "send" for one email that went out. The database says `mail.emails` and `mail.email_messages`.
 - Working screens have labels, buttons and real errors only. Explain once, on a tool's first screen (`ToolIntro`).
-- Plain, short and friendly. No hype.
+- Plain, short and professional. No hype, jokes, idioms or chatty asides. A page's title says what the product is or does.
 
 ## Where the code came from
 - The shell, sign-in, billing, teams and homepage are Xcalibruh's. Everything about email (`src/mail`, `worker`, `relay`, the `mail` schema) is Claritia's. The two products are ours, and nothing here runs on either of them.

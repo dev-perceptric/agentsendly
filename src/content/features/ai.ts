@@ -2,31 +2,31 @@ import type { Feature } from "./types.ts";
 
 export const AI: Feature[] = [
   {
-    slug: "ai-email-design", name: "Design with AI", menu: "Describe it, then tweak it", group: "AI", icon: "pic",
-    title: "Say what you need and get an email you can edit.",
-    lead: "Describe the email in your own words and the AI builds it in the editor, with a subject line. From there it’s yours: change a word by hand or ask for another go.",
+    slug: "ai-email-design", name: "Design with AI", menu: "Create designs from a prompt", group: "AI", icon: "pic",
+    title: "Create editable email designs with AI.",
+    lead: "Describe the email you need and the AI builds it in the editor, with a subject line. Edit the result by hand or ask for changes.",
     seo: { title: "AI email design you can edit by hand", description: "Describe the email you need and get a finished design in your brand’s look. Edit any part by hand or ask the AI to change it." },
-    demo: { id: "ai", title: "See each change as you ask for it.", text: "Try the three requests to see the email change. In the app you write your own, and each change is saved as a version you can go back to." },
+    demo: { id: "ai", title: "See each change as it’s made.", text: "Try the three requests to see the email change. In the app you write your own, and each change is saved as a version you can go back to." },
     points: {
-      title: "It works on the real thing.",
+      title: "Works directly in the editor.",
       items: [
-        { title: "You get blocks you can move", text: "The result is a normal email in the editor. You can drag, rewrite or delete any part of it." },
-        { title: "It knows your brand", text: "It uses the colors, fonts and logo from your brand kit, which saves you a round of fixing." },
-        { title: "Point at what you mean", text: "Select a button or a section and the AI changes only that. The rest stays as you left it." },
-        { title: "Show it a picture", text: "Give it a screenshot of an email you like, and it builds something along those lines from blocks." },
+        { title: "Fully editable", text: "The result is a normal email in the editor. You can drag, rewrite or delete any part of it." },
+        { title: "Uses your brand", text: "It uses the colors, fonts and logo from your brand kit." },
+        { title: "Targeted edits", text: "Select a button or a section and the AI changes only that. The rest stays as you left it." },
+        { title: "Start from an image", text: "Upload a screenshot of an email, and the AI builds a similar layout from editable blocks." },
       ],
     },
     steps: {
-      title: "How to get a good first draft.",
+      title: "Get a better first draft.",
       items: [
-        { title: "Say who it’s for", text: "“A thank-you for first-time buyers” gives it more to go on than “a nice email,” so the first draft lands closer." },
-        { title: "Add the facts", text: "Include the date, the price or the link. It’s best to check these yourself afterward, because AI can get details wrong." },
-        { title: "Polish it together", text: "Ask for changes one at a time. Small requests are easier to judge and to undo." },
+        { title: "Describe the audience", text: "Be specific. “A thank-you for first-time buyers” works better than “a nice email.”" },
+        { title: "Add the facts", text: "Include the date, the price or the link. Check them in the result, because AI can make mistakes." },
+        { title: "Refine the result", text: "Ask for one change at a time. Small requests are easier to review and undo." },
       ],
     },
     facts: {
-      title: "Where it helps, and where you do",
-      text: "Think of it as a fast first draft. You know your customers, so the last look should be yours.",
+      title: "Limits",
+      text: "Review each design before you send it.",
       rows: [["Requests a day", "100 for each workspace"], ["Undo", "Each change is kept as a version"], ["Pictures it can read", "PNG, JPEG, GIF or WebP, up to 5 MB"], ["Sends by itself", "Never"], ["Plan", "Every plan"]],
     },
     faq: [
@@ -38,25 +38,25 @@ export const AI: Feature[] = [
   },
   {
     slug: "mcp", name: "MCP server", menu: "Send from Claude or ChatGPT", group: "AI", icon: "loop",
-    title: "Let your AI agent handle the email.",
-    lead: "Connect Claude, ChatGPT or Cursor with one address. Then ask it to design a receipt, send it, find out why an email bounced, or add someone to your contacts.",
+    title: "Connect your AI agent to your email.",
+    lead: "Connect Claude, ChatGPT or Cursor with one address. Your agent can design and send emails, look up bounces and manage contacts.",
     seo: { title: "Email MCP server for Claude, ChatGPT and Cursor", description: "Connect your AI agent to AgentSendly with one address. It can design and send emails, see what happened and manage contacts, within limits you set." },
-    demo: { id: "chat", title: "Ask in plain words.", text: "MCP is a shared way for AI apps to use other tools. Here it means your agent can use AgentSendly directly, and you can see what it did." },
+    demo: { id: "chat", title: "Manage email from your AI app.", text: "MCP is an open standard that connects AI apps to other tools. With it, your agent can use AgentSendly directly, and its activity appears in your logs." },
     points: {
-      title: "You decide how much it can do.",
+      title: "You control what it can do.",
       items: [
-        { title: "It uses your designs", text: "The agent picks one of your emails and fills in the data. It can also make a new one, which opens in the editor like any other." },
-        { title: "Give it only what it needs", text: "A key can be read-only, or allowed to send and nothing else. You can take it away whenever you like." },
-        { title: "Practice safely", text: "With a test key, everything is checked and answered like the real thing, and nobody outside your workspace gets an email. Your contacts stay as they are." },
-        { title: "The same guardrails apply", text: "Blocked addresses, plan limits and keys against sending twice all work for agents as they do for code." },
+        { title: "Uses your designs", text: "The agent picks one of your emails and fills in the data. It can also make a new one, which opens in the editor like any other." },
+        { title: "Limited access", text: "A key can be read-only, or allowed to send and nothing else. You can revoke access at any time." },
+        { title: "Test mode", text: "With a test key, requests are validated and answered as normal, and nobody outside your workspace gets an email. Your contacts stay as they are." },
+        { title: "The same safeguards as the API", text: "Blocked addresses, plan limits and keys against sending twice all work for agents as they do for code." },
       ],
     },
     steps: {
-      title: "Connect it once.",
+      title: "Connect your agent.",
       items: [
         { title: "Copy the address", text: "Add it in your AI app’s settings, where it asks for a connector or an MCP server." },
         { title: "Sign in", text: "Approve the connection with your AgentSendly account and pick what it can do. Apps that prefer a key can use one from API keys." },
-        { title: "Ask for something small", text: "“What did we send Ana this week?” is a nice first one, because it only reads and changes nothing." },
+        { title: "Try a read-only request", text: "For example, “What did we send Ana this week?” This only reads data and changes nothing." },
       ],
     },
     facts: {
