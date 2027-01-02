@@ -9,7 +9,7 @@ import { audienceWords, campaignParts, campaignState, people, type PartKey } fro
 import { readEmailDoc } from "@/mail/lib/design/email/doc";
 import { fillData } from "@/mail/lib/emails/merge";
 import { fmtDateTime } from "@/lib/format";
-import { useAudience } from "../audience/shared";
+import { useAudience, useTopics } from "../audience/shared";
 import { MenuButton, MenuItem, SplitButton } from "../Menu";
 import { Badge, Button, Empty, ErrorNote, Loading, Page, TabNav } from "../ui";
 import { Parts } from "./Parts";
@@ -27,6 +27,7 @@ export function CampaignPage({ sb, session, ws, role, navigate, id }: ViewProps)
   const campaign = useCampaign(sb, ws.id, id);
   const setup = useSetup(sb, ws.id);
   const audience = useAudience(sb, ws.id);
+  const topics = useTopics(sb, ws.id);
   const kits = useKits(sb, ws);
   const c = campaign.data;
   const preview = usePreview(sb, ws.id, c?.status === "draft" || c?.status === "scheduled" ? c.audience : undefined);
@@ -81,9 +82,10 @@ export function CampaignPage({ sb, session, ws, role, navigate, id }: ViewProps)
 
   const st = campaignState(c);
   const who = audienceWords(c.audience, a);
+  const topic = topics.data?.find((t) => t.id === c.audience.topic)?.name;
   const from = { name: c.from_name || s.from_name || "", email: c.from_email || s.from_email || "" };
   const doc = c.doc ? readEmailDoc(c.doc) : null;
-  const parts = campaignParts({ subject: c.subject, preheader: c.preheader ?? "", doc, from, domainReady: c.domain_ready, audience: who, preview: preview.data, previewError: preview.error, fields: a.fields, setup: s });
+  const parts = campaignParts({ subject: c.subject, preheader: c.preheader ?? "", doc, from, domainReady: c.domain_ready, audience: who, topic, preview: preview.data, previewError: preview.error, fields: a.fields, setup: s });
   const left = parts.filter((p) => !p.ok).length;
   const draft = c.status === "draft";
   const started = c.status === "sending" || c.status === "sent";
@@ -192,7 +194,7 @@ export function CampaignPage({ sb, session, ws, role, navigate, id }: ViewProps)
         ) : (
           <div className="mx-auto flex max-w-[960px] flex-col gap-6 p-4 md:p-6">
             <p className="text-[14px] text-muted">
-              {who ? `To ${who}. ` : ""}Started {fmtDateTime(c.started_at)}
+              {who ? `To ${who}. ` : ""}{topic ? `Topic: ${topic}. ` : ""}Started {fmtDateTime(c.started_at)}
               {c.finished_at ? `, ${c.stopped_at ? "stopped" : "finished"} ${fmtDateTime(c.finished_at)}` : ""}.
             </p>
             <Numbers c={c} />
@@ -204,7 +206,7 @@ export function CampaignPage({ sb, session, ws, role, navigate, id }: ViewProps)
             {draft ? (
               <Parts parts={parts} open={open} onOpen={setOpen} sb={sb} ws={ws} navigate={navigate} c={c} setup={s} audience={a} />
             ) : (
-              <Scheduled c={c} who={who} count={preview.data?.people ?? c.recipients} from={from} />
+              <Scheduled c={c} who={who} topic={topic} count={preview.data?.people ?? c.recipients} from={from} />
             )}
           </div>
           <div className="min-w-0 border-t border-line p-4 md:p-6 lg:border-t-0">{email}</div>
@@ -216,10 +218,11 @@ export function CampaignPage({ sb, session, ws, role, navigate, id }: ViewProps)
   );
 }
 
-function Scheduled({ c, who, count, from }: { c: Campaign; who: string; count: number; from: { name: string; email: string } }) {
+function Scheduled({ c, who, topic, count, from }: { c: Campaign; who: string; topic?: string; count: number; from: { name: string; email: string } }) {
   const rows: [string, string][] = [
     ["Goes out", fmtDateTime(c.send_at)],
     ["To", `${who}, ${people(count)}`],
+    ...(topic ? [["Topic", topic] as [string, string]] : []),
     ["Subject", c.subject],
     ["From", from.name ? `${from.name} <${from.email}>` : from.email],
   ];

@@ -1,11 +1,11 @@
 "use client";
 
-// Logs: every transactional send, newest first, with tabs and
-// filters for its state, the time and the email, and a search of the address and subject. A row opens the send: what happened and when, the email as that person got it, its data,
-// and Send again, or Cancel while it's scheduled. An email that hides its data shows dots in its place and can't go again from here.
+// Logs: every send, newest first: what the app sent, campaigns and automations, with tabs and
+// filters for its state, its type, the time and the email, and a search of the address and subject. A row opens the send: what happened and when, the email as that person got it, its data,
+// and Send again, or Cancel while it's scheduled, for what the app sent. The others link to their campaign or automation. An email that hides its data shows dots in its place and can't go again from here.
 
 import { useState } from "react";
-import { asWords, DATA_DAYS, dataState, LOG_RANGES, LOG_STATES, LOG_TABS, maskCodes, resentLine, searchWhere, sendState, subjectOf, tabWhere, timeline, whyNot, type LogTab, type TxEvent, type TxLog, type TxSend } from "@/mail/lib/emails/txWords";
+import { asWords, DATA_DAYS, dataState, LOG_RANGES, LOG_STATES, LOG_TABS, LOG_TYPES, likeOf, maskCodes, resentLine, searchWhere, sendState, subjectOf, tabWhere, timeline, typeWord, whyNot, type LogTab, type LogType, type TxEvent, type TxLog, type TxSend } from "@/mail/lib/emails/txWords";
 import { useNow } from "../../people";
 import { askConfirm } from "../../Dialogs";
 import { Select } from "../../Select";
@@ -16,11 +16,14 @@ import { ListBar, SearchBox } from "../ListBar";
 import { Badge, Button, Empty, ErrorNote, errorText, invalidate, Loading, must, postJson, Tabs, Td, Th, timeAgo, useDebounced, usePoll, useQuery, type ViewProps } from "../../ui";
 import { Group, Mail, ROW_COLS, useKits, type TxEmail, type TxRow } from "./shared";
 
-const COLS = "id, to_email, status, skip_reason, error, created_at, send_after, sent_at, first_open_at, first_click_at, bot_open, bounced, test, email_id, vars, tx_extra, emails!inner(name, subject)";
-type Row = TxLog & { bounced: string | null; emails: { name: string; subject: string } };
+const COLS = "id, to_email, status, skip_reason, error, created_at, send_after, sent_at, first_open_at, first_click_at, bot_open, bounced, test, email_id, vars, tx_extra, log_type, emails!inner(name, subject)";
+type Row = TxLog & { bounced: string | null; log_type: LogType; emails: { name: string; subject: string } };
 const PAGE = 100;
 const ALL = "";
 const STATES = [{ value: ALL, label: "Any status" }, ...LOG_STATES.map(({ value, label }) => ({ value, label }))];
+const TYPES = [{ value: ALL, label: "Every type" }, ...LOG_TYPES.map(({ value, label }) => ({ value: value as string, label }))];
+/** How many campaigns and automation emails a search of the subject looks through. */
+const FOUND_MAX = 50;
 const PICK = "h-8 rounded-sm px-3 shadow-outline";
 const DAY_MS = 86_400_000;
 /** The most sends in the range that the tabs still count. */
@@ -36,23 +39,30 @@ export function Logs({ sb, session, ws, navigate, emails, open }: Pick<ViewProps
   const now = useNow();
   const [tab, setTab] = useState<LogTab>("all");
   const [range, setRange] = useState("7");
+  const [type, setType] = useState(ALL);
   const [only, setOnly] = useState(ALL);
   const [status, setStatus] = useState(ALL);
   const [search, setSearch] = useState("");
   const [limit, setLimit] = useState(PAGE);
   const q = useDebounced(search.trim().toLowerCase());
   const back = LOG_RANGES.find((r) => r.value === range)!;
+  // A campaign's or an automation's send has its subject on the email alone.
+  const found = useQuery(q && type !== "transactional" ? `tx_logs:${ws.id}:found:${q}` : null, async () =>
+    ((must(await sb.from("emails").select("id").eq("workspace_id", ws.id).in("kind", ["broadcast", "journey"]).ilike("subject", likeOf(q)).order("created_at", { ascending: false }).limit(FOUND_MAX)) ?? []) as { id: string }[]).map((e) => e.id),
+  );
+  const named = [...emails.filter((e) => e.subject.toLowerCase().includes(q)).map((e) => e.id), ...(found.data ?? [])];
   /** The sends of one tab, inside the filters. A schedule is ahead, so the time range isn't asked of it. */
   const sends = (cols: string, t: LogTab, head = false) => {
-    let r = sb.from("email_messages").select(cols, head ? { count: "exact", head } : {}).eq("workspace_id", ws.id).eq("tx", true);
+    let r = sb.from("email_messages").select(cols, head ? { count: "exact", head } : {}).eq("workspace_id", ws.id);
+    if (type) r = r.eq("log_type", type);
     if (only) r = r.eq("email_id", only);
     if (back.days && t !== "scheduled") r = r.gte("created_at", new Date(Date.now() - back.days * DAY_MS).toISOString());
     const where = tabWhere(t, Date.now());
     if (where) r = r.or(where);
-    if (q) r = r.or(searchWhere(q, emails.filter((e) => e.subject.toLowerCase().includes(q)).map((e) => e.id)));
+    if (q) r = r.or(searchWhere(q, named));
     return r;
   };
-  const filters = `${only}:${range}:${q}:${emails.length}`;
+  const filters = `${type}:${only}:${range}:${q}:${q ? named.join() : ""}`;
   const logs = useQuery(`tx_logs:${ws.id}:${tab}:${status}:${limit}:${filters}`, async () => {
     let r = sends(COLS, tab);
     const state = LOG_STATES.find((s) => s.value === status);
@@ -63,7 +73,9 @@ export function Logs({ sb, session, ws, navigate, emails, open }: Pick<ViewProps
   // does is one look along the index by date (199).
   const counts = useQuery(back.days ? `tx_logs:${ws.id}:counts:${filters}` : null, async () => {
     const from = new Date(Date.now() - back.days! * DAY_MS).toISOString();
-    const many = must(await sb.from("email_messages").select("id").eq("workspace_id", ws.id).eq("tx", true).gte("created_at", from).order("created_at", { ascending: false }).order("id", { ascending: false }).range(COUNT_MAX, COUNT_MAX)) as unknown[] | null;
+    let all = sb.from("email_messages").select("id").eq("workspace_id", ws.id);
+    if (type) all = all.eq("log_type", type);
+    const many = must(await all.gte("created_at", from).order("created_at", { ascending: false }).order("id", { ascending: false }).range(COUNT_MAX, COUNT_MAX)) as unknown[] | null;
     if (many?.length) return {};
     return Object.fromEntries(
       await Promise.all(
@@ -78,8 +90,8 @@ export function Logs({ sb, session, ws, navigate, emails, open }: Pick<ViewProps
   const rows = (logs.data ?? []).slice(0, limit);
   usePoll(logs.reload, rows.some((m) => m.status === "queued" || m.status === "sending"), { every: 5000, backoff: 1.4, max: 30_000, stopAfter: 10 * 60_000 });
   const activity = rows.some((m) => activityOf(m));
-  const filtered = !!(tab !== "all" || only || status || q);
-  const clear = () => (setTab("all"), setOnly(ALL), setStatus(ALL), setSearch(""));
+  const filtered = !!(tab !== "all" || type || only || status || q);
+  const clear = () => (setTab("all"), setType(ALL), setOnly(ALL), setStatus(ALL), setSearch(""));
   const words = tab === "scheduled" ? "" : back.words;
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -87,7 +99,9 @@ export function Logs({ sb, session, ws, navigate, emails, open }: Pick<ViewProps
         <Tabs<LogTab> inline value={tab} onChange={(t) => (setTab(t), setStatus(ALL))} tabs={LOG_TABS.map((t) => ({ ...t, count: counts.data?.[t.value] }))} />
         <span className="flex-1" />
         {tab === "scheduled" ? null : <Select<string> value={range} ariaLabel="Time" className={PICK} options={LOG_RANGES.map(({ value, label }) => ({ value, label }))} onChange={setRange} />}
-        <Select<string> value={only} ariaLabel="Email" className={PICK} options={[{ value: ALL, label: "Every email" }, ...emails.map((e) => ({ value: e.id, label: e.name }))]} onChange={setOnly} />
+        <Select<string> value={type} ariaLabel="Type" className={PICK} options={TYPES} onChange={(v) => (setType(v), setOnly(ALL))} />
+        {/* The list has the app's own emails, so it says nothing about the other types. */}
+        {type && type !== "transactional" ? null : <Select<string> value={only} ariaLabel="Email" className={PICK} options={[{ value: ALL, label: "Every email" }, ...emails.map((e) => ({ value: e.id, label: e.name }))]} onChange={setOnly} />}
         <Select<string> value={status} ariaLabel="Status" className={PICK} options={STATES} onChange={(v) => (setStatus(v), setTab("all"))} />
         <SearchBox value={search} onChange={setSearch} placeholder="Search address or subject" />
       </ListBar>
@@ -122,6 +136,7 @@ export function Logs({ sb, session, ws, navigate, emails, open }: Pick<ViewProps
               <tr>
                 <Th>To</Th>
                 <Th>Status</Th>
+                {type ? null : <Th className={WIDE}>Type</Th>}
                 <Th className={WIDE}>Email</Th>
                 <Th className={WIDE}>Subject</Th>
                 {activity ? <Th className={WIDE}>Activity</Th> : null}
@@ -164,6 +179,7 @@ export function Logs({ sb, session, ws, navigate, emails, open }: Pick<ViewProps
                         </span>
                       ) : null}
                     </Td>
+                    {type ? null : <Td className={`${WIDE} text-muted`}>{typeWord(m.log_type)}</Td>}
                     <Td className={WIDE}>{m.emails.name}</Td>
                     <Td className={`${WIDE} max-w-[300px] truncate text-body`}>
                       <span title={subject}>{subject}</span>
@@ -184,7 +200,7 @@ export function Logs({ sb, session, ws, navigate, emails, open }: Pick<ViewProps
           </div>
         ) : null}
       </div>
-      {open ? <SendSheet key={open} sb={sb} session={session} ws={ws} id={open} onClose={() => navigate("emails", "logs")} onSent={(id) => navigate("emails", `logs/${id}`)} /> : null}
+      {open ? <SendSheet key={open} sb={sb} session={session} ws={ws} navigate={navigate} id={open} onClose={() => navigate("emails", "logs")} onSent={(id) => navigate("emails", `logs/${id}`)} /> : null}
     </div>
   );
 }
@@ -194,17 +210,18 @@ const JSON_INDENT = 2;
 const MOVING = new Set(["queued", "sending", "sent"]);
 
 /** One send, opened from Logs. */
-function SendSheet({ sb, session, ws, id, onClose, onSent }: Pick<ViewProps, "sb" | "session" | "ws"> & { id: string; onClose: () => void; onSent: (id: string) => void }) {
+function SendSheet({ sb, session, ws, navigate, id, onClose, onSent }: Pick<ViewProps, "sb" | "session" | "ws" | "navigate"> & { id: string; onClose: () => void; onSent: (id: string) => void }) {
   const now = useNow();
   const kits = useKits(sb, ws);
   const send = useQuery(`tx_send:${ws.id}:${id}`, async () => {
-    const m = must(await sb.from("email_messages").select("id, to_email, status, skip_reason, error, created_at, send_after, sent_at, delivered_at, first_open_at, first_click_at, bot_open, complained_at, bounced, test, email_id, vars, tx_extra").eq("workspace_id", ws.id).eq("id", id).eq("tx", true).maybeSingle()) as unknown as TxSend | null;
+    const m = must(await sb.from("email_messages").select("id, to_email, status, skip_reason, error, created_at, send_after, sent_at, delivered_at, first_open_at, first_click_at, bot_open, complained_at, bounced, test, email_id, vars, tx_extra, log_type").eq("workspace_id", ws.id).eq("id", id).maybeSingle()) as unknown as (TxSend & { log_type: LogType }) | null;
     if (!m) return null;
-    const [mail, events] = await Promise.all([
+    const [mail, events, auto] = await Promise.all([
       sb.from("emails").select(ROW_COLS).eq("workspace_id", ws.id).eq("id", m.email_id).maybeSingle(),
       sb.from("email_events").select("id, kind, data, at").eq("workspace_id", ws.id).eq("message_id", id).order("at"),
+      m.log_type === "automation" ? sb.from("automation_emails").select("automation_id").eq("workspace_id", ws.id).eq("email_id", m.email_id).maybeSingle() : null,
     ]);
-    return { m, mail: must(mail) as unknown as TxRow | null, events: (must(events) ?? []) as TxEvent[] };
+    return { m, mail: must(mail) as unknown as TxRow | null, events: (must(events) ?? []) as TxEvent[], automation: (auto?.data as { automation_id: string } | null | undefined)?.automation_id ?? null };
   });
   usePoll(send.reload, !!send.data && MOVING.has(send.data.m.status), { every: 4000, backoff: 1.4, max: 30_000, stopAfter: 5 * 60_000 });
   const [busy, setBusy] = useState(false);
@@ -212,6 +229,7 @@ function SendSheet({ sb, session, ws, id, onClose, onSent }: Pick<ViewProps, "sb
   const d = send.data;
   const st = d ? sendState(d.m, now) : null;
   const data = d ? dataState(d.m, now) : "deleted";
+  const own = d?.m.log_type === "transactional";
   const again = async () => {
     setBusy(true);
     setError("");
@@ -252,7 +270,15 @@ function SendSheet({ sb, session, ws, id, onClose, onSent }: Pick<ViewProps, "sb
       onClose={onClose}
       width={560}
       footer={
-        st?.label === "Scheduled" ? (
+        d && !own ? (
+          d.m.log_type === "campaign" || d.automation ? (
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="ghost" onClick={() => (d.m.log_type === "campaign" ? navigate("campaigns", d.m.email_id) : navigate("automations", d.automation!))}>
+                {d.m.log_type === "campaign" ? "Open the campaign" : "Open the automation"}
+              </Button>
+            </div>
+          ) : undefined
+        ) : st?.label === "Scheduled" ? (
           <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" busy={busy} onClick={() => void cancel()}>
               Cancel email
@@ -278,6 +304,7 @@ function SendSheet({ sb, session, ws, id, onClose, onSent }: Pick<ViewProps, "sb
               side={
                 <span className="flex flex-wrap items-center gap-1.5">
                   {d.m.test ? <Badge>Test</Badge> : null}
+                  {own ? null : <Badge>{typeWord(d.m.log_type)}</Badge>}
                   <Badge tone={st.tone}>{st.label}</Badge>
                 </span>
               }

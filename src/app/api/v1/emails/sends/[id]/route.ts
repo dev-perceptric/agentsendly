@@ -1,5 +1,5 @@
 import { apiError, apiJson } from "@/mail/lib/api/errors";
-import { txCancel, txStatus } from "@/mail/lib/emails/transactional";
+import { isSendType, SEND_TYPES, txCancel, txStatus } from "@/mail/lib/emails/transactional";
 import { begin, txFail } from "@/mail/lib/emails/txApi";
 import { logged } from "@/mail/lib/api/log";
 
@@ -9,8 +9,10 @@ import { logged } from "@/mail/lib/api/log";
 async function get_(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const v = await begin(request, "emails:read");
   if ("denied" in v) return v.denied;
+  const type = new URL(request.url).searchParams.get("type") ?? undefined;
+  if (type !== undefined && !isSendType(type)) return apiError("validation_error", "invalid_fields", `type is one of ${SEND_TYPES.join(", ")}.`, { requestId: v.rid, errors: [{ field: "type", message: "Unknown type." }] });
   try {
-    const s = await txStatus(v.c.sb, v.c.workspaceId, (await params).id);
+    const s = await txStatus(v.c.sb, v.c.workspaceId, (await params).id, type);
     if (!s) return apiError("not_found_error", "send_not_found", "Send not found.", { requestId: v.rid });
     return apiJson({ ...s, request_id: v.rid }, { requestId: v.rid });
   } catch (e) {

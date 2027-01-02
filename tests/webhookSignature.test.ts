@@ -41,6 +41,8 @@ test("every event is in exactly one group, with a label", () => {
 test("an endpoint can ask for email events, and a test send looks like a real one", () => {
   const r = checkEndpoint({ url: "https://app.example/hook", events: ["email.bounced", "newsletter.subscribed"] });
   assert.deepEqual("events" in r && r.events, ["email.bounced"]);
+  const left = sampleBody("contact.unsubscribed", "ws");
+  assert.deepEqual([left.type, left.data.email, (left.data.topic as { name: string }).name, "status" in left.data], ["contact.unsubscribed", "ada@example.com", "Product news", false]);
   const b = sampleBody("email.bounced", "ws");
   assert.deepEqual([b.type, b.test, b.data.bounce, b.data.tags], ["email.bounced", true, "hard", [{ name: "order", value: "1042" }]]);
 });

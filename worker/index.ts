@@ -11,6 +11,7 @@ import { startLoops, Wake } from "../src/mail/lib/jobs.ts";
 import { linkBase } from "../src/mail/lib/email/render.ts";
 import { routedMailer, sendersFromEnv, sesMoveOn } from "../src/mail/lib/email/senders.ts";
 import { campaignSend, domainCheck, domainRemove, send } from "./jobs/email.ts";
+import { inboxNote } from "./jobs/inboxNote.ts";
 import { mailerFromEnv, systemFrom } from "./jobs/mailer.ts";
 import { opsAlerts, opsEmails } from "./jobs/opsAlerts.ts";
 import { sendingNote } from "./jobs/sendingNote.ts";
@@ -43,6 +44,8 @@ const handlers = {
   domain_remove: domainRemove(pool, resend, { ses }),
   // A domain's records went missing or it was turned off, or sending was paused or used up: the owners hear about it.
   sending_note: sendingNote(rpc, mail),
+  // Someone answered: the people who look after the Inbox hear about it.
+  inbox_note: inboxNote(rpc, { ...mail, replyDomain }),
   // Events to the customer's endpoints, and the email when one turns off.
   webhook_deliver: webhookDeliver(rpc, { base: mail.base }),
   webhook_off_email: webhookOff(rpc, mail),

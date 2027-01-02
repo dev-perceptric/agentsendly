@@ -26,6 +26,8 @@ export type Body = {
   again: number | null;
   /** An event that takes people out early; "" for none. */
   stop_event: string;
+  /** What its emails are about: people who turned this topic off don't get them. */
+  topic?: string;
   steps: Step[];
 };
 export type PathName = "yes" | "no";

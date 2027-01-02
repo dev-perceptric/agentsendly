@@ -258,6 +258,6 @@ test("another workspace sees and changes nothing, and the server's own steps are
   assert.equal(await as(s.owner, `select count(*)::int r from inbox_messages`, []), 1);
   await assert.rejects(as(s.owner, `update inbox_conversations set state = 'done' where id = $1`, [id]), /permission denied/);
   const open = await q(`select p.proname from pg_proc p where p.pronamespace = 'mail'::regnamespace and p.proname like 'inbox\\_%' and has_function_privilege('authenticated', p.oid, 'execute') order by 1`);
-  assert.deepEqual(open.map((r) => r.proname), ["inbox_assign", "inbox_get", "inbox_list", "inbox_note", "inbox_state"]);
+  assert.deepEqual(open.map((r) => r.proname), ["inbox_assign", "inbox_get", "inbox_list", "inbox_note", "inbox_notify_get", "inbox_notify_set", "inbox_state"]);
   assert.deepEqual(await q(`select p.proname from pg_proc p where p.pronamespace = 'mail'::regnamespace and p.proname like 'inbox\\_%' and has_function_privilege('anon', p.oid, 'execute')`), []);
 });

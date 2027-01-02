@@ -6,7 +6,7 @@ import type { EmailDoc } from "../design/email/doc.ts";
 import { dataKey, dataTokens } from "../emails/merge.ts";
 import { sendCheck } from "../emails/sendCheck.ts";
 
-export type Audience = { everyone?: boolean; lists?: string[]; segments?: string[]; not_lists?: string[]; not_segments?: string[] };
+export type Audience = { everyone?: boolean; lists?: string[]; segments?: string[]; not_lists?: string[]; not_segments?: string[]; /** What it's about: people who turned this topic off are left out. */ topic?: string };
 export type Preview = { people: number; skipped: number };
 export type Setup = {
   paid: boolean;
@@ -54,6 +54,8 @@ export function campaignParts(o: {
   from: { name: string; email: string };
   domainReady: boolean;
   audience: string;
+  /** The topic's name, when it has one. */
+  topic?: string;
   preview: Preview | null;
   /** Why there's no count, such as a list that was deleted. */
   previewError?: string;
@@ -66,7 +68,7 @@ export function campaignParts(o: {
   const to: Part = {
     key: "to",
     label: "To",
-    value: [o.audience, p && o.audience ? people(p.people) : ""].filter(Boolean).join(", "),
+    value: [o.audience, p && o.audience ? people(p.people) : "", o.audience && o.topic ? `topic: ${o.topic}` : ""].filter(Boolean).join(", "),
     ok: !!o.audience && !!p && p.people > 0 && !o.previewError && (!s.paid || p.people <= left),
     note: o.previewError || (!o.audience ? "Pick who gets it" : !p ? "" : !p.people ? blocked || "Nobody is in it yet" : s.paid && p.people > left ? `Your plan has ${n(left)} emails left this month` : blocked),
   };

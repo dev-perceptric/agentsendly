@@ -34,6 +34,8 @@ Email for apps: design it on a canvas, send it with one API call as a campaign t
 ## Audience
 - One address is one contact in a workspace. Whether they're subscribed is read from `mail.suppressions` alone, never stored on the contact, and no import ever unblocks an address.
 - A segment's rule becomes SQL in `mail.segment_sql`, from a fixed list of kinds, with every value quoted. A new kind goes there, in `src/mail/lib/contacts/rules.ts` and in `tests/pg/audience.pg.ts`.
+- Someone who unsubscribed comes back only through the link in an email we sent them (`mail.email_resubscribe`, `src/app/u/[token]`), by pressing a button, never on a GET. `suppressions.left_at` keeps an unsubscribe when a bounce or a complaint lands on top of it. Members, imports and the API can't clear either.
+- A topic (`mail.topics`) is what a campaign (`audience.topic`) or an automation (`draft.topic`) is about. `mail.topic_optouts` holds who turned one off. `mail.topic_blocked` is asked right before an email goes, and a full unsubscribe wins over every topic.
 - Bought and collected lists are refused, by the screen and by `mail.contacts_import`.
 
 ## Campaigns
@@ -53,6 +55,7 @@ Email for apps: design it on a canvas, send it with one API call as a campaign t
 ## Inbox
 - An answer to an email of ours comes to `r-<message>@<REPLY_DOMAIN>`, through SES and SNS, to `src/app/api/email/replies/route.ts`. SNS carries emails up to about 150 KB. With S3 set up (`worker/setupSes.ts`) the email waits in a bucket and any size works. Keep both ways working.
 - `mail.inbox_take` (`007_inbox.sql`) decides who hears about it: webhooks for an API send, the Inbox when it's on. It takes the same message once.
+- A new answer queues the `inbox_note` job, which emails whoever looks after it, or the members who want them (`mail.inbox_notify`). `mail.inbox_note_take` takes each answer once and leaves out automatic notes and our own addresses, so it can't loop.
 - One conversation per email of ours, one row per message, answer or note. Our answers are transactional sends of the hidden "Inbox answer" email, with the key `inbox:<draft>`, so pressing Send twice sends once.
 - What people send us is not to be trusted. Show it as text. The original goes through `src/mail/lib/inbox/original.ts` only, which fetches nothing. Files are always downloads, from a private bucket.
 

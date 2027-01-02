@@ -64,7 +64,7 @@ export const PLATFORM: Feature[] = [
     facts: {
       title: "The details",
       text: "The same event can reach you twice after a retry. Each delivery has its own ID, so you can skip one you’ve already handled.",
-      rows: [["Events", "9, from sent to replied"], ["Addresses", "Up to 10"], ["Tries", "9 in all, over about two hours"], ["Delivery history", "30 days"], ["Turned off after", "20 failures in a row, with an email to you"]],
+      rows: [["Events", "11, from sent to unsubscribed"], ["Addresses", "Up to 10"], ["Tries", "9 in all, over about two hours"], ["Delivery history", "30 days"], ["Turned off after", "20 failures in a row, with an email to you"]],
     },
     faq: [
       ["Do I need webhooks to see what happened?", "No. Logs shows the same things on screen. Webhooks are for when your app should react by itself."],
@@ -113,7 +113,7 @@ export const PLATFORM: Feature[] = [
   {
     slug: "analytics", name: "Analytics and logs", menu: "What happened to each email", group: "Platform", icon: "eye",
     title: "Find out what happened to any email.",
-    lead: "When someone says “I never got it,” search for their address and you’ll see when it was sent, if it arrived, or why it bounced. Campaigns get results of their own.",
+    lead: "When someone says “I never got it,” search for their address and you’ll see when it was sent, if it arrived, or why it bounced. Campaigns and automations are in the same log, and have results of their own.",
     seo: { title: "Email analytics and logs for every send", description: "See if each email was delivered, opened, clicked or bounced, and how each campaign did. Search by address and get an answer in seconds." },
     demo: { id: "logs", title: "Try the log.", text: "These are made-up emails in the real layout. Filter by status, open one, and follow it step by step." },
     points: {

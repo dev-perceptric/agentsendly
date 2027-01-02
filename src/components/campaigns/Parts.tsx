@@ -8,7 +8,7 @@ import { people, type Audience, type Part, type PartKey, type Setup } from "@/ma
 import { useSendingDomains } from "@/mail/components/app/emails/tx/shared";
 import { useInboxOn } from "../inbox/shared";
 import { Select } from "../Select";
-import type { Overview } from "../audience/shared";
+import { useTopics, type Overview } from "../audience/shared";
 import { campaignsChanged, usePreview, type Campaign } from "./shared";
 
 // A draft's settings, one ruled row for each part: a square that fills when it's done, what it's set to, and its form
@@ -102,8 +102,10 @@ function ToForm(p: Shared) {
   const [who, setWho] = useState<"everyone" | "some">(a.everyone || (!a.lists?.length && !a.segments?.length && !options.length) ? "everyone" : "some");
   const [yes, setYes] = useState([...(a.lists ?? []).map((x) => L + x), ...(a.segments ?? []).map((x) => S + x)].filter(has));
   const [no, setNo] = useState([...(a.not_lists ?? []).map((x) => L + x), ...(a.not_segments ?? []).map((x) => S + x)].filter(has));
+  const topics = useTopics(p.sb, p.ws.id).data ?? [];
+  const [topic, setTopic] = useState(a.topic ?? "");
   const pick = (xs: string[], k: string) => xs.filter((x) => x.startsWith(k)).map((x) => x.slice(k.length));
-  const next: Audience = { ...(who === "everyone" ? { everyone: true } : { lists: pick(yes, L), segments: pick(yes, S) }), not_lists: pick(no, L), not_segments: pick(no, S) };
+  const next: Audience = { ...(who === "everyone" ? { everyone: true } : { lists: pick(yes, L), segments: pick(yes, S) }), not_lists: pick(no, L), not_segments: pick(no, S), ...(topic ? { topic } : {}) };
   const settled = useDebounced(JSON.stringify(next));
   const count = usePreview(p.sb, p.ws.id, JSON.parse(settled) as Audience);
   const s = useSave(p.close);
@@ -128,6 +130,11 @@ function ToForm(p: Shared) {
           <MultiSelect values={no} options={options} onChange={setNo} noun={["pick", "picks"]} ariaLabel="Leave out" placeholder="Nobody" />
         </Field>
       ) : null}
+      {topics.length || topic ? (
+        <Field label="Topic">
+          <TopicSelect value={topic} topics={topics} onChange={setTopic} />
+        </Field>
+      ) : null}
       <p aria-live="polite" className="font-mono text-[13px] text-muted tabular-nums">
         {count.error || (count.data ? `${people(count.data.people)}${count.data.skipped ? `, ${count.data.skipped.toLocaleString("en-US")} blocked and left out` : ""}` : "Counting…")}
       </p>
@@ -138,6 +145,12 @@ function ToForm(p: Shared) {
       </Foot>
     </div>
   );
+}
+
+/** What an email is about. People who turned a topic off don't get what's about it. */
+export function TopicSelect({ value, topics, onChange }: { value: string; topics: { id: string; name: string }[]; onChange: (id: string) => void }) {
+  const gone = value && !topics.some((t) => t.id === value);
+  return <Select value={value} options={[{ value: "", label: "No topic" }, ...topics.map((t) => ({ value: t.id, label: t.name })), ...(gone ? [{ value, label: "A deleted topic" }] : [])]} onChange={onChange} ariaLabel="Topic" className="w-full" />;
 }
 
 export function SubjectForm(p: EmailForm) {

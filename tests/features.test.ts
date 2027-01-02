@@ -43,7 +43,7 @@ test("the numbers are the app's own", () => {
   assert.ok(read("src/app/api/v1/events/route.ts").includes(`PER_MINUTE = ${fact("automations", "Events").replace(/\D/g, "")};`));
   const inbox = read("supabase/migrations/007_inbox.sql");
   assert.ok(new RegExp(`>= ${fact("inbox", "Replies in one conversation").replace(/\D/g, "")}\\b`).test(inbox) && inbox.includes(`false, ${Number(/\d+/.exec(fact("inbox", "Files they send"))![0]) * 1024 * 1024})`));
-  assert.equal(fact("webhooks", "Events"), `${WEBHOOK_EVENTS.length}, from sent to replied`);
+  assert.equal(fact("webhooks", "Events"), `${WEBHOOK_EVENTS.length}, from sent to unsubscribed`);
   assert.equal(fact("email-api", "Requests a second"), `${PLANS.free.perSecond} on Free, up to ${PLANS["1m"].perSecond} on the biggest plan`);
   assert.ok(read("src/mail/lib/ai/turns.ts").includes(`TURNS_A_DAY = ${Number.parseInt(fact("ai-email-design", "Requests a day"), 10)}`));
   const audience = read("supabase/migrations/004_audience.sql");

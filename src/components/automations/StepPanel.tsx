@@ -12,7 +12,7 @@ import type { Body, Step, StepOf, Trigger, WaitUnit } from "@/mail/lib/automatio
 import type { Setup } from "@/mail/lib/campaigns/ready";
 import { Conditions } from "../audience/Conditions";
 import type { Overview } from "../audience/shared";
-import { FromForm, SubjectForm } from "../campaigns/Parts";
+import { FromForm, SubjectForm, TopicSelect } from "../campaigns/Parts";
 import { TestDialog } from "../campaigns/SendDialogs";
 import { MenuButton, MenuItem } from "../Menu";
 import { Sheet } from "../Overlay";
@@ -95,6 +95,11 @@ function TriggerForm({ body, names, seen, navigate, onBody }: PanelProps) {
         )}
       </Field>
       <EventName label="Take them out early when your app sends" value={body.stop_event} seen={seen} placeholder="Nothing" onChange={(stop_event) => onBody({ stop_event })} />
+      {names.topics?.length || body.topic ? (
+        <Field label="Topic">
+          <TopicSelect value={body.topic ?? ""} topics={names.topics ?? []} onChange={(topic) => onBody({ topic: topic || undefined })} />
+        </Field>
+      ) : null}
     </>
   );
 }

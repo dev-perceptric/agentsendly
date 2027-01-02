@@ -11,7 +11,7 @@ import { autoState, changedSince, gapsOf, type Names } from "@/mail/lib/automati
 import { copyOf, emailsIn, find, insert, move, newStep, nudge, remove, replace, walk, type At, type Body, type Step, type StepKind } from "@/mail/lib/automations/steps";
 import type { Setup } from "@/mail/lib/campaigns/ready";
 import { fmtNum } from "@/lib/format";
-import { useAudience, type Overview } from "../audience/shared";
+import { useAudience, useTopics, type Overview } from "../audience/shared";
 import { AddressForm } from "../campaigns/Parts";
 import { PausedNote } from "../campaigns/PausedNote";
 import { campaignsChanged, sampleOf, useSetup } from "../campaigns/shared";
@@ -59,6 +59,7 @@ function Loaded({ sb, session, ws, role, navigate, id, a, reload, setup, audienc
   const asked = useSearchParams().get("email");
   const d = useDraft(sb, ws.id, a, reload);
   const { body } = d;
+  const topics = useTopics(sb, ws.id);
   const stats = useStats(sb, ws.id, id, a.live_version !== null);
   // Back from the editor, the email's step is open again.
   const [open, setOpen] = useState<string | null>(() => (asked ? (walk(a.draft.steps).find((w) => w.step.kind === "email" && w.step.email_id === asked)?.step.id ?? null) : null));
@@ -71,7 +72,7 @@ function Loaded({ sb, session, ws, role, navigate, id, a, reload, setup, audienc
   // An email or a condition can use what the event carries as well as the contact's own fields.
   const event = body.trigger.kind === "event" ? body.trigger.name : "";
   const props = seen.find((e) => e.name === event)?.props ?? [];
-  const names: Names = { lists: audience.lists, webhooks: hooks, fields: [...new Set([...audience.fields, ...props])] };
+  const names: Names = { lists: audience.lists, webhooks: hooks, fields: [...new Set([...audience.fields, ...props])], topics: topics.data ?? undefined };
   const gaps = gapsOf(body, names, a.emails);
   const left = Object.keys(gaps).length;
   const live = a.status === "live";
