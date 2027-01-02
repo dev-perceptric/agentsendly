@@ -22,7 +22,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!f) return {};
   const { title, description } = f.seo;
   return {
-    metadataBase: new URL("https://agentsendly.com"),
     title: `${title} · AgentSendly`, description, alternates: { canonical: featurePath(f.slug) },
     openGraph: { title, description, type: "website", siteName: "AgentSendly", url: featurePath(f.slug) },
   };

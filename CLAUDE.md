@@ -10,6 +10,8 @@ Email for apps: design it on a canvas, send it with one API call as a campaign t
 - Drawings are the blocky line figures in `hairlineFigures.ts`, from our copy of Hairline in `src/vendor/hairline`. One for each empty screen, never as decoration on a busy one.
 - Things move in steps, about 16 a second (`src/lib/pixels.ts`), stop when off screen and rest with reduced motion. Nothing you do all day waits for an animation.
 - The homepage is `src/app/page.tsx` with `src/components/home`. Its CSS is scoped under `.home`. Prices come from `plans.ts`, and it only says what the app does today.
+- A new top-level page goes in `OPEN` or `PRIVATE` in `src/proxy.ts`, or signed-out visitors get a 404 for it (`tests/welcome.test.ts` checks). `/pricing` and the homepage share `src/content/pricing.ts`. Each public page's share picture is its `opengraph-image.tsx`, drawn by `src/lib/shareImage.tsx`.
+- New owners land on `/welcome` until they're live or skip it. What counts as done is in `src/lib/welcomeRules.ts`.
 - Each feature has a page at `/features/<slug>`. The words, limits and menu lines are in `src/content/features`, the demos in `src/components/features`. A new feature gets its page when it works, and a changed limit is changed there too (`tests/features.test.ts` checks the ones it can).
 - In a CSS file, don't give a rule both values and nested rules: the build has dropped the values.
 - Use the shared parts in `src/components/ui.tsx`, `Overlay.tsx`, `Select.tsx` and `Dialogs.tsx`. No `<select>`, `window.prompt`, `window.confirm` or `window.alert`.

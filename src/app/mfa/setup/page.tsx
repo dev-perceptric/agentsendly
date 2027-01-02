@@ -30,7 +30,7 @@ export default async function MfaSetupPage({ searchParams }: { searchParams: Pro
   const initial = { on, left: on ? await backupLeft(m.userId) : 0, required: req.map((w) => w.name) };
   return (
     <PublicFrame>
-      <div className="mx-auto flex w-full max-w-[552px] flex-col gap-5 px-4 pt-12 pb-[calc(48px+var(--consent-space,0px))]">
+      <main className="mx-auto flex w-full max-w-[552px] flex-col gap-5 px-4 pt-12 pb-[calc(48px+var(--consent-space,0px))]">
         <div className="text-center">
           <h1 className="text-[38px] leading-[1.1] text-balance wrap-anywhere">
             {required && current ? `${current.name} requires two-factor sign-in.` : "Two-factor sign-in."} <span className="mt-0.5 block text-muted">Use an authenticator app.</span>
@@ -50,7 +50,7 @@ export default async function MfaSetupPage({ searchParams }: { searchParams: Pro
             </button>
           </form>
         </div>
-      </div>
+      </main>
     </PublicFrame>
   );
 }

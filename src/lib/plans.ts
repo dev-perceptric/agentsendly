@@ -6,7 +6,8 @@
 export type PlanId = "free" | "10k" | "25k" | "50k" | "100k" | "250k" | "500k" | "1m";
 
 /** yearly: the price for a year. emails: how many a month; past it sends are refused with a clear answer. */
-/** perSecond: API calls a second. domains, keys, webhooks and teammates aren't limited on any plan. */
+/** perSecond: API calls a second. Every plan has the same room for the rest: 20 domains, 20 keys and 10 webhooks a
+ *  workspace (002_mail.sql), and as many teammates as you like. */
 export type Plan = { name: string; sold: boolean; price: number; yearly: number; emails: number; perSecond: number };
 
 export const PLANS: Record<PlanId, Plan> = {

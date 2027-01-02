@@ -43,7 +43,7 @@ export function PublicCard({ title, sub, line, figure, wide = false, aside = fal
   if (aside)
     return (
       <PublicFrame>
-        <div className="mx-auto grid w-[calc(100%-32px)] max-w-[1168px] flex-1 border-x border-line lg:grid-cols-[1fr_1.05fr]">
+        <main className="mx-auto grid w-[calc(100%-32px)] max-w-[1168px] flex-1 border-x border-line lg:grid-cols-[1fr_1.05fr]">
           <div className="flex items-center justify-center px-5 pt-12 pb-[calc(48px+var(--consent-space,0px))] sm:px-8">
             <div className="w-full max-w-[380px]">
               {head}
@@ -54,19 +54,19 @@ export function PublicCard({ title, sub, line, figure, wide = false, aside = fal
             <PixelField kind="rise" />
             <Hairline name="excalibur" walk="loop" className="relative max-w-[560px]" />
           </div>
-        </div>
+        </main>
       </PublicFrame>
     );
   return (
     <PublicFrame>
-      <div data-field="" className="relative mx-auto flex w-[calc(100%-32px)] max-w-[1168px] flex-1 items-center justify-center border-x border-line px-3 pt-10 pb-[calc(40px+var(--consent-space,0px))]">
+      <main data-field="" className="relative mx-auto flex w-[calc(100%-32px)] max-w-[1168px] flex-1 items-center justify-center border-x border-line px-3 pt-10 pb-[calc(40px+var(--consent-space,0px))]">
         <PixelField kind="rise" />
         <div className={`relative w-full rounded-lg bg-panel p-6 shadow-menu sm:p-8 ${wide ? "max-w-[480px]" : "max-w-[430px]"}`}>
           {figure ? <Hairline name={figure} walk="once" className="mx-auto -mt-3 mb-1 max-w-[230px]" /> : null}
           {head}
           {children}
         </div>
-      </div>
+      </main>
     </PublicFrame>
   );
 }

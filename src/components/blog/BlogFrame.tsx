@@ -21,7 +21,7 @@ export function BlogFrame({ children }: { children: React.ReactNode }) {
             <Link href="/features" className="hover:text-ink">Features</Link>
             <Link href="/blog" className="text-ink">Blog</Link>
             <Link href="/docs" className="hover:text-ink">Docs</Link>
-            <Link href="/#pricing" className="hover:text-ink">Pricing</Link>
+            <Link href="/pricing" className="hover:text-ink">Pricing</Link>
           </nav>
           <div className="ml-auto flex gap-3">
             <Link href="/login" className={`${PLAIN} max-sm:hidden`}>Sign in</Link>

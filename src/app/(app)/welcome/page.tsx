@@ -1,49 +1,40 @@
-import { Check, Plus } from "lucide-react";
+import type { Metadata } from "next";
+import { Check } from "lucide-react";
 import { PixelField } from "@/components/PixelField";
-import { LinkButton } from "@/components/ui";
+import { Button, LinkButton } from "@/components/ui";
 import { canManage, getCtx } from "@/lib/session";
-import { adminClient } from "@/lib/supabase/server";
+import { welcomeSteps } from "@/lib/welcome";
+import { skipWelcome } from "./actions";
 
-const STEPS = ["Add your domain", "Design an email", "Get an API key"];
+export const metadata: Metadata = { title: "Get started" };
 
-/** What's already there, so the page opens on the first thing that isn't. */
-async function doneSteps(workspaceId: string): Promise<boolean[]> {
-  const db = adminClient().schema("mail");
-  const some = async (q: PromiseLike<{ count: number | null; error: { message: string } | null }>) => {
-    const { count, error } = await q;
-    if (error) throw new Error(error.message);
-    return (count ?? 0) > 0;
-  };
-  return Promise.all([
-    some(db.from("sending_domains").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId)),
-    some(db.from("emails").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId)),
-    some(db.from("api_keys").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId).is("revoked_at", null)),
-  ]);
-}
+// The first steps of a workspace, in the order that gets an email out soonest: one to yourself needs no DNS. What's done
+// is read from what was really sent, made and verified.
+const STEPS = [
+  { name: "Send to yourself", title: "Send yourself an email", line: "Start from a template, then press Send test. No domain needed.", href: "/emails", go: "Open emails" },
+  { name: "Get an API key", title: "Get an API key", line: "Your app or your AI sends with it.", href: "/keys", go: "New key" },
+  { name: "Verify your domain", title: "Verify your domain", line: "Then you can email anyone, from your own address.", href: "/domains", go: "Open domains" },
+  { name: "Go live", title: "Send your first real email", line: "From your code or your AI, from your own domain.", href: "/docs", go: "See the code" },
+];
+const DONE = { title: "You’re live", line: "Logs shows what happens to each email.", href: "/logs", go: "Open logs" };
 
 export default async function WelcomePage() {
   const ctx = await getCtx();
-  const done = await doneSteps(ctx.workspaceId);
-  // Only owners and admins add domains and make keys, so everyone else starts with an email.
-  const at = canManage(ctx.role) ? done.findIndex((d) => !d) : 1;
-  const step = at < 0 ? STEPS.length : at;
-  const screen = [
-    { title: "Add your domain", line: "Emails come from you, not from us.", href: "/domains/new", go: "Add domain" },
-    { title: "Design an email", line: "Start from a template or a blank page.", href: "/emails", go: "New email" },
-    { title: "Get an API key", line: "Your app sends with one call.", href: "/keys", go: "New key" },
-    { title: "You're ready", line: "Send your first email from your code.", href: "/emails", go: "Open emails" },
-  ][step];
+  const done = await welcomeSteps(ctx.workspaceId);
+  // Only owners and admins make keys and add domains, so everyone else starts with an email.
+  const at = done[3] ? STEPS.length : canManage(ctx.role) ? done.findIndex((d) => !d) : 0;
+  const screen = STEPS[at] ?? DONE;
   return (
     <div data-field="" className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
       <PixelField />
-      <div className="relative mx-auto flex w-full max-w-[720px] flex-col gap-10 px-4 py-10 md:py-16">
-        <ol className="grid gap-px overflow-hidden rounded-md bg-line shadow-card sm:grid-cols-3" aria-label="Progress">
-          {STEPS.map((label, i) => {
-            const on = i === step;
+      <div className="relative mx-auto flex w-full max-w-[860px] flex-col gap-10 px-4 py-10 md:py-16">
+        <ol className="grid gap-px overflow-hidden rounded-md bg-line shadow-card sm:grid-cols-2 lg:grid-cols-4" aria-label="Progress">
+          {STEPS.map(({ name }, i) => {
+            const on = i === at;
             return (
-              <li key={label} aria-current={on ? "step" : undefined} className={`flex h-12 min-w-0 items-center gap-3 px-4 text-[14px] ${on || done[i] ? "bg-panel text-ink" : "bg-paper text-muted"}`}>
-                <span className={`flex size-5 shrink-0 items-center justify-center font-mono text-[12px] ${done[i] ? "bg-ink text-white" : on ? "px-fill text-white" : "bg-panel shadow-chip"}`}>{done[i] ? <Check size={12} /> : i + 1}</span>
-                <span className="truncate">{label}</span>
+              <li key={name} aria-current={on ? "step" : undefined} className={`flex h-12 min-w-0 items-center gap-3 px-4 text-[14px] ${on || done[i] ? "bg-panel text-ink" : "bg-paper text-muted"}`}>
+                <span className={`flex size-5 shrink-0 items-center justify-center font-mono text-[12px] ${done[i] ? "bg-ink text-white" : on ? "px-fill text-white" : "bg-panel shadow-chip"}`}>{done[i] ? <Check size={12} aria-label="Done" /> : i + 1}</span>
+                <span className="truncate">{name}</span>
               </li>
             );
           })}
@@ -55,13 +46,13 @@ export default async function WelcomePage() {
             <span className="text-muted">{screen.line}</span>
           </h1>
           <div className="flex flex-wrap gap-2">
-            <LinkButton href={screen.href}>
-              {step < STEPS.length ? <Plus /> : null} {screen.go}
-            </LinkButton>
-            {step < STEPS.length ? (
-              <LinkButton href="/emails" variant="plain">
-                Skip
-              </LinkButton>
+            <LinkButton href={screen.href}>{screen.go}</LinkButton>
+            {at < STEPS.length ? (
+              <form action={skipWelcome}>
+                <Button type="submit" variant="plain">
+                  Skip setup
+                </Button>
+              </form>
             ) : null}
           </div>
         </section>

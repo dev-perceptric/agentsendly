@@ -203,7 +203,7 @@ function KeyList({ keys, onRevoke }: { keys: Query<ApiKey[]>; onRevoke: (k: ApiK
   );
 }
 
-/** The workspace's API keys, for the REST API, the CLI and Claude Code. */
+/** The workspace's API keys, for the REST API, SMTP and AI agents. */
 export function KeysPanel({ sb, session, ws }: Pick<ViewProps, "sb" | "session" | "ws">) {
   const keys = useQuery(
     `api_keys:${ws.id}`,
@@ -245,7 +245,7 @@ export function KeysPanel({ sb, session, ws }: Pick<ViewProps, "sb" | "session" 
         <ToolIntro
           drawing="keys"
           title="Connect your application"
-          lead="Use a key with the REST API, the CLI or Claude Code."
+          lead="Use a key with the REST API, SMTP or your AI agent."
           action={
             <Button onClick={() => setMaking(true)}>
               <Plus size={13} />

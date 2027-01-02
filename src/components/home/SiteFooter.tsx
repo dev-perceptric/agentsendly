@@ -20,7 +20,7 @@ export function SiteFooter({ home = false }: { home?: boolean }) {
           <a href={at("#how")}>How it works</a>
           <a href={at("#product")}>Logs</a>
           <a href={at("#usecases")}>Use cases</a>
-          <a href={at("#pricing")}>Pricing</a>
+          <Link href="/pricing">Pricing</Link>
         </div>
         <div>
           <h4>Developers</h4>

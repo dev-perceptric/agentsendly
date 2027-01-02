@@ -30,7 +30,7 @@ export const EMAIL: Feature[] = [
       rows: [["Plan", "Any paid plan"], ["What you need", "A verified domain and a postal address"], ["Unsubscribe link", "In every campaign"], ["Schedule ahead", "Up to 30 days"], ["What it uses", "1 email for each person"], ["A new sender’s first day", "1,000, then double each week"]],
     },
     faq: [
-      ["Can I try campaigns on the Free plan?", "You can build one and send tests to people in your workspace. Sending to your contacts needs a paid plan."],
+      ["Can I try campaigns on the Free plan?", "You can build one, and once your domain is verified you can send tests to people in your workspace. Sending to your contacts needs a paid plan."],
       ["Why do I have to add a postal address?", "Laws in many countries, including CAN-SPAM in the United States, ask for one in marketing email. You add it once and it goes in each campaign."],
       ["Can I send to a list I bought?", "No. People on a bought list never asked to hear from you, so many of them report the email as spam, and that hurts how well your other emails arrive. Importing one is refused."],
       ["Can I run an A/B test?", "In an automation, yes. For a campaign, you can send to one segment first, see how it does, and then send a second version to the rest."],
